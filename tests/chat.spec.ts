@@ -1,3 +1,4 @@
+import { createServer } from "node:http";
 import { expect, test, type Page } from "@playwright/test";
 import { addBook, noSidewaysScroll, signIn } from "./helpers";
 
@@ -15,7 +16,8 @@ test("a reader agrees, describes a wish, follows up and opens the book", async (
   const stamp = Date.now();
   await signIn(page);
   await addBook(page, { title: `Bóng tối ${stamp}`, price: "90.000", description: `Thám tử lần theo vụ án mạng ${stamp}` });
-  await addBook(page, { title: `Căn phòng ${stamp}`, price: "40.000", description: `Thám tử già và vụ án cũ ${stamp}` });
+  await page.getByLabel("Chọn ảnh").setInputFiles({ name: "bia.png", mimeType: "image/png", buffer: await page.screenshot() });
+  await expect(page.getByAltText(`Bìa sách Bóng tối ${stamp}`)).toBeVisible();
   await page.waitForTimeout(3000); // the background job runs every second in this set-up
 
   const reader = await (await browser.newContext({ baseURL: "http://localhost:3000", viewport: { width: 360, height: 740 } })).newPage();
@@ -36,14 +38,20 @@ test("a reader agrees, describes a wish, follows up and opens the book", async (
   await ask(reader, `truyện trinh thám ${stamp}`);
   const dialog = reader.getByRole("dialog");
   await expect(dialog.getByRole("link", { name: new RegExp(`Bóng tối ${stamp}`) })).toContainText("90.000 ₫");
-  await expect(dialog.getByRole("link", { name: new RegExp(`Căn phòng ${stamp}`) })).toContainText("gần với điều bạn tìm");
+  await expect(dialog.getByRole("link", { name: new RegExp(`Bóng tối ${stamp}`) })).toContainText("gần với điều bạn tìm");
+  const cover = dialog.getByAltText(`Bìa sách Bóng tối ${stamp}`);
+  await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await noSidewaysScroll(reader);
 
-  await ask(reader, "có cuốn nào rẻ hơn 41.000 không");
+  // Published after the first answer, so only the follow-up can find it.
+  await addBook(page, { title: `Căn phòng ${stamp}`, price: "40.000", description: `Thám tử già và vụ án cũ ${stamp}` });
+  await page.waitForTimeout(3000);
+  await ask(reader, "có cuốn nào rẻ hơn không");
   expect(JSON.parse(sent[1]).history).toHaveLength(2);
   expect(sent[1]).toContain("90.000");
 
-  await dialog.getByRole("link", { name: new RegExp(`Căn phòng ${stamp}`) }).first().click();
+  await expect(dialog.getByRole("link", { name: new RegExp(`Bóng tối ${stamp}`) })).toHaveCount(1); // not suggested again
+  await dialog.getByRole("link", { name: new RegExp(`Căn phòng ${stamp}`) }).click();
   await expect(reader.getByRole("heading", { level: 1 })).toContainText(`Căn phòng ${stamp}`);
 
   await reader.reload();
@@ -70,7 +78,63 @@ test("no match, off topic, session limit and failure each have a clear message",
   await expect(page.getByRole("dialog")).toBeHidden();
 });
 
-test("the chat button is hidden when the chat is unavailable", async ({ page }) => {
+test("the whole chat works by keyboard alone at 1280 px", async ({ page }) => {
+  const title = `Bàn phím ${Date.now()}`;
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await signIn(page);
+  await addBook(page, { title, description: `Cẩm nang gõ phím ${title}` });
+  await page.waitForTimeout(3000);
+  await page.goto("/");
+  const tabTo = async (name: string) => {
+    for (let i = 0; i < 150; i++) {
+      await page.keyboard.press("Tab");
+      const focused = await page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent);
+      if (focused === name) return;
+    }
+    throw new Error(`Tab never reached "${name}"`);
+  };
+  await tabTo("Hỏi trợ lý tìm sách");
+  await page.keyboard.press("Enter");
+  await tabTo("Tôi đồng ý, bắt đầu");
+  await page.keyboard.press("Enter");
+  await expect(box(page)).toBeFocused();
+  await page.keyboard.type(title);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog").getByRole("link", { name: title })).toBeVisible();
+  await expect(box(page)).toBeFocused();
+  await noSidewaysScroll(page);
+  for (let i = 0; i < 6 && !(await page.evaluate((t) => document.activeElement?.matches("dialog a") && document.activeElement.textContent?.includes(t), title)); i++) {
+    await page.keyboard.press("Shift+Tab");
+  }
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(title);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("the chat button follows the backend's switch", async ({ page }) => {
+  // The web app on port 3001 asks port 3999, where nothing runs except during this test.
+  let available = true;
+  const backend = createServer((_, response) => {
+    response.setHeader("Content-Type", "application/json");
+    response.end(JSON.stringify({ available }));
+  });
+  await new Promise<void>((ready) => backend.listen(3999, ready));
+  try {
+    const button = page.getByRole("button", { name: "Hỏi trợ lý tìm sách" });
+    await page.goto("http://localhost:3001/gioi-thieu");
+    await expect(button).toBeVisible();
+    available = false;
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(button).toHaveCount(0);
+  } finally {
+    backend.closeAllConnections();
+    await new Promise((closed) => backend.close(closed));
+  }
+});
+
+test("the chat button is hidden when the backend cannot be reached", async ({ page }) => {
   await page.goto("http://localhost:3001/gioi-thieu");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: "Hỏi trợ lý tìm sách" })).toHaveCount(0);
