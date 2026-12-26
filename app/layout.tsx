@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Literata } from "next/font/google";
 import Link from "next/link";
 import { connection } from "next/server";
+import { Chat } from "@/components/Chat";
+import { chatAvailable } from "@/lib/api";
 import { site } from "@/lib/site";
 import "./globals.css";
 import styles from "./layout.module.css";
@@ -16,6 +18,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   await connection(); // settings are read when the server runs, not when it is built
+  const chat = await chatAvailable();
   return (
     <html lang="vi" className={`${body.variable} ${title.variable}`}>
       <body>
@@ -42,6 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </nav>
           </div>
         </footer>
+        {chat && <Chat />}
       </body>
     </html>
   );

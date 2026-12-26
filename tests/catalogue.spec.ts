@@ -11,11 +11,11 @@ test("readers browse, search and open a book", async ({ page, request, context, 
   await reader.goto("/");
   await expect(reader.locator("main li").first()).toContainText(`Chuyện khác ${stamp}`);
 
-  await reader.getByLabel("Tìm sách").fill(`dat phuong ${stamp}`);
-  await reader.getByRole("button", { name: "Tìm" }).click();
+  await reader.getByRole("searchbox").fill(`dat phuong ${stamp}`);
+  await reader.getByRole("button", { name: "Tìm", exact: true }).click();
   await expect(reader.getByText("1 cuốn đang có")).toBeVisible();
   await reader.getByLabel("Thể loại").selectOption({ label: "Khác" });
-  await reader.getByRole("button", { name: "Tìm" }).click();
+  await reader.getByRole("button", { name: "Tìm", exact: true }).click();
   await expect(reader.getByText("Chưa có cuốn nào khớp.")).toBeVisible();
   await reader.getByRole("link", { name: "Xem tất cả" }).click();
   await expect(reader.locator("main li").first()).toBeVisible();

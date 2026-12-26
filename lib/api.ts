@@ -21,6 +21,16 @@ export async function adminApi<T>(path: string) {
   return read<T>(path, { Cookie: (await cookies()).toString() });
 }
 
+/** Whether to show the chat. If the backend cannot say, the chat stays hidden. */
+export async function chatAvailable() {
+  try {
+    const response = await fetch(`${backend}/api/chat/status`, { cache: "no-store", signal: AbortSignal.timeout(3_000) });
+    return response.ok && ((await response.json()) as { available: boolean }).available;
+  } catch {
+    return false;
+  }
+}
+
 /** Builds a query string from the values that are set. */
 export function query(values: Record<string, string | number | undefined>) {
   const set = Object.entries(values).filter(([, value]) => value !== undefined && value !== "");

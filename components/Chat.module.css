@@ -1,0 +1,41 @@
+.open {
+  position: fixed; right: 20px; bottom: 20px; z-index: 5; min-height: 52px; padding: 10px 22px;
+  border: 0; border-radius: 26px; background: var(--stamp); color: #fff; font-weight: 600; cursor: pointer;
+  box-shadow: 0 4px 16px rgb(23 48 43 / 0.28);
+}
+.open:hover { background: #8f2413; }
+
+.panel {
+  position: fixed; inset: auto 20px 20px auto; z-index: 10; margin: 0; padding: 0;
+  width: min(420px, calc(100vw - 40px)); height: min(640px, calc(100dvh - 40px)); max-height: none;
+  flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink);
+  box-shadow: 0 12px 40px rgb(23 48 43 / 0.3); overflow: hidden;
+}
+.panel[open] { display: flex; }
+@media (max-width: 480px) { .panel { inset: 0; width: 100vw; max-width: none; height: 100dvh; border: 0; border-radius: 0; } }
+
+.panel header { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); }
+.panel h2 { font-size: 1.15rem; }
+.close { width: 44px; height: 44px; border: 0; background: none; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+
+.notice { display: grid; gap: 14px; padding: 20px 16px; justify-items: start; align-content: start; overflow-y: auto; }
+
+.log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.examples { display: grid; gap: 8px; justify-items: start; }
+.examples button { min-height: 44px; padding: 8px 14px; text-align: left; border: 1px solid var(--green); border-radius: var(--radius); background: none; color: var(--green); cursor: pointer; }
+.examples button:hover { background: var(--paper); }
+.mine { align-self: flex-end; max-width: 85%; padding: 8px 14px; border-radius: 12px 12px 2px 12px; background: var(--green); color: #fff; white-space: pre-wrap; }
+.theirs { align-self: stretch; display: grid; gap: 10px; }
+
+.book { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); color: inherit; text-decoration: none; }
+.book:hover { border-color: var(--green); background: var(--paper); }
+.book > span { display: grid; gap: 2px; align-content: start; }
+.book strong { font-family: var(--font-title), serif; line-height: 1.3; }
+.cover { font-size: 0.5rem; }
+.cover :global(span) { font-size: 0.55rem; }
+.price { font-weight: 600; font-size: 0.925rem; }
+.reason { font-size: 0.925rem; color: var(--muted); }
+
+.panel form { display: flex; align-items: end; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+.panel textarea { resize: none; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

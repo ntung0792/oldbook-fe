@@ -15,7 +15,7 @@ const token = () => document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/)?.[1];
 export async function send<T = void>(method: string, path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
-    if (!token()) await fetch("/api/auth/me");
+    if (!token() && path !== "/api/chat") await fetch("/api/auth/me");
     const headers: Record<string, string> = { "X-XSRF-TOKEN": decodeURIComponent(token() ?? "") };
     const raw = body instanceof FormData || body instanceof URLSearchParams || body === undefined;
     if (!raw) headers["Content-Type"] = "application/json";
