@@ -19,3 +19,4 @@ Start the backend first (see `oldbook-be`), then:
 |---|---|
 | `BACKEND_URL` | Backend address, default `http://localhost:8080` |
 | `DEMO_MODE` | `false` removes the sample-data notice when the shop becomes real |
+| `CONTACT_PHONE`, `CONTACT_ZALO`, `CONTACT_MESSENGER`, `CONTACT_EMAIL` | Contact links on book pages. Empty ones are not shown |

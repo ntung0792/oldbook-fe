@@ -20,7 +20,7 @@ export default defineConfig({
     },
     {
       command: "npm start",
-      env: { PORT: "3000" },
+      env: { PORT: "3000", CONTACT_PHONE: "0900 000 000", CONTACT_ZALO: "0900000000", CONTACT_EMAIL: "tiem@example.com" },
       url: "http://localhost:3000/icon.svg",
       reuseExistingServer: false,
     },

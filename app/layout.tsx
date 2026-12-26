@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Literata } from "next/font/google";
 import Link from "next/link";
+import { connection } from "next/server";
 import { site } from "@/lib/site";
 import "./globals.css";
 import styles from "./layout.module.css";
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
   description: site.tagline,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  await connection(); // settings are read when the server runs, not when it is built
   return (
     <html lang="vi" className={`${body.variable} ${title.variable}`}>
       <body>
