@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { noSidewaysScroll } from "./helpers";
-
+import { noSidewaysScroll, TAB_SKIPS_LINKS } from "./helpers";
 
 for (const width of [360, 1280]) {
   test(`shell fits at ${width} px`, async ({ page }) => {
@@ -12,7 +11,8 @@ for (const width of [360, 1280]) {
   });
 }
 
-test("keyboard reaches the content link and the navigation", async ({ page }) => {
+test("keyboard reaches the content link and the navigation", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", TAB_SKIPS_LINKS);
   await page.goto("/");
   await page.keyboard.press("Tab");
   await expect(page.getByText("Đến nội dung chính")).toBeFocused();

@@ -12,8 +12,9 @@ Start the backend first (see `oldbook-be`), then:
 | `npm run dev` | Site on http://localhost:3000 |
 | `npm run build` | Production build |
 | `npm start` | Runs the production build |
-| `npx playwright install chromium` | Installs the test browser, once |
+| `npx playwright install chromium webkit` | Installs the test browsers, once |
 | `npm test` | Browser tests, after a build. Starts the backend from `../oldbook-be`, which needs Docker and `JAVA_HOME` |
+| `npm run test:webkit` | The same tests in WebKit, the engine Safari uses, except three that move through links with Tab. It does not replace a try on a real iPhone |
 
 | Setting | Meaning |
 |---|---|

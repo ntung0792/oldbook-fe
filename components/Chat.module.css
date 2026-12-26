@@ -14,7 +14,7 @@
 .panel[open] { display: flex; }
 @media (max-width: 480px) { .panel { inset: 0; width: 100vw; max-width: none; height: 100dvh; border: 0; border-radius: 0; } }
 
-.panel header { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); }
+.head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); }
 .panel h2 { font-size: 1.15rem; }
 .close { width: 44px; height: 44px; border: 0; background: none; font-size: 1.6rem; line-height: 1; cursor: pointer; }
 

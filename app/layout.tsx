@@ -24,7 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <a href="#noi-dung" className={styles.skip}>Đến nội dung chính</a>
         {site.demo && (
-          <p className={styles.demo}>Trang demo: sách và giá chỉ là dữ liệu mẫu, không bán thật.</p>
+          <aside aria-label="Lưu ý" className={styles.demo}>Trang demo: sách và giá chỉ là dữ liệu mẫu, không bán thật.</aside>
         )}
         <header className={styles.header}>
           <div className={styles.inner}>

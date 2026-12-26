@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { expect, test, type Page } from "@playwright/test";
-import { addBook, noSidewaysScroll, signIn } from "./helpers";
+import { addBook, noSidewaysScroll, signIn, TAB_SKIPS_LINKS } from "./helpers";
 
 const open = (page: Page) => page.getByRole("button", { name: "Hỏi trợ lý tìm sách" }).click();
 const agree = (page: Page) => page.getByRole("button", { name: "Tôi đồng ý, bắt đầu" }).click();
@@ -78,7 +78,8 @@ test("no match, off topic, session limit and failure each have a clear message",
   await expect(page.getByRole("dialog")).toBeHidden();
 });
 
-test("the whole chat works by keyboard alone at 1280 px", async ({ page }) => {
+test("the whole chat works by keyboard alone at 1280 px", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", TAB_SKIPS_LINKS);
   const title = `Bàn phím ${Date.now()}`;
   await page.setViewportSize({ width: 1280, height: 800 });
   await signIn(page);

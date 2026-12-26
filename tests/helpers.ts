@@ -23,3 +23,6 @@ export async function addBook(page: Page, book: { title: string; author?: string
 export async function noSidewaysScroll(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 }
+
+/** Tab skips links in WebKit unless the visitor turns a Safari setting on, so these tests need another engine. */
+export const TAB_SKIPS_LINKS = "Tab does not reach links in WebKit by default";

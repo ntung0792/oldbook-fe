@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { addBook, noSidewaysScroll, signIn } from "./helpers";
 
-test("readers browse, search and open a book", async ({ page, request, context, browser }) => {
+test("readers browse, search and open a book", async ({ page, request, context, browser, browserName }) => {
   const stamp = Date.now();
   await signIn(page);
   await addBook(page, { title: `Đất phương Nam ${stamp}`, author: "Đoàn Giỏi", price: "45.000", category: "Thiếu nhi", description: "Hành trình của cậu bé An.\nMiền Tây Nam Bộ." });
   await addBook(page, { title: `Chuyện khác ${stamp}`, price: "120.000" });
 
-  const reader = await (await browser.newContext({ baseURL: "http://localhost:3000", permissions: ["clipboard-read", "clipboard-write"] })).newPage();
+  const reader = await (await browser.newContext({ baseURL: "http://localhost:3000", permissions: browserName === "webkit" ? ["clipboard-read"] : ["clipboard-read", "clipboard-write"] })).newPage();
   await reader.goto("/");
   await expect(reader.locator("main li").first()).toContainText(`Chuyện khác ${stamp}`);
 

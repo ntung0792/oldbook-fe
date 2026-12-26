@@ -10,6 +10,9 @@ test("signs in, stays out when signed out", async ({ page, request }) => {
   await expect(page.getByText("Tên đăng nhập hoặc mật khẩu không đúng.")).toBeVisible();
 
   await signIn(page);
+  await page.route("**/api/auth/logout", (route) => route.abort(), { times: 1 });
+  await page.getByRole("button", { name: "Đăng xuất" }).click();
+  await expect(page.getByText("Chưa đăng xuất được.")).toBeVisible();
   await page.getByRole("button", { name: "Đăng xuất" }).click();
   await expect(page).toHaveURL(/dang-nhap/);
   await page.goto("/quan-tri/sach/moi");

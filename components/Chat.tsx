@@ -69,10 +69,10 @@ export function Chat() {
         aria-labelledby="chat-title"
         onKeyDown={(event) => event.key === "Escape" && dialog.current?.close()}
       >
-        <header>
+        <div className={styles.head}>
           <h2 id="chat-title">Trợ lý tìm sách (AI)</h2>
           <button className={styles.close} onClick={() => dialog.current?.close()} aria-label="Đóng trò chuyện">×</button>
-        </header>
+        </div>
 
         {!agreed ? (
           <div className={styles.notice}>
