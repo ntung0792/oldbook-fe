@@ -1,0 +1,14 @@
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 8px; z-index: 20; background: var(--surface); padding: 8px 12px; }
+.demo { background: var(--stamp); color: #fff; text-align: center; padding: 6px 16px; font-size: 0.875rem; font-weight: 500; }
+.header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.inner {
+  max-width: 1160px; margin: 0 auto; padding: 12px 20px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px;
+}
+.brand { font: 700 1.35rem/1.4 var(--font-title), serif; color: var(--ink); text-decoration: none; }
+.nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.nav a { padding: 8px 0; text-decoration: none; font-weight: 500; }
+.nav a:hover { text-decoration: underline; }
+.main { flex: 1; width: 100%; max-width: 1160px; margin: 0 auto; padding: 28px 20px 56px; }
+.footer { border-top: 1px solid var(--line); font-size: 0.925rem; color: var(--muted); }

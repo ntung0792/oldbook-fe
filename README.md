@@ -1,0 +1,21 @@
+# Old Book Store: web app
+
+Public site and administration screens. Next.js 16, TypeScript, Node 24.
+
+## Run
+
+Start the backend first (see `oldbook-be`), then:
+
+| Command | What it does |
+|---|---|
+| `npm ci` | Installs packages |
+| `npm run dev` | Site on http://localhost:3000 |
+| `npm run build` | Production build |
+| `npm start` | Runs the production build |
+| `npx playwright install chromium` | Installs the test browser, once |
+| `npm test` | Browser tests, after a build. Starts the backend from `../oldbook-be`, which needs Docker and `JAVA_HOME` |
+
+| Setting | Meaning |
+|---|---|
+| `BACKEND_URL` | Backend address, default `http://localhost:8080` |
+| `DEMO_MODE` | `false` removes the sample-data notice when the shop becomes real |
