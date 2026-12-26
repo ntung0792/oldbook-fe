@@ -8,6 +8,8 @@ export const site = {
   tagline: "Sách cũ chọn lọc, kể bạn nghe cuốn nào hợp.",
   /** While true, every page says that books are samples and nothing is for sale. */
   demo: env.DEMO_MODE !== "false",
+  /** Who runs the site, shown on the About page when set. */
+  owner: env.SITE_OWNER,
 };
 
 /** The contact channels that are set up. A message is filled in where the channel allows it. */
