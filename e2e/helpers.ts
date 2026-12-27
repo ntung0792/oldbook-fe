@@ -3,6 +3,9 @@ import { expect, type Page } from '@playwright/test'
 
 export const OWNER = { username: 'owner', password: 'local-only-password' }
 
+/** Every test registers its own customer, always with this password. */
+export const CUSTOMER_PASSWORD = 'sách cũ hay'
+
 export const PHOTO = {
   name: 'bia-sach.png',
   mimeType: 'image/png',
@@ -16,9 +19,9 @@ export const PHOTO = {
 export const newTitle = () => `Sách thử ${crypto.randomUUID().slice(0, 8)}`
 
 /** A made-up number. Three waiting orders are allowed for each number, so every order gets its own. */
-const newPhone = () => `09000${String(Math.floor(Math.random() * 100_000)).padStart(5, '0')}`
+export const newPhone = () => `09000${String(Math.floor(Math.random() * 100_000)).padStart(5, '0')}`
 
-/** The store accepts 5 orders an hour from one visitor. All tests are the same visitor, so this starts the count again. */
+/** The store limits orders and new accounts for each visitor. All tests are the same visitor, so this starts the count again. */
 export function forgetEarlierOrders() {
   const psql = ['psql', '-U', 'oldbook', '-qc', 'DELETE FROM attempt', 'oldbook']
   execFileSync('docker', ['exec', 'oldbook-e2e-db-1', ...psql])
@@ -56,13 +59,54 @@ export async function openBook(page: Page, title: string) {
   await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible()
 }
 
-/** Puts one copy in the cart and goes to the last step before ordering. */
-export async function goToReview(page: Page, title: string) {
-  const phone = newPhone()
+/** Creates a customer account. The customer is signed in afterwards. */
+export async function register(page: Page, phone: string) {
+  await page.goto('/dang-ky')
+  await page.getByLabel('Họ tên').fill('Nguyễn Thị Mẫu')
+  await page.getByLabel('Số điện thoại').fill(phone)
+  await page.getByLabel('Mật khẩu', { exact: true }).fill(CUSTOMER_PASSWORD)
+  await page.getByLabel('Nhập lại mật khẩu').fill(CUSTOMER_PASSWORD)
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Đã tạo tài khoản.')).toBeVisible()
+}
+
+/** Fills in the sign-in form of customers. Its page is already open. */
+export async function customerSignIn(page: Page, phone: string, password: string) {
+  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
+  await page.getByLabel('Số điện thoại').fill(phone)
+  await page.getByLabel('Mật khẩu').fill(password)
+  await page.keyboard.press('Enter')
+}
+
+/** The owner finds the account and creates a password that works once. */
+export async function createTemporaryPassword(owner: Page, phone: string) {
+  await owner.goto('/quan-ly/cai-dat/khach-quen-mat-khau')
+  await owner.getByLabel('Số điện thoại của khách').fill(phone)
+  await owner.keyboard.press('Enter')
+  await changeStatus(owner, 'Tạo mật khẩu tạm')
+  return owner.getByText(/^\w{4}-\w{4}-\w{4}$/).innerText()
+}
+
+/** After signing in with a temporary password. */
+export async function setNewPassword(page: Page, password: string) {
+  await page.getByLabel('Mật khẩu mới', { exact: true }).fill(password)
+  await page.getByLabel('Nhập lại mật khẩu mới').fill(password)
+  await page.keyboard.press('Enter')
+}
+
+/** Puts one copy in the cart and opens the first step of ordering. */
+export async function goToCheckout(page: Page, title: string) {
   await openBook(page, title)
   await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
   await page.getByRole('link', { name: 'Xem giỏ hàng' }).click()
   await page.getByRole('link', { name: 'Tiến hành đặt hàng' }).click()
+  await expect(page.getByRole('heading', { name: 'Thông tin nhận hàng' })).toBeVisible()
+}
+
+/** A guest puts one copy in the cart and goes to the last step before ordering. */
+export async function goToReview(page: Page, title: string) {
+  const phone = newPhone()
+  await goToCheckout(page, title)
   await page.getByLabel('Họ tên người nhận').fill('Nguyễn Thị Mẫu')
   await page.getByLabel('Số điện thoại').fill(phone)
   await page.getByLabel('Tỉnh hoặc thành phố').selectOption('Huế')
@@ -90,7 +134,7 @@ export async function lookUp(page: Page, code: string, phone: string) {
   await expect(page.getByRole('heading', { name: code })).toBeVisible()
 }
 
-/** Presses an action on the owner's order page, and confirms it in the dialog. */
+/** Presses a button on an owner page, and confirms it in the dialog. */
 export async function changeStatus(page: Page, action: string, confirm = action) {
   await page.getByRole('button', { name: action }).click()
   await page.getByRole('dialog').getByRole('button', { name: confirm }).click()

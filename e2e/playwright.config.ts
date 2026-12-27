@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test'
 const desktop = { width: 1280, height: 900 }
 const phone = { width: 390, height: 844 }
 
+const journeys = ['journeys.spec.ts', 'accounts.spec.ts']
+
 /** Every browser runs the main journeys in both sizes. The other tests run where their result can differ. */
 export default defineConfig({
   outputDir: '../test-results',
@@ -31,25 +33,25 @@ export default defineConfig({
     {
       name: 'chromium-phone',
       use: devices['Pixel 7'],
-      testMatch: ['journeys.spec.ts', 'accessibility.spec.ts'],
+      testMatch: [...journeys, 'accessibility.spec.ts'],
     },
     {
       name: 'firefox-desktop',
       use: { ...devices['Desktop Firefox'], viewport: desktop },
-      testMatch: ['journeys.spec.ts', 'keyboard.spec.ts'],
+      testMatch: [...journeys, 'keyboard.spec.ts'],
     },
     {
       // Playwright cannot imitate a phone in Firefox, so this is a small window.
       name: 'firefox-phone',
       use: { ...devices['Desktop Firefox'], viewport: phone },
-      testMatch: 'journeys.spec.ts',
+      testMatch: journeys,
     },
     {
       name: 'webkit-desktop',
       use: { ...devices['Desktop Safari'], viewport: desktop },
-      testMatch: 'journeys.spec.ts',
+      testMatch: journeys,
     },
-    { name: 'webkit-phone', use: devices['iPhone 15'], testMatch: 'journeys.spec.ts' },
+    { name: 'webkit-phone', use: devices['iPhone 15'], testMatch: journeys },
     {
       // After the other tests, because they would make the measurement slower.
       name: 'speed',
