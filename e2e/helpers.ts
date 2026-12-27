@@ -85,7 +85,8 @@ export async function lookUp(page: Page, code: string, phone: string) {
   await page.goto('/tra-cuu')
   await page.getByLabel('Mã đơn hàng').fill(code)
   await page.getByLabel('Số điện thoại').fill(phone)
-  await page.getByRole('button', { name: 'Tra cứu', exact: true }).click()
+  // Not a click, because Firefox sometimes misses one in the test right after a page opens.
+  await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: code })).toBeVisible()
 }
 
