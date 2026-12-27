@@ -56,6 +56,38 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .site-footer { background: var(--deep-blue); color: #fff; font-size: 15px; }
 .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 48px; padding-block: 28px; }
 
+/* Catalogue */
+.catalogue { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 40px; }
+.catalogue h1 + p, .catalogue .row + p { margin-top: 4px; }
+.filters { gap: 24px; }
+.filters .choice { align-items: center; min-height: 36px; padding: 2px 0; }
+.filters .choice input { margin: 0; }
+.filters .count { margin-left: auto; color: var(--muted); font-size: 14px; }
+.filters .field label { font-size: 14px; }
+.prices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.book-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; margin: 20px 0 0; padding: 0; list-style: none; }
+.book-card { display: flex; flex-direction: column; align-items: flex-start; color: inherit; text-decoration: none; }
+.book-card strong { margin-top: 10px; line-height: 1.35; }
+.book-card:hover strong { text-decoration: underline; }
+.card-price { margin: 4px 0; font-size: 18px; font-weight: 800; }
+
+/* Book page */
+.back-to-results { margin-bottom: 18px; }
+.book-page { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 48px; }
+.book-page > .stack { gap: 20px; }
+.book-page h2 { margin-bottom: 6px; }
+.author { margin-top: 4px; font-size: 18px; }
+.price { font-size: 32px; line-height: 1.2; font-weight: 800; }
+.condition-panel { gap: 10px; }
+.own-lines { white-space: pre-line; overflow-wrap: anywhere; }
+.details { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; }
+.details dt { color: var(--muted); }
+.details dd { overflow-wrap: anywhere; }
+.thumbnails { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+.thumbnails button { padding: 0; border: 2px solid transparent; border-radius: 6px; background: none; cursor: pointer; }
+.thumbnails button[aria-pressed=true] { border-color: var(--blue); }
+.thumbnails img { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; background: #ddd; object-fit: cover; }
+
 /* Owner pages */
 .owner { flex: 1; display: grid; grid-template-columns: 216px minmax(0, 1fr); }
 .owner-header { background: var(--deep-blue); color: #fff; padding: 22px 14px; }
@@ -76,6 +108,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .button.danger.outline { background: #fff; color: var(--red); }
 .button.small { min-height: 44px; padding: 0 14px; font-size: 15px; }
 .button.wide { width: 100%; }
+.button.phone-only { display: none; }
 .button:disabled { background: #e4e5e8; border-color: #e4e5e8; color: #5f6470; cursor: not-allowed; }
 
 /* A button that looks like a link. The space around it makes it easier to touch. */
@@ -107,6 +140,8 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
 .photos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .photos li { position: relative; }
 .photo { display: block; width: 100%; aspect-ratio: 4/5; border-radius: 4px; background: #ddd; object-fit: cover; }
+/* Shows all of the photo, because customers judge the condition by it. */
+.photo.whole { object-fit: contain; }
 .photos .tag { position: absolute; left: 6px; top: 6px; padding: 1px 8px; border-radius: 4px; background: var(--blue); color: #fff; font-size: 13px; }
 .photo-actions { display: flex; justify-content: space-between; margin-top: 4px; font-size: 14px; }
 .photo-actions span { display: flex; }
@@ -140,6 +175,7 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
 .box { padding: 22px; border: 1px solid var(--line); border-radius: 8px; }
 .dialog { width: min(500px, calc(100% - 32px)); padding: 26px; border: 0; border-radius: 10px; color: inherit; }
 .dialog:not([open]) { display: none; }
+.dialog.sheet { width: 100%; max-width: none; height: calc(100dvh - 80px); max-height: none; margin: 80px 0 0; padding: 20px; border-radius: 14px 14px 0 0; }
 .dialog::backdrop { background: #0b1220a8; }
 
 /* Labels */
@@ -163,6 +199,13 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
   .wrap { padding-inline: 16px; }
   .two-columns { grid-template-columns: 1fr; }
   .panel { padding: 18px; }
+  .catalogue { display: block; }
+  .catalogue aside { display: none; }
+  .button.phone-only { display: inline-flex; }
+  .book-grid { grid-template-columns: 1fr 1fr; gap: 22px 14px; }
+  .card-price { font-size: 17px; }
+  .book-page { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .price { font-size: 28px; }
   .photos { grid-template-columns: repeat(3, 1fr); }
   .table thead { display: none; }
   .table tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }

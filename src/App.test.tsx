@@ -11,8 +11,13 @@ function Address() {
   return <output>{pathname + search}</output>
 }
 
-const open = (path: string, store: Partial<Store> = {}) =>
-  render(
+const open = (path: string, store: Partial<Store> = {}, answers = {}) => {
+  fakeServer({
+    'GET /books?page=1': { body: { books: [], total: 0, pages: 0 } },
+    'GET /categories': { body: [] },
+    ...answers,
+  })
+  return render(
     <StoreContext value={{ store: { ...demoStore, ...store }, reload: () => {} }}>
       <MemoryRouter initialEntries={[path]}>
         <App />
@@ -20,6 +25,7 @@ const open = (path: string, store: Partial<Store> = {}) =>
       </MemoryRouter>
     </StoreContext>,
   )
+}
 
 test('shows the demo bar only in demo mode', () => {
   const { unmount } = open('/')
@@ -51,8 +57,7 @@ test('shows the "not found" page for an unknown address', () => {
 })
 
 test('opens the owner area with its own layout and the demo bar', async () => {
-  fakeServer({ 'GET /admin/session': { body: { username: 'chutiem' } }, 'GET /admin/settings': { status: 500 } })
-  open('/quan-ly')
+  open('/quan-ly', {}, { 'GET /admin/session': { body: { username: 'chutiem' } } })
   expect(await screen.findByRole('navigation', { name: 'Quản lý' })).toBeInTheDocument()
   expect(screen.getByText('Trang demo.')).toBeInTheDocument()
 })
