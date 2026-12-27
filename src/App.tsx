@@ -6,6 +6,7 @@ import { CartPage } from './pages/CartPage.tsx'
 import { CataloguePage } from './pages/CataloguePage.tsx'
 import { CheckoutPage } from './pages/CheckoutPage.tsx'
 import { ConfirmationPage } from './pages/ConfirmationPage.tsx'
+import { LookupPage } from './pages/LookupPage.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
 import { ReviewPage } from './pages/ReviewPage.tsx'
 
@@ -24,6 +25,7 @@ export function App() {
           <Route path="dat-hang" element={<CheckoutPage />} />
           <Route path="dat-hang/xem-lai" element={<ReviewPage />} />
           <Route path="don-hang/:code" element={<ConfirmationPage />} />
+          <Route path="tra-cuu" element={<LookupPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

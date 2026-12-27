@@ -27,3 +27,9 @@ export const paymentMethods: Record<PaymentMethod, string> = {
   CASH_ON_DELIVERY: 'Tiền mặt khi nhận hàng',
   BANK_TRANSFER: 'Chuyển khoản ngân hàng',
 }
+
+/** On an order that was already placed. */
+export const orderPaymentMethods: Record<PaymentMethod, string> = {
+  CASH_ON_DELIVERY: 'Tiền mặt khi nhận hàng',
+  BANK_TRANSFER: 'Chuyển khoản',
+}
