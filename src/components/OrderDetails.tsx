@@ -1,0 +1,86 @@
+import type { Ref } from 'react'
+import type { components } from '../api/schema.d.ts'
+import { formatDateTime, formatPhone } from '../lib/format.ts'
+import { orderPaymentMethods } from '../lib/labels.ts'
+import { useStore } from '../lib/store.ts'
+import { Message } from './Message.tsx'
+import { OrderSteps } from './OrderSteps.tsx'
+import { OrderSummary } from './OrderSummary.tsx'
+import { OrderStatusLabel, PaymentStatusLabel } from './Status.tsx'
+import { TransferDetails } from './TransferDetails.tsx'
+
+type OrderDetailsProps = {
+  order: components['schemas']['FoundOrder'] & { deliveryNote?: string }
+  /** The order was found without signing in, so the server has hidden a part of the personal details. */
+  hidden?: boolean
+  headingRef?: Ref<HTMLHeadingElement>
+}
+
+/** One order as its customer sees it, in order lookup and in the account. */
+export function OrderDetails({ order, hidden = false, headingRef }: OrderDetailsProps) {
+  const { phone } = useStore()
+  const cancelled = order.status === 'CANCELLED'
+  return (
+    <>
+      <div className="row between">
+        <div>
+          <p className="muted">Đơn hàng</p>
+          <h1 className="order-code" ref={headingRef} tabIndex={-1}>
+            {order.code}
+          </h1>
+          <p className="muted">Đặt lúc {formatDateTime(order.placedAt)}</p>
+        </div>
+        <div className="row">
+          <OrderStatusLabel value={order.status} />
+          <PaymentStatusLabel value={order.paymentStatus} />
+        </div>
+      </div>
+      <OrderSteps status={order.status} />
+      {cancelled && (
+        <Message>
+          <strong>Đơn này đã bị hủy.</strong>
+          {phone && (
+            <>
+              <br />
+              Nếu cần hỗ trợ, gọi tiệm: <strong>{formatPhone(phone)}</strong>
+            </>
+          )}
+        </Message>
+      )}
+      {order.bank && (
+        <TransferDetails title="Đơn chưa thanh toán" bank={order.bank} total={order.total} code={order.code} />
+      )}
+      <div className="two-columns">
+        <section className="box">
+          <h2>Sách đã đặt</h2>
+          <OrderSummary books={order.items} subtotal={order.subtotal} deliveryFee={order.deliveryFee} />
+        </section>
+        <section className="box">
+          <h2>Nhận hàng</h2>
+          <dl className="details">
+            <dt>Người nhận</dt>
+            <dd>{order.recipientName}</dd>
+            <dt>Điện thoại</dt>
+            <dd>{order.phone}</dd>
+            <dt>Địa chỉ</dt>
+            <dd>{order.address}</dd>
+            {order.deliveryNote && (
+              <>
+                <dt>Ghi chú</dt>
+                <dd className="own-lines">{order.deliveryNote}</dd>
+              </>
+            )}
+            <dt>Thanh toán</dt>
+            <dd>{orderPaymentMethods[order.paymentMethod]}</dd>
+          </dl>
+          {hidden && <p className="muted small hidden-note">Một phần thông tin được ẩn để bảo vệ bạn.</p>}
+        </section>
+      </div>
+      {!cancelled && phone && (
+        <p>
+          Cần đổi hoặc hủy đơn? Gọi tiệm: <strong>{formatPhone(phone)}</strong>
+        </p>
+      )}
+    </>
+  )
+}

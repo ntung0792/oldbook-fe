@@ -1,7 +1,9 @@
 import { useOutletContext } from 'react-router'
 import type { components } from '../api/schema.d.ts'
 import type { FieldError } from './api.ts'
+import { formatPhone } from './format.ts'
 
+type Account = components['schemas']['Account']
 type Province = components['schemas']['OrderInput']['province']
 
 /** Who receives an order, and where. */
@@ -50,6 +52,21 @@ export const readDelivery = (values: FormData): Delivery => ({
   ...readRecipient(values),
   paymentMethod: readText(values, 'paymentMethod'),
 })
+
+/** Fills in what the customer has not entered yet. The address is one whole, so it is never mixed from two places. */
+export function fillIn(delivery: Delivery | undefined, { name, phone, address }: Account): Delivery {
+  const entered = delivery?.province || delivery?.ward || delivery?.street
+  const { province, ward, street } = (entered ? delivery : address) ?? { province: '', ward: '', street: '' }
+  return {
+    recipientName: delivery?.recipientName || name,
+    phone: delivery?.phone || formatPhone(phone),
+    province,
+    ward,
+    street,
+    deliveryNote: delivery?.deliveryNote ?? '',
+    paymentMethod: delivery?.paymentMethod ?? '',
+  }
+}
 
 /** "+84 900.000.123" becomes "0900000123". */
 export const normalizePhone = (phone: string) => phone.replace(/[\s.]/g, '').replace(/^\+84/, '0')

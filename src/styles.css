@@ -245,6 +245,14 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
 .name-form .button { margin-top: 29px; }
 
 /* Page numbers */
+.my-orders { margin: 0; padding: 0; list-style: none; }
+.my-orders li { display: grid; grid-template-columns: minmax(0, 1fr) 120px 150px; gap: 4px 28px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.my-orders .right { text-align: right; }
+.my-orders .states { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; font-size: 15px; }
+.my-orders.loading i { display: block; width: 45%; height: 18px; border-radius: 4px; background: #e9eaee; }
+.my-orders.loading i + i { width: 32%; margin-top: 8px; }
+.my-orders.loading li > i { width: 100%; }
+.orders-note { margin-top: 20px; }
 .pages { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 36px; }
 .pages a { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; color: inherit; text-decoration: none; }
 .pages a[aria-current] { background: var(--blue); color: #fff; font-weight: 600; }
@@ -330,6 +338,9 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
   .owner-main { padding: 22px 16px 40px; }
   .order-filters { grid-template-columns: 1fr 1fr; }
   .order-filters .field:first-child { grid-column: 1 / -1; }
+  .my-orders li { grid-template-columns: minmax(0, 1fr) auto; }
+  .my-orders .states { flex-direction: row; grid-column: 1 / -1; gap: 12px; align-items: center; }
+  .my-orders.loading li > i { width: 74px; }
   .table .customer { text-align: right; }
   .table .highlight { margin-inline: -16px; padding-inline: 16px; background: #fff8dc; }
   /* The next step comes first, then the details, then the note and history. */
