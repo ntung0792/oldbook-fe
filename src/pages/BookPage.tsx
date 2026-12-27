@@ -123,7 +123,13 @@ function Photos({ photos, title }: { photos: Book['photos']; title: string }) {
   const [shown, setShown] = useState(0)
   return (
     <div>
-      <img className="photo whole" src={photos[shown].largeUrl} alt={`${title}, ảnh ${shown + 1}`} />
+      <img
+        className="photo whole"
+        src={photos[shown].largeUrl}
+        alt={`${title}, ảnh ${shown + 1}`}
+        // The small photo shows until the large one has arrived, which takes seconds on a slow connection.
+        style={{ backgroundImage: `url(${photos[shown].smallUrl})` }}
+      />
       {photos.length > 1 && (
         <div className="thumbnails">
           {photos.map((photo, i) => (

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Builds and starts a complete store with sample books for the browser tests: e2e/start.sh [folder of oldbook-be]
+set -eu
+cd "$(dirname "$0")/.."
+server=${1:-../oldbook-be}
+
+docker build -t oldbook-be:e2e "$server"
+docker build -t oldbook-fe:e2e .
+
+store() {
+	docker compose --env-file e2e/settings.env -f "$server/deploy/compose.yaml" "$@"
+}
+store up -d --wait
+store run --rm -T reset-demo
