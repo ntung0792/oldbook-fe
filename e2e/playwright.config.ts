@@ -9,6 +9,8 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: '../playwright-report' }]] : 'list',
   forbidOnly: Boolean(process.env.CI),
   fullyParallel: true,
+  // A test that needs a second try is listed as "flaky".
+  retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : 4,
   // WebKit is slow on Windows when several tests run at the same time.
   timeout: 120_000,
