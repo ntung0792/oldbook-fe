@@ -22,7 +22,40 @@ Open <http://localhost:5173>. Requests to `/api` go to the server on port 8080, 
 | `npm run lint` | Checks the code for common mistakes |
 | `npm test` | Runs the tests |
 | `npm run build` | Checks the types and builds the site into `dist/` |
+| `npm run e2e` | Runs the browser tests, see below |
 | `npm run api:types` | Updates `src/api/schema.d.ts` from the API description of the running server |
+
+## Browser tests
+
+The tests in `e2e/` use a complete store: the website, the server and the database. They check the main journeys in
+Chromium, Firefox and WebKit at desktop and phone size, the automated WCAG 2.1 AA rules, use without a mouse, and speed.
+GitHub Actions runs them on every pull request.
+
+You need Docker, and [oldbook-be](https://github.com/ntung0792/oldbook-be) in the folder next to this one. On Windows,
+run the script in Git Bash.
+
+```sh
+npx playwright install    # once, downloads the browsers
+sh e2e/start.sh           # builds and starts the store, and fills it with sample books
+npm run e2e
+docker compose -p oldbook-e2e down -v    # removes the store and its data
+```
+
+Run `start.sh` again after changing the website or the server.
+
+### Page speed
+
+The target is 3 seconds until the largest text or photo appears, on a typical 4G connection. Measured on 2026-12-27
+with a phone-sized window, a 4 times slower processor, and nothing saved from an earlier visit. Each number is the
+slowest of 3 visits. "Large photos" means that every photo was replaced by one of 84 KB (small) and 516 KB (large).
+
+| Page | Typical 4G, sample books | Typical 4G, large photos | Slow 4G, large photos |
+|---|---|---|---|
+| Catalogue | 2.2 s | 2.4 s | 7.3 s, text after 1.5 s |
+| Book | 2.3 s | 2.2 s | 3.8 s, text after 1.4 s |
+
+Typical 4G is 9 Mbit/s with a delay of 165 ms. Slow 4G is 1.6 Mbit/s with a delay of 150 ms, and is not part of the
+target.
 
 ## Where things are
 
@@ -34,6 +67,7 @@ Open <http://localhost:5173>. Requests to `/api` go to the server on port 8080, 
 | `src/lib` | Calling the server, Vietnamese messages and labels, and formatting |
 | `src/styles.css` | All styles, based on the approved mockups |
 | `src/test-server.ts` | Stands in for the server in tests |
+| `e2e` | Tests in real browsers with a complete store |
 
 `Dockerfile` and `Caddyfile` build the web server that serves the site and photos and passes `/api` to the server.
 

@@ -126,7 +126,7 @@ function Line({ line, onRemove }: { line: CartLine; onRemove: () => void }) {
             )}
           </div>
         )}
-        <button className="link small" aria-label={`Xóa ${title} khỏi giỏ`} onClick={onRemove}>
+        <button className="link small" aria-label={`Xóa khỏi giỏ: ${title}`} onClick={onRemove}>
           Xóa khỏi giỏ
         </button>
       </div>

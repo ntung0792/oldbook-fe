@@ -22,6 +22,38 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  browsers:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chromium, projects: --project=chromium-desktop --project=chromium-phone }
+          - { browser: firefox, projects: --project=firefox-desktop --project=firefox-phone }
+          - { browser: webkit, projects: --project=webkit-desktop --project=webkit-phone }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: ntung0792/oldbook-be
+          path: oldbook-be
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: sh e2e/start.sh oldbook-be
+      - run: npm run e2e -- ${{ matrix.projects }}
+      # On its own, because the other tests would slow it down.
+      - if: matrix.browser == 'chromium'
+        run: npm run e2e -- --project=speed
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-tests-${{ matrix.browser }}
+          path: playwright-report
+
   image:
     runs-on: ubuntu-latest
     steps:
