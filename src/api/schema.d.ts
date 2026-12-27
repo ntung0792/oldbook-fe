@@ -36,6 +36,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/orders/{code}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders/{code}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changePayment"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders/{code}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["saveNote"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders/{code}/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["correctDelivery"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/categories/{id}": {
         parameters: {
             query?: never;
@@ -164,6 +228,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/orders/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/categories": {
         parameters: {
             query?: never;
@@ -276,6 +356,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/orders/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders/new-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["newCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -307,6 +419,79 @@ export interface components {
         PasswordChange: {
             currentPassword: string;
             newPassword: string;
+        };
+        StatusChange: {
+            /** Format: int32 */
+            version: number;
+            /** @enum {string} */
+            status: "NEW" | "CONFIRMED" | "SHIPPED" | "COMPLETED" | "CANCELLED";
+            returnToStock?: boolean;
+        };
+        Event: {
+            /** @enum {string} */
+            type: "PLACED" | "PAID" | "UNPAID" | "CONFIRMED" | "SHIPPED" | "COMPLETED" | "CANCELLED";
+            /** Format: date-time */
+            at: string;
+        };
+        OrderedBook: {
+            title: string;
+            /** @enum {string} */
+            condition: "LIKE_NEW" | "GOOD" | "FAIR" | "WORN";
+            /** Format: int32 */
+            price: number;
+            /** Format: int32 */
+            quantity: number;
+        };
+        OwnerOrder: {
+            code: string;
+            /** Format: int32 */
+            version: number;
+            /** Format: date-time */
+            placedAt: string;
+            /** @enum {string} */
+            status: "NEW" | "CONFIRMED" | "SHIPPED" | "COMPLETED" | "CANCELLED";
+            /** @enum {string} */
+            paymentStatus: "UNPAID" | "PAID";
+            /** @enum {string} */
+            paymentMethod: "CASH_ON_DELIVERY" | "BANK_TRANSFER";
+            transferOverdue: boolean;
+            items: components["schemas"]["OrderedBook"][];
+            /** Format: int32 */
+            subtotal: number;
+            /** Format: int32 */
+            deliveryFee: number;
+            /** Format: int32 */
+            total: number;
+            recipientName: string;
+            phone: string;
+            province: string;
+            ward: string;
+            street: string;
+            deliveryNote?: string;
+            ownerNote?: string;
+            events: components["schemas"]["Event"][];
+        };
+        PaymentChange: {
+            /** Format: int32 */
+            version: number;
+            /** @enum {string} */
+            paymentStatus: "UNPAID" | "PAID";
+        };
+        NoteInput: {
+            /** Format: int32 */
+            version: number;
+            note?: string;
+        };
+        DeliveryInput: {
+            /** Format: int32 */
+            version: number;
+            recipientName: string;
+            phone: string;
+            /** @enum {string} */
+            province: "An Giang" | "Bắc Ninh" | "Cà Mau" | "Cần Thơ" | "Cao Bằng" | "Đà Nẵng" | "Đắk Lắk" | "Điện Biên" | "Đồng Nai" | "Đồng Tháp" | "Gia Lai" | "Hà Nội" | "Hà Tĩnh" | "Hải Phòng" | "Huế" | "Hưng Yên" | "Khánh Hòa" | "Lai Châu" | "Lâm Đồng" | "Lạng Sơn" | "Lào Cai" | "Nghệ An" | "Ninh Bình" | "Phú Thọ" | "Quảng Ngãi" | "Quảng Ninh" | "Quảng Trị" | "Sơn La" | "Tây Ninh" | "Thái Nguyên" | "Thanh Hóa" | "Thành phố Hồ Chí Minh" | "Tuyên Quang" | "Vĩnh Long";
+            ward: string;
+            street: string;
+            deliveryNote?: string;
         };
         CategoryInput: {
             name: string;
@@ -388,15 +573,6 @@ export interface components {
             address: string;
             bank?: components["schemas"]["BankDetails"];
         };
-        OrderedBook: {
-            title: string;
-            /** @enum {string} */
-            condition: "LIKE_NEW" | "GOOD" | "FAIR" | "WORN";
-            /** Format: int32 */
-            price: number;
-            /** Format: int32 */
-            quantity: number;
-        };
         CartInput: {
             items: components["schemas"]["CartItemInput"][];
         };
@@ -447,6 +623,38 @@ export interface components {
             id: string;
             smallUrl: string;
             largeUrl: string;
+        };
+        OrderSearch: {
+            q?: string;
+            /** @enum {string} */
+            status?: "NEW" | "CONFIRMED" | "SHIPPED" | "COMPLETED" | "CANCELLED";
+            /** @enum {string} */
+            paymentStatus?: "UNPAID" | "PAID";
+            /** Format: int32 */
+            page: number;
+        };
+        OwnerOrderList: {
+            orders: components["schemas"]["OwnerOrderRow"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            pages: number;
+        };
+        OwnerOrderRow: {
+            code: string;
+            /** Format: date-time */
+            placedAt: string;
+            recipientName: string;
+            phone: string;
+            /** @enum {string} */
+            paymentMethod: "CASH_ON_DELIVERY" | "BANK_TRANSFER";
+            /** @enum {string} */
+            paymentStatus: "UNPAID" | "PAID";
+            /** Format: int32 */
+            total: number;
+            /** @enum {string} */
+            status: "NEW" | "CONFIRMED" | "SHIPPED" | "COMPLETED" | "CANCELLED";
+            transferOverdue: boolean;
         };
         NewBook: {
             /** Format: int64 */
@@ -514,6 +722,10 @@ export interface components {
         BookPhoto: {
             smallUrl: string;
             largeUrl: string;
+        };
+        NewOrders: {
+            /** Format: int32 */
+            count: number;
         };
         OwnerBookList: {
             books: components["schemas"]["OwnerBookRow"][];
@@ -634,6 +846,110 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    changeStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OwnerOrder"];
+                };
+            };
+        };
+    };
+    changePayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OwnerOrder"];
+                };
+            };
+        };
+    };
+    saveNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OwnerOrder"];
+                };
+            };
+        };
+    };
+    correctDelivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OwnerOrder"];
+                };
             };
         };
     };
@@ -914,6 +1230,30 @@ export interface operations {
             };
         };
     };
+    search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderSearch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OwnerOrderList"];
+                };
+            };
+        };
+    };
     list: {
         parameters: {
             query?: never;
@@ -1112,6 +1452,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["BookPage"];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OwnerOrder"];
+                };
+            };
+        };
+    };
+    newCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NewOrders"];
                 };
             };
         };

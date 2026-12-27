@@ -5,9 +5,9 @@ type Result<T> = { request?: string; data?: T; error?: unknown }
 
 /**
  * Loads data from the server when a page opens, and again when the path changes or `reload` is called.
- * With a body, it asks with POST.
+ * With a body, it asks with POST. A new `refresh` value also loads the data again.
  */
-export function useApi<T>(path: string, body?: unknown) {
+export function useApi<T>(path: string, body?: unknown, refresh?: string) {
   const [result, setResult] = useState<Result<T>>({})
   const [version, setVersion] = useState(0)
   // As text, because an object would look different each time the page is shown.
@@ -24,7 +24,7 @@ export function useApi<T>(path: string, body?: unknown) {
     return () => {
       current = false
     }
-  }, [path, sent, request, version])
+  }, [path, sent, request, version, refresh])
 
   // The previous data stays visible during a reload, but never appears under another path.
   const { data, error } = result.request === request ? result : {}

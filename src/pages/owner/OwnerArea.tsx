@@ -9,6 +9,8 @@ import { NotFoundPage } from '../NotFoundPage.tsx'
 import { AddBookPage, EditBookPage } from './BookFormPage.tsx'
 import { BooksPage } from './BooksPage.tsx'
 import { CategoriesPage } from './CategoriesPage.tsx'
+import { OrderPage } from './OrderPage.tsx'
+import { OrdersPage } from './OrdersPage.tsx'
 import { SettingsPage } from './SettingsPage.tsx'
 import { SignInPage } from './SignInPage.tsx'
 
@@ -40,7 +42,9 @@ export default function OwnerArea() {
   return (
     <Routes>
       <Route element={<OwnerLayout onSignedOut={() => setChanged(false)} />}>
-        <Route index element={<Navigate to="cai-dat" replace />} />
+        <Route index element={<Navigate to="don-hang" replace />} />
+        <Route path="don-hang" element={<OrdersPage />} />
+        <Route path="don-hang/:code" element={<OrderPage />} />
         <Route path="sach" element={<BooksPage />} />
         <Route path="sach/them" element={<AddBookPage />} />
         <Route path="sach/:id" element={<EditBookPage />} />
