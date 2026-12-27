@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
@@ -19,6 +20,13 @@ export function SettingsPage() {
       <div className="settings stack">
         {error !== undefined && <Message kind="error">{errorMessage(error)}</Message>}
         {data && <StoreForm loaded={data} />}
+        <section className="box stack">
+          <h2>Khách quên mật khẩu</h2>
+          <p>Tạo mật khẩu tạm cho khách có tài khoản.</p>
+          <Link className="button outline" to="khach-quen-mat-khau" aria-label="Mở: Khách quên mật khẩu">
+            Mở
+          </Link>
+        </section>
         <PasswordForm />
       </div>
     </>
@@ -143,7 +151,7 @@ function PasswordForm() {
 
   return (
     <form className="box stack" onSubmit={onSubmit}>
-      <h2>Đổi mật khẩu</h2>
+      <h2>Đổi mật khẩu của bạn</h2>
       <TextField
         label="Mật khẩu hiện tại"
         name="currentPassword"

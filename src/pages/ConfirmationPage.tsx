@@ -1,6 +1,6 @@
-import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import type { components } from '../api/schema.d.ts'
+import { CopyButton } from '../components/CopyButton.tsx'
 import { Message } from '../components/Message.tsx'
 import { OrderSummary } from '../components/OrderSummary.tsx'
 import { TransferDetails } from '../components/TransferDetails.tsx'
@@ -33,7 +33,7 @@ export function ConfirmationPage() {
         <strong>Mã đơn hàng của bạn</strong>
         <div className="row between">
           <p className="order-code">{order.code}</p>
-          <CopyButton text={order.code} />
+          <CopyButton text={order.code}>Sao chép mã</CopyButton>
         </div>
         <p>Hãy lưu mã này. Bạn cần mã và số điện thoại để tra cứu đơn.</p>
       </section>
@@ -78,23 +78,6 @@ function HowToPay({ order }: { order: Confirmation }) {
       </p>
       <p>Tiệm sẽ xem đơn và liên hệ nếu cần trước khi giao.</p>
     </section>
-  )
-}
-
-function CopyButton({ text }: { text: string }) {
-  const [label, setLabel] = useState('Sao chép mã')
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text)
-      setLabel('Đã sao chép')
-    } catch {
-      setLabel('Không sao chép được')
-    }
-  }
-  return (
-    <button className="button outline small" onClick={copy}>
-      <span aria-live="polite">{label}</span>
-    </button>
   )
 }
 

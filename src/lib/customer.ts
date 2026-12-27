@@ -1,12 +1,17 @@
 import { createContext, useContext } from 'react'
 import { useLocation } from 'react-router'
+import type { components } from '../api/schema.d.ts'
 
 export type CustomerState = {
   /** Undefined until the server has answered. */
   signedIn?: boolean
+  /** The customer used a temporary password. Until a new one is set, signedIn is false. */
+  newPasswordRequired: boolean
   /** The customer was signed in on this page, and the session ended by itself. */
   ended: boolean
   setSignedIn: (signedIn: boolean) => void
+  /** For the server's answer, which can also ask for a new password. */
+  setSession: (session: components['schemas']['CustomerSession']) => void
 }
 
 /** Whether a customer is signed in. CustomerProvider supplies it to all customer pages. */
