@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
@@ -13,13 +14,14 @@ import { useStore } from '../../lib/store.ts'
 export function RegisterPage() {
   const { signedIn } = useCustomer()
   const returnPage = useReturnPage()
-  if (!signedIn) return <RegisterForm />
+  const [registered, setRegistered] = useState(false)
+  if (!signedIn) return <RegisterForm onRegistered={() => setRegistered(true)} />
   // At checkout the customer continues with the order. Otherwise the next step is saving an address.
   const inCheckout = returnPage?.startsWith('/dat-hang')
-  return <Navigate to={inCheckout ? returnPage! : '/tai-khoan'} replace />
+  return inCheckout ? <Navigate to={returnPage!} replace /> : <Navigate to="/tai-khoan" replace state={{ registered }} />
 }
 
-function RegisterForm() {
+function RegisterForm({ onRegistered }: { onRegistered: () => void }) {
   const { mode } = useStore()
   const { setSignedIn } = useCustomer()
   const returnState = useReturnState()
@@ -37,6 +39,7 @@ function RegisterForm() {
     await api('POST', '/customer/account', { name, phone, password }).catch((e: unknown) => {
       throw withNewPassword(e)
     })
+    onRegistered()
     setSignedIn(true)
   })
   const blocked = error instanceof ApiError && error.code === 'TOO_MANY_ATTEMPTS'

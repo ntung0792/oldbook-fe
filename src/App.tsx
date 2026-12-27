@@ -3,6 +3,8 @@ import { Route, Routes } from 'react-router'
 import { CustomerProvider } from './components/CustomerProvider.tsx'
 import { CustomerLayout } from './layouts/CustomerLayout.tsx'
 import { AccountLayout, CustomersOnly } from './pages/account/AccountArea.tsx'
+import { AccountPage } from './pages/account/AccountPage.tsx'
+import { AccountDeletedPage } from './pages/account/DeleteAccount.tsx'
 import { MyOrderPage } from './pages/account/MyOrderPage.tsx'
 import { MyOrdersPage } from './pages/account/MyOrdersPage.tsx'
 import { RegisterPage } from './pages/account/RegisterPage.tsx'
@@ -42,12 +44,12 @@ export function App() {
           <Route path="dang-ky" element={<RegisterPage />} />
           <Route path="tai-khoan" element={<CustomersOnly />}>
             <Route element={<AccountLayout />}>
-              {/* The contents of this tab follow in OBS2-43. */}
-              <Route index element={<p>Phần này đang được hoàn thiện.</p>} />
+              <Route index element={<AccountPage />} />
               <Route path="don-hang" element={<MyOrdersPage />} />
             </Route>
             <Route path="don-hang/:code" element={<MyOrderPage />} />
           </Route>
+          <Route path="da-xoa-tai-khoan" element={<AccountDeletedPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

@@ -21,6 +21,7 @@ function open(entry: InitialEntry, answers: Parameters<typeof fakeServer>[0] = {
     'GET /store': { body: { ...demoStore, checkoutOpen: true, deliveryFee: 30000 } },
     'GET /books?page=1': { body: { books: [], total: 0, pages: 0 } },
     'GET /categories': { body: [] },
+    'GET /customer/account': { body: { name: 'Nguyễn Thị Mẫu', phone: '0900000123' } },
     'POST /cart/check': {
       body: { items: [{ bookId: 1, available: 1, book }], subtotal: 0, deliveryFee: 30000, checkoutOpen: true, maxCopies: 10 },
     },
@@ -115,6 +116,7 @@ test('registers, and then opens the account details', async () => {
   await register()
   await waitFor(() => expect(address()).toBe('/tai-khoan'))
   expect(answer).toHaveBeenCalledWith({ name: 'Nguyễn Thị Mẫu', phone: '0900000123', password: 'sách cũ hay' })
+  expect(await screen.findByText('Đã tạo tài khoản.')).toBeInTheDocument()
 })
 
 test('names every mistake before sending anything', async () => {
