@@ -100,6 +100,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orders/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["lookup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cart/check": {
         parameters: {
             query?: never;
@@ -346,6 +362,41 @@ export interface components {
         PlacedOrder: {
             code: string;
         };
+        LookupInput: {
+            code: string;
+            phone: string;
+        };
+        FoundOrder: {
+            code: string;
+            /** Format: date-time */
+            placedAt: string;
+            /** @enum {string} */
+            status: "NEW" | "CONFIRMED" | "SHIPPED" | "COMPLETED" | "CANCELLED";
+            /** @enum {string} */
+            paymentStatus: "UNPAID" | "PAID";
+            /** @enum {string} */
+            paymentMethod: "CASH_ON_DELIVERY" | "BANK_TRANSFER";
+            items: components["schemas"]["OrderedBook"][];
+            /** Format: int32 */
+            subtotal: number;
+            /** Format: int32 */
+            deliveryFee: number;
+            /** Format: int32 */
+            total: number;
+            recipientName: string;
+            phone: string;
+            address: string;
+            bank?: components["schemas"]["BankDetails"];
+        };
+        OrderedBook: {
+            title: string;
+            /** @enum {string} */
+            condition: "LIKE_NEW" | "GOOD" | "FAIR" | "WORN";
+            /** Format: int32 */
+            price: number;
+            /** Format: int32 */
+            quantity: number;
+        };
         CartInput: {
             items: components["schemas"]["CartItemInput"][];
         };
@@ -426,15 +477,6 @@ export interface components {
             /** @enum {string} */
             paymentMethod: "CASH_ON_DELIVERY" | "BANK_TRANSFER";
             bank?: components["schemas"]["BankDetails"];
-        };
-        OrderedBook: {
-            title: string;
-            /** @enum {string} */
-            condition: "LIKE_NEW" | "GOOD" | "FAIR" | "WORN";
-            /** Format: int32 */
-            price: number;
-            /** Format: int32 */
-            quantity: number;
         };
         CategoryWithCount: {
             /** Format: int64 */
@@ -731,6 +773,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PlacedOrder"];
+                };
+            };
+        };
+    };
+    lookup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LookupInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FoundOrder"];
                 };
             };
         };

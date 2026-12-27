@@ -130,6 +130,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .order-code { font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: .02em; overflow-wrap: anywhere; }
 .order-code-panel .row { margin-block: 8px; }
 
+/* Order lookup */
+.lookup { gap: 18px; }
+.found-order { gap: 24px; }
+.found-order h1:focus { outline: none; }
+/* Keeps the phone number of the store on one line. */
+.lookup p strong, .found-order p strong { white-space: nowrap; }
+.hidden-note { margin-top: 14px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; padding: 0; font-size: 14px; list-style: none; }
+.steps li { padding-top: 8px; border-top: 5px solid #d3d6dd; color: var(--muted); }
+.steps .reached { border-color: var(--blue); color: var(--ink); font-weight: 600; }
+
 /* Owner pages */
 .owner { flex: 1; display: grid; grid-template-columns: 216px minmax(0, 1fr); }
 .owner-header { background: var(--deep-blue); color: #fff; padding: 22px 14px; }
@@ -271,7 +282,7 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
   .site-header nav { gap: 14px; font-size: 14px; }
   .search { max-width: none; }
   .logo { overflow: hidden; font-size: 18px; text-overflow: ellipsis; }
-  .confirmation .box { padding: 18px; }
+  .confirmation .box, .found-order .box { padding: 18px; }
   .details { column-gap: 16px; }
   .owner { grid-template: auto 1fr / minmax(0, 1fr); }
   .owner-header { position: relative; padding: 10px 12px 0; }
