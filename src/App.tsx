@@ -5,6 +5,7 @@ import { CustomerLayout } from './layouts/CustomerLayout.tsx'
 import { AccountLayout, CustomersOnly } from './pages/account/AccountArea.tsx'
 import { AccountPage } from './pages/account/AccountPage.tsx'
 import { AccountDeletedPage } from './pages/account/DeleteAccount.tsx'
+import { ForgotPasswordPage } from './pages/account/ForgotPasswordPage.tsx'
 import { MyOrderPage } from './pages/account/MyOrderPage.tsx'
 import { MyOrdersPage } from './pages/account/MyOrdersPage.tsx'
 import { RegisterPage } from './pages/account/RegisterPage.tsx'
@@ -42,6 +43,7 @@ export function App() {
           <Route path="tra-cuu" element={<LookupPage />} />
           <Route path="dang-nhap" element={<SignInPage />} />
           <Route path="dang-ky" element={<RegisterPage />} />
+          <Route path="quen-mat-khau" element={<ForgotPasswordPage />} />
           <Route path="tai-khoan" element={<CustomersOnly />}>
             <Route element={<AccountLayout />}>
               <Route index element={<AccountPage />} />

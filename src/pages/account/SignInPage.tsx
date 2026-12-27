@@ -1,10 +1,12 @@
 import { Link, Navigate } from 'react-router'
+import type { components } from '../../api/schema.d.ts'
 import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
 import { api, ApiError } from '../../lib/api.ts'
 import { useCustomer, useReturnPage, useReturnState } from '../../lib/customer.ts'
 import { useSubmit } from '../../lib/forms.ts'
 import { errorMessage, fieldMessage } from '../../lib/messages.ts'
+import { NewPasswordForm } from './NewPasswordForm.tsx'
 
 export function SignInPage() {
   const { signedIn } = useCustomer()
@@ -15,13 +17,19 @@ export function SignInPage() {
 
 /** Also shown in place of an account page while nobody is signed in. */
 export function SignInForm() {
-  const { ended, setSignedIn } = useCustomer()
+  return useCustomer().newPasswordRequired ? <NewPasswordForm /> : <PasswordForm />
+}
+
+function PasswordForm() {
+  const { ended, setSession } = useCustomer()
   const returnState = useReturnState()
   const { onSubmit, error, pending } = useSubmit(async (values) => {
-    await api('POST', '/customer/session', Object.fromEntries(values))
-    setSignedIn(true)
+    setSession(
+      await api<components['schemas']['CustomerSession']>('POST', '/customer/session', Object.fromEntries(values)),
+    )
   })
-  const blocked = error instanceof ApiError && error.code === 'TOO_MANY_ATTEMPTS'
+  const code = error instanceof ApiError ? error.code : undefined
+  const blocked = code === 'TOO_MANY_ATTEMPTS'
   const state = { disabled: blocked, readOnly: pending }
 
   return (
@@ -44,6 +52,12 @@ export function SignInForm() {
       {error !== undefined && !blocked && (
         <Message kind="error">
           <strong>{errorMessage(error)}</strong>
+          {code === 'TEMPORARY_PASSWORD_EXPIRED' && (
+            <>
+              <br />
+              Hãy gọi tiệm để nhận mật khẩu tạm mới.
+            </>
+          )}
         </Message>
       )}
       <TextField

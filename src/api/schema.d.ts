@@ -324,6 +324,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/customers/{id}/temporary-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createTemporaryPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/customers/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["search_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/categories": {
         parameters: {
             query?: never;
@@ -509,7 +541,7 @@ export interface components {
             currentPassword: string;
         };
         CustomerPasswordChange: {
-            currentPassword: string;
+            currentPassword?: string;
             newPassword: string;
         };
         AccountInput: {
@@ -720,6 +752,7 @@ export interface components {
         };
         CustomerSession: {
             signedIn: boolean;
+            newPasswordRequired: boolean;
         };
         Registration: {
             name: string;
@@ -811,6 +844,22 @@ export interface components {
             /** @enum {string} */
             status: "NEW" | "CONFIRMED" | "SHIPPED" | "COMPLETED" | "CANCELLED";
             transferOverdue: boolean;
+        };
+        NewTemporaryPassword: {
+            password: string;
+            /** Format: date-time */
+            validUntil: string;
+        };
+        CustomerSearch: {
+            phone: string;
+        };
+        FoundCustomer: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            phone: string;
+            /** Format: date-time */
+            registeredAt: string;
         };
         NewBook: {
             /** Format: int64 */
@@ -1647,6 +1696,52 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OwnerOrderList"];
+                };
+            };
+        };
+    };
+    createTemporaryPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NewTemporaryPassword"];
+                };
+            };
+        };
+    };
+    search_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerSearch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FoundCustomer"];
                 };
             };
         };

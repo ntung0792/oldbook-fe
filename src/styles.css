@@ -124,6 +124,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .medium { width: 100%; max-width: 860px; margin-inline: auto; }
 .confirmation { gap: 24px; }
 .confirmation h1 { margin-bottom: 6px; }
+.help-steps { margin: 0; padding-left: 22px; }
+.password-help { max-width: 620px; }
+.password-help .box:focus, .password-help h2:focus, .account-form h1:focus { outline: none; }
+.find-customer { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start; }
+/* Next to the field, below its label. */
+.find-customer .button { margin-top: 29px; }
 .box.important { border: 2px solid var(--blue); }
 .box:not(.stack) .row { margin-bottom: 10px; }
 .box:not(.stack) .row h2 { margin-bottom: 0; }

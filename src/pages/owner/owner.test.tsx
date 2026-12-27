@@ -152,7 +152,7 @@ test('changes the password', async () => {
     'PUT /admin/password': failure(400, 'INVALID_INPUT', [{ field: 'currentPassword', code: 'INCORRECT' }]),
   })
   open()
-  const form = (await screen.findByRole('heading', { name: 'Đổi mật khẩu' })).closest('form')!
+  const form = (await screen.findByRole('heading', { name: 'Đổi mật khẩu của bạn' })).closest('form')!
   const field = (label: string) => within(form).getByLabelText(label)
   await userEvent.type(field('Mật khẩu hiện tại'), 'cu')
   await userEvent.type(field('Mật khẩu mới'), 'mat khau moi 1')
