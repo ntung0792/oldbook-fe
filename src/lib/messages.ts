@@ -7,6 +7,7 @@ const messages: Record<string, string> = {
   INVALID_INPUT: 'Có mục cần sửa trước khi tiếp tục.',
   NOT_FOUND: 'Không tìm thấy nội dung này.',
   SIGN_IN_FAILED: 'Thông tin đăng nhập không đúng.',
+  CATEGORY_IN_USE: 'Danh mục này đang có sách nên không thể xóa.',
   TOO_MANY_ATTEMPTS: 'Nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.',
 }
 

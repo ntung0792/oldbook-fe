@@ -21,7 +21,7 @@ export function fakeServer(answers: Answers): Answers {
     const key = `${init.method} ${url.replace('/api', '')}`
     const answer = all[key]
     if (!answer) throw new Error(`The test has no answer for ${key}`)
-    const sent = init.body ? JSON.parse(String(init.body)) : undefined
+    const sent = typeof init.body === 'string' ? JSON.parse(init.body) : init.body
     const { status = 200, body } = typeof answer === 'function' ? answer(sent) : answer
     return Promise.resolve(new Response(body === undefined ? null : JSON.stringify(body), { status }))
   })
