@@ -38,6 +38,9 @@ export function CustomerLayout() {
           <strong>{store.name}</strong>
           {store.phone && <span>Liên hệ: {formatPhone(store.phone)}</span>}
           {store.email && <span>{store.email}</span>}
+          <Link className="owner-link" to="/quan-ly">
+            Dành cho chủ tiệm
+          </Link>
         </div>
       </footer>
     </>
