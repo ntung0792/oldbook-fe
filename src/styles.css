@@ -138,6 +138,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tabs a { display: inline-flex; align-items: center; min-height: 46px; margin-bottom: -1.5px; border-bottom: 3px solid transparent; color: var(--ink); text-decoration: none; }
 .tabs a.active { border-color: var(--blue); color: var(--blue); font-weight: 600; }
 
+.account-details { gap: 22px; }
+
 /* Order lookup */
 .lookup { gap: 18px; }
 .found-order { gap: 24px; }
@@ -243,6 +245,7 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
 
 /* Messages, panels and dialogs */
 .message { padding: 14px 16px; border-radius: 6px; font-size: 15px; background: var(--light-blue); }
+.message.success { background: #e0f2e3; }
 .message.warning { background: #fff3c7; }
 .message.error { background: var(--light-red); }
 .message.error strong { color: var(--red); }
