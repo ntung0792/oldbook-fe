@@ -1,0 +1,124 @@
+import { Link, Navigate } from 'react-router'
+import { TextField } from '../../components/Field.tsx'
+import { Message } from '../../components/Message.tsx'
+import { NewPasswordFields } from '../../components/NewPasswordFields.tsx'
+import { api, ApiError, type FieldError } from '../../lib/api.ts'
+import { isPhone, normalizePhone, readText } from '../../lib/checkout.ts'
+import { useCustomer, useReturnPage, useReturnState } from '../../lib/customer.ts'
+import { useSubmit } from '../../lib/forms.ts'
+import { errorMessage, fieldMessage } from '../../lib/messages.ts'
+import { checkNewPassword } from '../../lib/password.ts'
+import { useStore } from '../../lib/store.ts'
+
+export function RegisterPage() {
+  const { signedIn } = useCustomer()
+  const returnPage = useReturnPage()
+  if (!signedIn) return <RegisterForm />
+  // At checkout the customer continues with the order. Otherwise the next step is saving an address.
+  const inCheckout = returnPage?.startsWith('/dat-hang')
+  return <Navigate to={inCheckout ? returnPage! : '/tai-khoan'} replace />
+}
+
+function RegisterForm() {
+  const { mode } = useStore()
+  const { setSignedIn } = useCustomer()
+  const returnState = useReturnState()
+
+  const { onSubmit, error, pending } = useSubmit(async (values) => {
+    const name = readText(values, 'name')
+    const phone = normalizePhone(readText(values, 'phone'))
+    const password = String(values.get('newPassword'))
+    const errors: FieldError[] = []
+    if (name.length < 2 || name.length > 100) errors.push({ field: 'name', code: 'LENGTH' })
+    if (!isPhone(phone)) errors.push({ field: 'phone', code: 'INVALID' })
+    errors.push(...checkNewPassword(password, String(values.get('repeated'))))
+    if (errors.length > 0) throw new ApiError(400, 'INVALID_INPUT', errors)
+
+    await api('POST', '/customer/account', { name, phone, password }).catch((e: unknown) => {
+      throw withNewPassword(e)
+    })
+    setSignedIn(true)
+  })
+  const blocked = error instanceof ApiError && error.code === 'TOO_MANY_ATTEMPTS'
+  const state = { disabled: blocked, readOnly: pending }
+
+  return (
+    <form className="narrow stack account-form" onSubmit={onSubmit} noValidate>
+      <h1>Tạo tài khoản</h1>
+      <p>
+        Tài khoản giúp bạn xem lại các đơn đã đặt và không phải nhập lại địa chỉ. Bạn vẫn có thể đặt hàng mà không cần
+        tài khoản.
+      </p>
+      <Problem error={error} />
+      {mode === 'DEMO' && (
+        <Message kind="warning">
+          <strong>Đây là trang demo.</strong>
+          <br />
+          Đừng dùng số điện thoại thật, hoặc mật khẩu bạn đang dùng ở nơi khác. Tài khoản sẽ bị xóa khi trang demo được
+          đặt lại, mỗi tuần một lần.
+        </Message>
+      )}
+      <TextField
+        label="Họ tên"
+        name="name"
+        autoComplete="name"
+        error={fieldMessage(error, 'name', { LENGTH: 'Họ tên cần từ 2 đến 100 ký tự.' })}
+        {...state}
+      />
+      <TextField
+        label="Số điện thoại"
+        name="phone"
+        type="tel"
+        autoComplete="username"
+        hint="Dùng để đăng nhập."
+        error={fieldMessage(error, 'phone', {
+          INVALID: 'Nhập số di động Việt Nam gồm 10 chữ số, ví dụ 0900 000 123.',
+          PHONE_TAKEN: 'Số này đã có tài khoản. Hãy đăng nhập, hoặc chọn “Quên mật khẩu?”.',
+        })}
+        {...state}
+      />
+      <NewPasswordFields label="Mật khẩu" error={error} {...state} />
+      <p className="muted small">
+        Tiệm lưu họ tên, số điện thoại và địa chỉ bạn nhập để bạn đăng nhập và đặt hàng. Bạn có thể xóa tài khoản bất
+        cứ lúc nào.
+      </p>
+      <button className="button wide" disabled={blocked} aria-disabled={pending}>
+        {pending ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}
+      </button>
+      <p>
+        Đã có tài khoản?{' '}
+        <Link to="/dang-nhap" state={returnState}>
+          Đăng nhập
+        </Link>
+      </p>
+    </form>
+  )
+}
+
+/** The server calls the field "password", but NewPasswordFields always calls it "newPassword". */
+function withNewPassword(error: unknown) {
+  if (!(error instanceof ApiError)) return error
+  const fields = error.fields.map((f) => (f.field === 'password' ? { ...f, field: 'newPassword' } : f))
+  return new ApiError(error.status, error.code, fields)
+}
+
+function Problem({ error }: { error: unknown }) {
+  if (error === undefined) return null
+  if (error instanceof ApiError && error.code === 'TOO_MANY_ATTEMPTS') {
+    return (
+      <Message kind="warning" announce>
+        <strong>Bạn đã thử quá nhiều lần.</strong>
+        <br />
+        Vui lòng thử lại sau 1 giờ, hoặc đặt hàng không cần tài khoản.
+      </Message>
+    )
+  }
+  const mistakes = error instanceof ApiError ? error.fields.length : 0
+  // One mistake is explained at its field, which also gets the focus.
+  if (mistakes === 1) return null
+  return (
+    <Message kind="error">
+      <strong>{mistakes > 1 ? `Có ${mistakes} mục cần sửa.` : errorMessage(error)}</strong>
+    </Message>
+  )
+}

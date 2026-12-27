@@ -28,7 +28,7 @@ export type DeliveryState = {
  */
 export const useDelivery = () => useOutletContext<DeliveryState>()
 
-const readText = (values: FormData, field: string) =>
+export const readText = (values: FormData, field: string) =>
   String(values.get(field) ?? '')
     .trim()
     .normalize('NFC')
@@ -54,6 +54,9 @@ export const readDelivery = (values: FormData): Delivery => ({
 /** "+84 900.000.123" becomes "0900000123". */
 export const normalizePhone = (phone: string) => phone.replace(/[\s.]/g, '').replace(/^\+84/, '0')
 
+/** Whether a normalized number is a Vietnamese mobile number. */
+export const isPhone = (phone: string) => /^0[35789]\d{8}$/.test(phone)
+
 /** Checks the same rules as the server, so mistakes are shown before the second step. */
 export function checkDelivery(delivery: Delivery): FieldError[] {
   const errors = checkRecipient(delivery)
@@ -69,7 +72,7 @@ export function checkRecipient(recipient: Recipient): FieldError[] {
     else if (length < min || length > max) errors.push({ field, code: 'LENGTH' })
   }
   checkLength('recipientName', 2, 100)
-  if (!/^0[35789]\d{8}$/.test(normalizePhone(recipient.phone))) errors.push({ field: 'phone', code: 'INVALID' })
+  if (!isPhone(normalizePhone(recipient.phone))) errors.push({ field: 'phone', code: 'INVALID' })
   if (!provinces.includes(recipient.province)) errors.push({ field: 'province', code: 'REQUIRED' })
   checkLength('ward', 1, 100)
   checkLength('street', 5, 200)

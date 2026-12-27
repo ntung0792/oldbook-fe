@@ -29,7 +29,7 @@ export function useSubmit(action: (values: FormData, form: HTMLFormElement) => P
     }
   }
 
-  return { onSubmit, error, done: state === 'done' }
+  return { onSubmit, error, pending: state === 'pending', done: state === 'done' }
 }
 
 /** An error for one field that is found before anything is sent. It looks the same as an error from the server. */
