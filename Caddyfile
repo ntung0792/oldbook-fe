@@ -1,0 +1,38 @@
+# SITE_ADDRESS is the public address, for example books.example.com. Caddy then gets the certificate itself.
+# API_ADDRESS is the server. Request logging is off, because addresses can contain search terms.
+{$SITE_ADDRESS::80} {
+	encode
+
+	header {
+		Content-Security-Policy "default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		Referrer-Policy same-origin
+		Strict-Transport-Security max-age=31536000
+		X-Content-Type-Options nosniff
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy {$API_ADDRESS:api:8080}
+	}
+
+	# Uploaded photos have random names and never change.
+	handle_path /photos/* {
+		root /srv/photos
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	handle /assets/* {
+		root /srv/site
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Every other address belongs to the website, which decides what to show.
+	handle {
+		root /srv/site
+		header Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}

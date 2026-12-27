@@ -1,0 +1,67 @@
+import { Link, Outlet, useNavigate, useSearchParams } from 'react-router'
+import { DemoBar } from '../components/DemoBar.tsx'
+import { Icon } from '../components/Icon.tsx'
+import { formatPhone } from '../lib/format.ts'
+import { useStore } from '../lib/store.ts'
+
+export function CustomerLayout() {
+  const store = useStore()
+  return (
+    <>
+      <DemoBar />
+      <header className="site-header">
+        <div className="wrap">
+          <Link className="logo" to="/">
+            {store.name}
+          </Link>
+          <SearchForm />
+          <nav aria-label="Chính">
+            <Link to="/tra-cuu">Tra cứu đơn</Link>
+            <Link to="/gio-hang">
+              <Icon name="cart" /> Giỏ hàng
+            </Link>
+          </nav>
+        </div>
+      </header>
+      <main className="wrap site-main">
+        <Outlet />
+      </main>
+      <footer className="site-footer">
+        <div className="wrap">
+          <strong>{store.name}</strong>
+          {store.phone && <span>Liên hệ: {formatPhone(store.phone)}</span>}
+          {store.email && <span>{store.email}</span>}
+        </div>
+      </footer>
+    </>
+  )
+}
+
+function SearchForm() {
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const query = params.get('q') ?? ''
+
+  function search(form: FormData) {
+    const text = String(form.get('q')).trim()
+    navigate(text ? `/?${new URLSearchParams({ q: text })}` : '/')
+  }
+
+  return (
+    <search>
+      <form className="search" action={search}>
+        <input
+          key={query}
+          name="q"
+          type="search"
+          aria-label="Tìm sách"
+          placeholder="Tìm theo tên sách hoặc tác giả"
+          defaultValue={query}
+        />
+        <button type="submit" aria-label="Tìm">
+          <Icon name="search" />
+        </button>
+      </form>
+    </search>
+  )
+}
