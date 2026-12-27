@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { forgetEarlierOrders, newTitle, OWNER, PHOTO } from './helpers.ts'
+import { addBook, CUSTOMER_PASSWORD, forgetEarlierOrders, newPhone, newTitle, OWNER, PHOTO, signIn } from './helpers.ts'
 
 test.beforeEach(forgetEarlierOrders)
 
@@ -84,4 +84,71 @@ test('the owner sells a book without a mouse', async ({ page, browser }) => {
     await expect(owner.getByRole('dialog')).toBeHidden()
   }
   await expect(owner.getByRole('heading', { name: 'Đơn đã hoàn thành' })).toBeFocused()
+})
+
+test('a customer uses an account without a mouse', async ({ page, browser }) => {
+  const owner = await (await browser.newContext()).newPage()
+  const title = newTitle()
+  const phone = newPhone()
+  await signIn(owner)
+  await addBook(owner, title, 1)
+
+  await page.goto('/')
+  await press(page, page.getByRole('link', { name: 'Đăng nhập' }))
+  await press(page, page.getByRole('link', { name: 'Tạo tài khoản' }))
+  await type(page, page.getByLabel('Họ tên'), 'Nguyễn Thị Mẫu')
+  await type(page, page.getByLabel('Số điện thoại'), phone)
+  await type(page, page.getByLabel('Mật khẩu', { exact: true }), CUSTOMER_PASSWORD)
+  await type(page, page.getByLabel('Nhập lại mật khẩu'), CUSTOMER_PASSWORD)
+  await press(page, page.getByRole('button', { name: 'Tạo tài khoản' }))
+  await expect(page.getByText('Đã tạo tài khoản.')).toBeVisible()
+  await tabTo(page, page.getByLabel('Tỉnh hoặc thành phố'))
+  await page.keyboard.press('ArrowDown')
+  await type(page, page.getByLabel('Phường hoặc xã'), 'Phường Mẫu')
+  await type(page, page.getByLabel('Số nhà, tên đường'), '12 Đường Mẫu')
+  await press(page, page.getByRole('button', { name: 'Lưu thông tin' }))
+  await expect(page.getByText('Đã lưu thông tin.')).toBeVisible()
+
+  await type(page, page.getByPlaceholder('Tìm theo tên sách hoặc tác giả'), title)
+  await page.keyboard.press('Enter')
+  await press(page, page.getByRole('link', { name: title }))
+  await press(page, page.getByRole('button', { name: 'Thêm vào giỏ' }))
+  await press(page, page.getByRole('link', { name: 'Xem giỏ hàng' }))
+  await press(page, page.getByRole('link', { name: 'Tiến hành đặt hàng' }))
+  await tabTo(page, page.getByRole('radio').first())
+  await page.keyboard.press('Space')
+  await press(page, page.getByRole('button', { name: 'Xem lại đơn hàng' }))
+  await press(page, page.getByRole('button', { name: 'Đặt hàng' }))
+  await expect(page.getByRole('heading', { name: 'Đã đặt hàng' })).toBeVisible()
+  const code = new URL(page.url()).pathname.split('/')[2]
+  await press(page, page.getByRole('link', { name: 'Tài khoản' }))
+  await press(page, page.getByRole('link', { name: code }))
+  await expect(page.getByRole('heading', { name: code })).toBeVisible()
+
+  // The owner creates a temporary password, which signs the customer out.
+  await press(owner, owner.getByRole('link', { name: 'Cài đặt' }))
+  await press(owner, owner.getByRole('link', { name: 'Mở: Khách quên mật khẩu' }))
+  await type(owner, owner.getByLabel('Số điện thoại của khách'), phone)
+  await owner.keyboard.press('Enter')
+  await press(owner, owner.getByRole('button', { name: 'Tạo mật khẩu tạm' }))
+  await press(owner, owner.getByRole('dialog').getByRole('button', { name: 'Tạo mật khẩu tạm' }))
+  await expect(owner.getByRole('heading', { name: 'Mật khẩu tạm của Nguyễn Thị Mẫu' })).toBeFocused()
+  const temporary = await owner.getByText(/^\w{4}-\w{4}-\w{4}$/).innerText()
+
+  await page.reload()
+  await type(page, page.getByLabel('Số điện thoại'), phone)
+  await type(page, page.getByLabel('Mật khẩu'), temporary)
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Đặt mật khẩu mới' })).toBeFocused()
+  await type(page, page.getByLabel('Mật khẩu mới', { exact: true }), 'mua thu ha noi')
+  await type(page, page.getByLabel('Nhập lại mật khẩu mới'), 'mua thu ha noi')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: code })).toBeVisible()
+
+  await press(page, page.getByRole('link', { name: '‹ Đơn của tôi' }))
+  await press(page, page.getByRole('link', { name: 'Thông tin tài khoản' }))
+  await press(page, page.getByRole('button', { name: 'Xóa tài khoản' }))
+  await type(page, page.getByRole('dialog').getByLabel('Mật khẩu hiện tại'), 'mua thu ha noi')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Đã xóa tài khoản' })).toBeVisible()
 })
