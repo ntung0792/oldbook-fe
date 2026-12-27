@@ -5,6 +5,8 @@ import { CustomerLayout } from './layouts/CustomerLayout.tsx'
 import { AccountLayout, CustomersOnly } from './pages/account/AccountArea.tsx'
 import { AccountPage } from './pages/account/AccountPage.tsx'
 import { AccountDeletedPage } from './pages/account/DeleteAccount.tsx'
+import { MyOrderPage } from './pages/account/MyOrderPage.tsx'
+import { MyOrdersPage } from './pages/account/MyOrdersPage.tsx'
 import { RegisterPage } from './pages/account/RegisterPage.tsx'
 import { SignInPage } from './pages/account/SignInPage.tsx'
 import { BookPage } from './pages/BookPage.tsx'
@@ -43,9 +45,9 @@ export function App() {
           <Route path="tai-khoan" element={<CustomersOnly />}>
             <Route element={<AccountLayout />}>
               <Route index element={<AccountPage />} />
-              {/* Follows in OBS2-44. */}
-              <Route path="don-hang" element={<p>Phần này đang được hoàn thiện.</p>} />
+              <Route path="don-hang" element={<MyOrdersPage />} />
             </Route>
+            <Route path="don-hang/:code" element={<MyOrderPage />} />
           </Route>
           <Route path="da-xoa-tai-khoan" element={<AccountDeletedPage />} />
           <Route path="*" element={<NotFoundPage />} />

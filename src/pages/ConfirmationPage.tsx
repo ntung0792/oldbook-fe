@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import type { components } from '../api/schema.d.ts'
 import { Message } from '../components/Message.tsx'
 import { OrderSummary } from '../components/OrderSummary.tsx'
 import { TransferDetails } from '../components/TransferDetails.tsx'
 import { ApiError } from '../lib/api.ts'
+import { useCustomer } from '../lib/customer.ts'
 import { formatPrice } from '../lib/format.ts'
 import { errorMessage } from '../lib/messages.ts'
 import { useRestoredScroll } from '../lib/scroll.ts'
@@ -16,6 +17,9 @@ type Confirmation = components['schemas']['Confirmation']
 export function ConfirmationPage() {
   const { code = '' } = useParams()
   const { mode } = useStore()
+  const { signedIn } = useCustomer()
+  // Known only right after ordering, because this page itself works without an account.
+  const inAccount = useLocation().state?.forAccount === true && signedIn
   const { data: order, error } = useApi<Confirmation>(`/orders/${encodeURIComponent(code)}/confirmation`)
   useRestoredScroll(order !== undefined)
 
@@ -36,6 +40,11 @@ export function ConfirmationPage() {
           <CopyButton text={order.code} />
         </div>
         <p>Hãy lưu mã này. Bạn cần mã và số điện thoại để tra cứu đơn.</p>
+        {inAccount && (
+          <p>
+            Đơn này cũng có trong <Link to="/tai-khoan/don-hang">Đơn của tôi</Link>.
+          </p>
+        )}
       </section>
       <div className="two-columns">
         <HowToPay order={order} />

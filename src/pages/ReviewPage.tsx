@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import type { components } from '../api/schema.d.ts'
 import { Message } from '../components/Message.tsx'
@@ -6,6 +6,7 @@ import { OrderSummary } from '../components/OrderSummary.tsx'
 import { api, ApiError } from '../lib/api.ts'
 import { needsChange, removeFromCart, useCart, useCheckedCart, type CartEntry, type CartLine } from '../lib/cart.ts'
 import { checkDelivery, normalizePhone, useDelivery, type Delivery } from '../lib/checkout.ts'
+import { useCustomer, useReturnState } from '../lib/customer.ts'
 import { formatPhone } from '../lib/format.ts'
 import { useSubmit } from '../lib/forms.ts'
 import { paymentMethods, type PaymentMethod } from '../lib/labels.ts'
@@ -22,12 +23,13 @@ export function ReviewPage() {
   const [cart] = useState(currentCart)
   const [delivery] = useState(currentDelivery)
   const { checked, lines, error } = useCheckedCart(cart)
+  const { signedIn } = useCustomer()
   useRestoredScroll(checked !== undefined)
 
   if (cart.length === 0) return <Navigate to="/gio-hang" replace />
   if (!delivery || checkDelivery(delivery).length > 0) return <Navigate to="/dat-hang" replace />
   if (error !== undefined) return <Message kind="error">{errorMessage(error)}</Message>
-  if (!checked) return null
+  if (!checked || signedIn === undefined) return null
   if (!checked.checkoutOpen || checked.deliveryFee === undefined) return <CheckoutClosed />
   if (needsChange(lines, checked.maxCopies)) return <Navigate to="/gio-hang" replace />
   return (
@@ -46,6 +48,10 @@ function Review({ cart, delivery, lines, firstOffer }: ReviewProps) {
   const { mode } = useStore()
   const { reload: reloadStore } = useStoreState()
   const { setDelivery } = useDelivery()
+  // After the session has ended, the customer decides whose order this is. It never becomes a guest order by itself.
+  const { signedIn, ended, setSignedIn } = useCustomer()
+  const returnState = useReturnState()
+  const heading = useRef<HTMLHeadingElement>(null)
   const navigate = useNavigate()
   const [offer, setOffer] = useState(firstOffer)
   const [changes, setChanges] = useState<string[]>([])
@@ -61,8 +67,9 @@ function Review({ cart, delivery, lines, firstOffer }: ReviewProps) {
         idempotencyKey,
         items: offer.books.map(({ bookId, quantity, price }) => ({ bookId, quantity, price })),
         deliveryFee: offer.deliveryFee,
+        forAccount: signedIn,
       })
-      await navigate(`/don-hang/${order.code}`, { replace: true })
+      await navigate(`/don-hang/${order.code}`, { replace: true, state: { forAccount: signedIn } })
       removeFromCart(...cart.map((entry) => entry.bookId))
       setDelivery(undefined)
     } catch (e) {
@@ -84,6 +91,12 @@ function Review({ cart, delivery, lines, firstOffer }: ReviewProps) {
   if (code === 'CHECKOUT_CLOSED') return <CheckoutClosed />
   if (code === 'TOO_MANY_ORDERS' || code === 'TOO_MANY_NEW_ORDERS') return <OrderLimit code={code} />
 
+  function orderAsGuest() {
+    setSignedIn(false)
+    // The button is gone now, so continue at the top.
+    heading.current?.focus()
+  }
+
   const edit = (what: string) => (
     <Link to="/dat-hang" aria-label={`Sửa ${what}`}>
       Sửa
@@ -92,10 +105,29 @@ function Review({ cart, delivery, lines, firstOffer }: ReviewProps) {
   return (
     <>
       <p className="muted">Bước 2 trên 2</p>
-      <h1>Xem lại và đặt hàng</h1>
+      <h1 ref={heading} tabIndex={-1}>
+        Xem lại và đặt hàng
+      </h1>
       <div className="with-side">
         <div className="stack">
-          {error !== undefined && <Message kind="error">{errorMessage(error)}</Message>}
+          {ended && (
+            <>
+              <Message kind="error">
+                <strong>Phiên đăng nhập đã kết thúc, đơn hàng chưa được tạo.</strong>
+                <br />
+                Đăng nhập lại để lưu đơn vào tài khoản, hoặc đặt hàng không cần tài khoản.
+              </Message>
+              <div className="row">
+                <Link className="button small" to="/dang-nhap" state={returnState}>
+                  Đăng nhập lại
+                </Link>
+                <button className="button outline small" onClick={orderAsGuest}>
+                  Đặt không cần tài khoản
+                </button>
+              </div>
+            </>
+          )}
+          {error !== undefined && code !== 'SIGN_IN_REQUIRED' && <Message kind="error">{errorMessage(error)}</Message>}
           {error === undefined && changes.length > 0 && (
             <Message kind="warning" announce>
               <strong>Giá đã thay đổi, đơn hàng chưa được tạo.</strong>
@@ -136,7 +168,9 @@ function Review({ cart, delivery, lines, firstOffer }: ReviewProps) {
         <form className="panel stack" onSubmit={onSubmit}>
           <h2>Đơn hàng</h2>
           <OrderSummary books={offer.books} subtotal={totalOf(offer.books)} deliveryFee={offer.deliveryFee} />
-          <button className="button wide">{changes.length > 0 ? 'Đồng ý giá mới và đặt hàng' : 'Đặt hàng'}</button>
+          <button className="button wide" disabled={ended}>
+            {changes.length > 0 ? 'Đồng ý giá mới và đặt hàng' : 'Đặt hàng'}
+          </button>
           {mode === 'DEMO' && <p className="muted small">Đơn thử: sẽ không có sách nào được bán hay giao.</p>}
         </form>
       </div>

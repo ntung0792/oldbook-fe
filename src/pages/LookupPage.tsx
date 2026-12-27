@@ -3,14 +3,10 @@ import { useLocation } from 'react-router'
 import type { components } from '../api/schema.d.ts'
 import { TextField } from '../components/Field.tsx'
 import { Message } from '../components/Message.tsx'
-import { OrderSteps } from '../components/OrderSteps.tsx'
-import { OrderSummary } from '../components/OrderSummary.tsx'
-import { OrderStatusLabel, PaymentStatusLabel } from '../components/Status.tsx'
-import { TransferDetails } from '../components/TransferDetails.tsx'
+import { OrderDetails } from '../components/OrderDetails.tsx'
 import { api, ApiError } from '../lib/api.ts'
-import { formatDateTime, formatPhone } from '../lib/format.ts'
+import { formatPhone } from '../lib/format.ts'
 import { useSubmit } from '../lib/forms.ts'
-import { orderPaymentMethods } from '../lib/labels.ts'
 import { errorMessage, fieldMessage } from '../lib/messages.ts'
 import { useStore } from '../lib/store.ts'
 
@@ -102,8 +98,6 @@ function LookupProblem({ error }: { error: unknown }) {
 }
 
 function Result({ order }: { order: FoundOrder }) {
-  const { phone } = useStore()
-  const cancelled = order.status === 'CANCELLED'
   const heading = useRef<HTMLHeadingElement>(null)
 
   // The form is gone, so continue at the top of the order. Screen readers then read its code.
@@ -114,59 +108,7 @@ function Result({ order }: { order: FoundOrder }) {
 
   return (
     <div className="medium stack found-order">
-      <div className="row between">
-        <div>
-          <p className="muted">Đơn hàng</p>
-          <h1 className="order-code" ref={heading} tabIndex={-1}>
-            {order.code}
-          </h1>
-          <p className="muted">Đặt lúc {formatDateTime(order.placedAt)}</p>
-        </div>
-        <div className="row">
-          <OrderStatusLabel value={order.status} />
-          <PaymentStatusLabel value={order.paymentStatus} />
-        </div>
-      </div>
-      <OrderSteps status={order.status} />
-      {cancelled && (
-        <Message>
-          <strong>Đơn này đã bị hủy.</strong>
-          {phone && (
-            <>
-              <br />
-              Nếu cần hỗ trợ, gọi tiệm: <strong>{formatPhone(phone)}</strong>
-            </>
-          )}
-        </Message>
-      )}
-      {order.bank && (
-        <TransferDetails title="Đơn chưa thanh toán" bank={order.bank} total={order.total} code={order.code} />
-      )}
-      <div className="two-columns">
-        <section className="box">
-          <h2>Sách đã đặt</h2>
-          <OrderSummary books={order.items} subtotal={order.subtotal} deliveryFee={order.deliveryFee} />
-        </section>
-        <section className="box">
-          <h2>Nhận hàng</h2>
-          <dl className="details">
-            <dt>Người nhận</dt>
-            <dd>{order.recipientName}</dd>
-            <dt>Điện thoại</dt>
-            <dd>{order.phone}</dd>
-            <dt>Địa chỉ</dt>
-            <dd>{order.address}</dd>
-            <dt>Thanh toán</dt>
-            <dd>{orderPaymentMethods[order.paymentMethod]}</dd>
-          </dl>
-          <p className="muted small hidden-note">Một phần thông tin được ẩn để bảo vệ bạn.</p>
-        </section>
-      </div>
-      {!cancelled && phone && (
-        <p>
-          Cần đổi hoặc hủy đơn? Gọi tiệm: <strong>{formatPhone(phone)}</strong>
-        </p>
-      )}
+      <OrderDetails order={order} hidden headingRef={heading} />
     </div>
   )
 }
