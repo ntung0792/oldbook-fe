@@ -1,0 +1,34 @@
+import { vi } from 'vitest'
+import type { Store } from './lib/store.ts'
+
+export const demoStore: Store = {
+  mode: 'DEMO',
+  name: 'Tiệm Sách Cũ',
+  checkoutOpen: false,
+  paymentMethods: ['CASH_ON_DELIVERY', 'BANK_TRANSFER'],
+}
+
+type Answer = { status?: number; body?: unknown }
+type Answers = Record<string, Answer | ((body: unknown) => Answer)>
+
+/**
+ * Replaces the server in a test. The keys look like "GET /store". The returned object can be changed during the
+ * test to give another answer later.
+ */
+export function fakeServer(answers: Answers): Answers {
+  const all: Answers = { 'GET /store': { body: demoStore }, ...answers }
+  vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
+    const key = `${init.method} ${url.replace('/api', '')}`
+    const answer = all[key]
+    if (!answer) throw new Error(`The test has no answer for ${key}`)
+    const sent = init.body ? JSON.parse(String(init.body)) : undefined
+    const { status = 200, body } = typeof answer === 'function' ? answer(sent) : answer
+    return Promise.resolve(new Response(body === undefined ? null : JSON.stringify(body), { status }))
+  })
+  return all
+}
+
+export const failure = (status: number, code: string, fields: { field: string; code: string }[] = []) => ({
+  status,
+  body: { code, fields },
+})

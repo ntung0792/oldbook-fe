@@ -1,9 +1,16 @@
 import type { ReactNode } from 'react'
 
-/** A highlighted note. Problems are announced to screen readers as soon as they appear. */
-export function Message({ kind = 'info', children }: { kind?: 'info' | 'warning' | 'error'; children: ReactNode }) {
+type MessageProps = {
+  kind?: 'info' | 'warning' | 'error'
+  /** Set for a message that appears after an action, so screen readers announce it. Errors always are. */
+  announce?: boolean
+  children: ReactNode
+}
+
+/** A highlighted note. */
+export function Message({ kind = 'info', announce = kind === 'error', children }: MessageProps) {
   return (
-    <div className={`message ${kind}`} role={kind === 'error' ? 'alert' : undefined}>
+    <div className={`message ${kind}`} role={announce ? (kind === 'info' ? 'status' : 'alert') : undefined}>
       {children}
     </div>
   )

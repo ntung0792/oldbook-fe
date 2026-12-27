@@ -6,6 +6,8 @@ const messages: Record<string, string> = {
   NETWORK: 'Không kết nối được. Hãy kiểm tra mạng rồi thử lại.',
   INVALID_INPUT: 'Có mục cần sửa trước khi tiếp tục.',
   NOT_FOUND: 'Không tìm thấy nội dung này.',
+  SIGN_IN_FAILED: 'Thông tin đăng nhập không đúng.',
+  TOO_MANY_ATTEMPTS: 'Nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.',
 }
 
 const fieldMessages: Record<string, string> = {
@@ -20,9 +22,12 @@ export function errorMessage(error: unknown): string {
   return (error instanceof ApiError && messages[error.code]) || unexpected
 }
 
-/** The message for one form field, or undefined when that field has no error. */
-export function fieldMessage(error: unknown, field: string): string | undefined {
+/**
+ * The message for one form field, or undefined when that field has no error.
+ * `own` replaces the general messages for some codes, for example `{ LENGTH: 'Cần ít nhất 12 ký tự.' }`.
+ */
+export function fieldMessage(error: unknown, field: string, own: Record<string, string> = {}): string | undefined {
   if (!(error instanceof ApiError)) return undefined
   const found = error.fields.find((f) => f.field === field)
-  return found && (fieldMessages[found.code] ?? fieldMessages.INVALID)
+  return found && (own[found.code] ?? fieldMessages[found.code] ?? fieldMessages.INVALID)
 }

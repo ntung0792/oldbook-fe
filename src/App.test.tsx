@@ -3,16 +3,17 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router'
 import { expect, test } from 'vitest'
 import { App } from './App.tsx'
-import { StoreContext, type StoreInfo } from './lib/store.ts'
+import { StoreContext, type Store } from './lib/store.ts'
+import { demoStore, fakeServer } from './test-server.ts'
 
 function Address() {
   const { pathname, search } = useLocation()
   return <output>{pathname + search}</output>
 }
 
-const open = (path: string, store: StoreInfo = { name: 'Tiệm Sách Cũ', demo: true }) =>
+const open = (path: string, store: Partial<Store> = {}) =>
   render(
-    <StoreContext value={store}>
+    <StoreContext value={{ store: { ...demoStore, ...store }, reload: () => {} }}>
       <MemoryRouter initialEntries={[path]}>
         <App />
         <Address />
@@ -24,7 +25,7 @@ test('shows the demo bar only in demo mode', () => {
   const { unmount } = open('/')
   expect(screen.getByText('Trang demo.')).toBeInTheDocument()
   unmount()
-  open('/', { name: 'Tiệm thật', demo: false })
+  open('/', { name: 'Tiệm thật', mode: 'REAL' })
   expect(screen.queryByText('Trang demo.')).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Tiệm thật' })).toBeInTheDocument()
 })
@@ -33,7 +34,7 @@ test('shows contact details only when they are known', () => {
   const { unmount } = open('/')
   expect(screen.queryByText(/Liên hệ/)).not.toBeInTheDocument()
   unmount()
-  open('/', { name: 'Tiệm', demo: true, phone: '0900000000' })
+  open('/', { phone: '0900000000' })
   expect(screen.getByText('Liên hệ: 0900 000 000')).toBeInTheDocument()
 })
 
@@ -50,6 +51,7 @@ test('shows the "not found" page for an unknown address', () => {
 })
 
 test('opens the owner area with its own layout and the demo bar', async () => {
+  fakeServer({ 'GET /admin/session': { body: { username: 'chutiem' } }, 'GET /admin/settings': { status: 500 } })
   open('/quan-ly')
   expect(await screen.findByRole('navigation', { name: 'Quản lý' })).toBeInTheDocument()
   expect(screen.getByText('Trang demo.')).toBeInTheDocument()
