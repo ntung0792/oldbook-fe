@@ -8,6 +8,8 @@ const messages: Record<string, string> = {
   NOT_FOUND: 'Không tìm thấy nội dung này.',
   SIGN_IN_FAILED: 'Thông tin đăng nhập không đúng.',
   CATEGORY_IN_USE: 'Danh mục này đang có sách nên không thể xóa.',
+  PAYMENT_METHOD_UNAVAILABLE: 'Tiệm không còn nhận cách thanh toán này. Hãy sửa cách thanh toán.',
+  TOO_MANY_COPIES: 'Đơn hàng có quá nhiều cuốn. Hãy xem lại giỏ hàng.',
   TOO_MANY_ATTEMPTS: 'Nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.',
 }
 

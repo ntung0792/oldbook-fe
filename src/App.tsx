@@ -2,8 +2,12 @@ import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import { CustomerLayout } from './layouts/CustomerLayout.tsx'
 import { BookPage } from './pages/BookPage.tsx'
+import { CartPage } from './pages/CartPage.tsx'
 import { CataloguePage } from './pages/CataloguePage.tsx'
+import { CheckoutPage } from './pages/CheckoutPage.tsx'
+import { ConfirmationPage } from './pages/ConfirmationPage.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
+import { ReviewPage } from './pages/ReviewPage.tsx'
 
 // Owner screens are a separate download, so customers do not wait for them.
 const OwnerArea = lazy(() => import('./pages/owner/OwnerArea.tsx'))
@@ -16,6 +20,10 @@ export function App() {
         <Route element={<CustomerLayout />}>
           <Route index element={<CataloguePage />} />
           <Route path="sach/:id" element={<BookPage />} />
+          <Route path="gio-hang" element={<CartPage />} />
+          <Route path="dat-hang" element={<CheckoutPage />} />
+          <Route path="dat-hang/xem-lai" element={<ReviewPage />} />
+          <Route path="don-hang/:code" element={<ConfirmationPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

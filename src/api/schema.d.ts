@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["place"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cart/check": {
         parameters: {
             query?: never;
@@ -172,6 +188,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["publicStore"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{code}/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["confirmation"];
         put?: never;
         post?: never;
         delete?: never;
@@ -287,6 +319,33 @@ export interface components {
         Visibility: {
             visible: boolean;
         };
+        Item: {
+            /** Format: int64 */
+            bookId: number;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int32 */
+            price: number;
+        };
+        OrderInput: {
+            /** Format: uuid */
+            idempotencyKey: string;
+            items: components["schemas"]["Item"][];
+            /** Format: int32 */
+            deliveryFee: number;
+            recipientName: string;
+            phone: string;
+            /** @enum {string} */
+            province: "An Giang" | "Bắc Ninh" | "Cà Mau" | "Cần Thơ" | "Cao Bằng" | "Đà Nẵng" | "Đắk Lắk" | "Điện Biên" | "Đồng Nai" | "Đồng Tháp" | "Gia Lai" | "Hà Nội" | "Hà Tĩnh" | "Hải Phòng" | "Huế" | "Hưng Yên" | "Khánh Hòa" | "Lai Châu" | "Lâm Đồng" | "Lạng Sơn" | "Lào Cai" | "Nghệ An" | "Ninh Bình" | "Phú Thọ" | "Quảng Ngãi" | "Quảng Ninh" | "Quảng Trị" | "Sơn La" | "Tây Ninh" | "Thái Nguyên" | "Thanh Hóa" | "Thành phố Hồ Chí Minh" | "Tuyên Quang" | "Vĩnh Long";
+            ward: string;
+            street: string;
+            deliveryNote?: string;
+            /** @enum {string} */
+            paymentMethod: "CASH_ON_DELIVERY" | "BANK_TRANSFER";
+        };
+        PlacedOrder: {
+            code: string;
+        };
         CartInput: {
             items: components["schemas"]["CartItemInput"][];
         };
@@ -352,6 +411,30 @@ export interface components {
             deliveryFee?: number;
             checkoutOpen: boolean;
             paymentMethods: ("CASH_ON_DELIVERY" | "BANK_TRANSFER")[];
+        };
+        Confirmation: {
+            code: string;
+            /** Format: date-time */
+            placedAt: string;
+            items: components["schemas"]["OrderedBook"][];
+            /** Format: int32 */
+            subtotal: number;
+            /** Format: int32 */
+            deliveryFee: number;
+            /** Format: int32 */
+            total: number;
+            /** @enum {string} */
+            paymentMethod: "CASH_ON_DELIVERY" | "BANK_TRANSFER";
+            bank?: components["schemas"]["BankDetails"];
+        };
+        OrderedBook: {
+            title: string;
+            /** @enum {string} */
+            condition: "LIKE_NEW" | "GOOD" | "FAIR" | "WORN";
+            /** Format: int32 */
+            price: number;
+            /** Format: int32 */
+            quantity: number;
         };
         CategoryWithCount: {
             /** Format: int64 */
@@ -626,6 +709,32 @@ export interface operations {
             };
         };
     };
+    place: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                browser?: string;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlacedOrder"];
+                };
+            };
+        };
+    };
     checkCart: {
         parameters: {
             query?: never;
@@ -844,6 +953,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PublicStore"];
+                };
+            };
+        };
+    };
+    confirmation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: {
+                browser?: string;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Confirmation"];
                 };
             };
         };

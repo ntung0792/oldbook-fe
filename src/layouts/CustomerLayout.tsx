@@ -1,12 +1,17 @@
+import { useState } from 'react'
 import { Link, Outlet, useNavigate, useSearchParams } from 'react-router'
 import { DemoBar } from '../components/DemoBar.tsx'
 import { Icon } from '../components/Icon.tsx'
+import { countCopies, useCart } from '../lib/cart.ts'
+import type { Delivery, DeliveryState } from '../lib/checkout.ts'
 import { formatPhone } from '../lib/format.ts'
 import { useScrollPositions } from '../lib/scroll.ts'
 import { useStore } from '../lib/store.ts'
 
 export function CustomerLayout() {
   const store = useStore()
+  const copies = countCopies(useCart())
+  const [delivery, setDelivery] = useState<Delivery>()
   useScrollPositions()
   return (
     <>
@@ -20,13 +25,13 @@ export function CustomerLayout() {
           <nav aria-label="Chính">
             <Link to="/tra-cuu">Tra cứu đơn</Link>
             <Link to="/gio-hang">
-              <Icon name="cart" /> Giỏ hàng
+              <Icon name="cart" /> Giỏ hàng {copies > 0 && <span className="badge">{copies}</span>}
             </Link>
           </nav>
         </div>
       </header>
       <main className="wrap site-main">
-        <Outlet />
+        <Outlet context={{ delivery, setDelivery } satisfies DeliveryState} />
       </main>
       <footer className="site-footer">
         <div className="wrap">

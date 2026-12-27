@@ -1,0 +1,105 @@
+import { useOutletContext } from 'react-router'
+import type { components } from '../api/schema.d.ts'
+import type { FieldError } from './api.ts'
+
+type Province = components['schemas']['OrderInput']['province']
+
+/** What the customer enters in the first step. */
+export type Delivery = {
+  recipientName: string
+  phone: string
+  province: string
+  ward: string
+  street: string
+  deliveryNote: string
+  paymentMethod: string
+}
+
+export type DeliveryState = {
+  delivery?: Delivery
+  setDelivery: (delivery?: Delivery) => void
+}
+
+/**
+ * The delivery details, also after visiting the cart or another page. They are only kept in memory, so nothing
+ * personal stays in the browser after it is closed. CustomerLayout supplies them.
+ */
+export const useDelivery = () => useOutletContext<DeliveryState>()
+
+/** Reads the form. The texts are cleaned like on the server. */
+export function readDelivery(values: FormData): Delivery {
+  const text = (field: string) =>
+    String(values.get(field) ?? '')
+      .trim()
+      .normalize('NFC')
+  return {
+    recipientName: text('recipientName'),
+    phone: text('phone'),
+    province: text('province'),
+    ward: text('ward'),
+    street: text('street'),
+    deliveryNote: text('deliveryNote'),
+    paymentMethod: text('paymentMethod'),
+  }
+}
+
+/** "+84 900.000.123" becomes "0900000123". */
+export const normalizePhone = (phone: string) => phone.replace(/[\s.]/g, '').replace(/^\+84/, '0')
+
+/** Checks the same rules as the server, so mistakes are shown before the second step. */
+export function checkDelivery(delivery: Delivery): FieldError[] {
+  const errors: FieldError[] = []
+  const checkLength = (field: keyof Delivery, min: number, max: number) => {
+    const { length } = delivery[field]
+    if (length === 0 && min > 0) errors.push({ field, code: 'REQUIRED' })
+    else if (length < min || length > max) errors.push({ field, code: 'LENGTH' })
+  }
+  checkLength('recipientName', 2, 100)
+  if (!/^0[35789]\d{8}$/.test(normalizePhone(delivery.phone))) errors.push({ field: 'phone', code: 'INVALID' })
+  if (!provinces.includes(delivery.province)) errors.push({ field: 'province', code: 'REQUIRED' })
+  checkLength('ward', 1, 100)
+  checkLength('street', 5, 200)
+  checkLength('deliveryNote', 0, 500)
+  if (!delivery.paymentMethod) errors.push({ field: 'paymentMethod', code: 'REQUIRED' })
+  return errors
+}
+
+// As an object, because TypeScript then reports a province that is missing or misspelled.
+const allProvinces: Record<Province, true> = {
+  'An Giang': true,
+  'Bắc Ninh': true,
+  'Cà Mau': true,
+  'Cần Thơ': true,
+  'Cao Bằng': true,
+  'Đà Nẵng': true,
+  'Đắk Lắk': true,
+  'Điện Biên': true,
+  'Đồng Nai': true,
+  'Đồng Tháp': true,
+  'Gia Lai': true,
+  'Hà Nội': true,
+  'Hà Tĩnh': true,
+  'Hải Phòng': true,
+  Huế: true,
+  'Hưng Yên': true,
+  'Khánh Hòa': true,
+  'Lai Châu': true,
+  'Lâm Đồng': true,
+  'Lạng Sơn': true,
+  'Lào Cai': true,
+  'Nghệ An': true,
+  'Ninh Bình': true,
+  'Phú Thọ': true,
+  'Quảng Ngãi': true,
+  'Quảng Ninh': true,
+  'Quảng Trị': true,
+  'Sơn La': true,
+  'Tây Ninh': true,
+  'Thái Nguyên': true,
+  'Thanh Hóa': true,
+  'Thành phố Hồ Chí Minh': true,
+  'Tuyên Quang': true,
+  'Vĩnh Long': true,
+}
+
+export const provinces = Object.keys(allProvinces)
