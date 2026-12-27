@@ -21,12 +21,12 @@ export function CustomersOnly() {
 /** The heading and the two tabs of the account. */
 export function AccountLayout() {
   const { setSignedIn } = useCustomer()
-  const { setDelivery } = useDelivery()
+  const delivery = useDelivery()
   const navigate = useNavigate()
   const signOut = useSubmit(async () => {
     await api('DELETE', '/customer/session')
     // The next person at this device must not see the address at checkout.
-    setDelivery(undefined)
+    delivery.setDelivery(undefined)
     await navigate('/')
     setSignedIn(false)
   })
@@ -44,7 +44,7 @@ export function AccountLayout() {
           Thông tin tài khoản
         </NavLink>
       </nav>
-      <Outlet />
+      <Outlet context={delivery} />
     </div>
   )
 }
