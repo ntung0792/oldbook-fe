@@ -10,8 +10,11 @@ const dateTime = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 })
 
+/** 45000 becomes "45.000". */
+export const formatNumber = (value: number) => number.format(value)
+
 /** 45000 becomes "45.000 ₫". The space does not break across lines. */
-export const formatPrice = (vnd: number) => `${number.format(vnd)}\u00a0₫`
+export const formatPrice = (vnd: number) => `${formatNumber(vnd)}\u00a0₫`
 
 /** An ISO time becomes "27/12/2026 11:20" in Vietnam time. */
 export const formatDateTime = (iso: string) => dateTime.format(new Date(iso)).replace(',', '')

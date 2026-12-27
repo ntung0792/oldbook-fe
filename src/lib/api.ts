@@ -14,13 +14,22 @@ export class ApiError extends Error {
   }
 }
 
+/** Sent to the window when the server says that the owner is not signed in, or not any more. */
+export const SIGNED_OUT = 'signed-out'
+
+/** The server refuses a change without this value, because other sites cannot read it from the cookie. */
+const requestToken = () => /(?:^|; )XSRF-TOKEN=([^;]*)/.exec(document.cookie)?.[1] ?? ''
+
 /** Sends a request to the server, for example `api<Book>('GET', '/books/1')`. */
 export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
   let response: Response
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: {
+        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...(method !== 'GET' && { 'X-XSRF-TOKEN': requestToken() }),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
@@ -36,6 +45,7 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
     throw new ApiError(response.status, 'INTERNAL_ERROR')
   }
   if (!response.ok) {
+    if (data?.code === 'SIGN_IN_REQUIRED') window.dispatchEvent(new Event(SIGNED_OUT))
     throw new ApiError(response.status, data?.code ?? 'INTERNAL_ERROR', data?.fields)
   }
   return data as T

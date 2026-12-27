@@ -7,11 +7,14 @@ import '@fontsource/be-vietnam-pro/600.css'
 import '@fontsource/be-vietnam-pro/800.css'
 import './styles.css'
 import { App } from './App.tsx'
+import { StoreProvider } from './components/StoreProvider.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <StoreProvider>
+        <App />
+      </StoreProvider>
     </BrowserRouter>
   </StrictMode>,
 )

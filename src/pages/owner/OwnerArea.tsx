@@ -1,12 +1,44 @@
-import { Route, Routes } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes } from 'react-router'
+import { Message } from '../../components/Message.tsx'
 import { OwnerLayout } from '../../layouts/OwnerLayout.tsx'
+import { SIGNED_OUT } from '../../lib/api.ts'
+import { errorMessage } from '../../lib/messages.ts'
+import { useApi } from '../../lib/useApi.ts'
 import { NotFoundPage } from '../NotFoundPage.tsx'
+import { SettingsPage } from './SettingsPage.tsx'
+import { SignInPage } from './SignInPage.tsx'
 
+/**
+ * Shows the sign-in form instead of any owner page until the owner has signed in. The address stays the same, so
+ * the page that was asked for opens right after signing in.
+ */
 export default function OwnerArea() {
+  const session = useApi('/admin/session')
+  // Unknown until the owner signs in or out here, or a request says that the session has ended.
+  const [changed, setChanged] = useState<boolean>()
+
+  useEffect(() => {
+    const signedOut = () => setChanged(false)
+    window.addEventListener(SIGNED_OUT, signedOut)
+    return () => window.removeEventListener(SIGNED_OUT, signedOut)
+  }, [])
+
+  if (changed === false) return <SignInPage onSignedIn={() => setChanged(true)} />
+  if (!changed && session.error) {
+    return (
+      <main className="sign-in">
+        <Message kind="error">{errorMessage(session.error)}</Message>
+      </main>
+    )
+  }
+  if (!changed && !session.data) return null
+
   return (
     <Routes>
-      <Route element={<OwnerLayout />}>
-        <Route index element={<h1>Quản lý cửa hàng</h1>} />
+      <Route element={<OwnerLayout onSignedOut={() => setChanged(false)} />}>
+        <Route index element={<Navigate to="cai-dat" replace />} />
+        <Route path="cai-dat" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

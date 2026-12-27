@@ -62,6 +62,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .owner-header a { display: flex; justify-content: space-between; align-items: center; min-height: 46px; padding: 0 12px; border-radius: 6px; color: #fff; text-decoration: none; }
 .owner-header a.active { background: #fff; color: var(--deep-blue); font-weight: 600; }
 .owner-main { padding: 28px 32px 48px; }
+.sign-out { width: 100%; min-height: 46px; margin-top: 28px; padding: 0 12px; border: 0; background: none; color: #dfe3ec; text-align: left; cursor: pointer; }
+.sign-in { width: 100%; max-width: 432px; margin-inline: auto; padding: 72px 16px; }
+.sign-in .store-name { color: var(--blue); font-weight: 600; }
+.settings { max-width: 680px; margin-top: 20px; gap: 22px; }
+.settings form { gap: 22px; }
 
 /* Buttons */
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 1.5px solid var(--blue); border-radius: 6px; background: var(--blue); color: #fff; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; }
@@ -124,7 +129,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .search { max-width: none; }
   .logo { font-size: 18px; }
   .owner { grid-template: auto 1fr / minmax(0, 1fr); }
-  .owner-header { padding: 10px 12px 0; }
+  .owner-header { position: relative; padding: 10px 12px 0; }
+  .sign-out { position: absolute; top: 0; right: 4px; width: auto; min-height: 44px; margin: 0; font-size: 14px; }
   .owner-header .logo { padding: 0 4px 8px; }
   .owner-header nav { display: flex; gap: 2px; }
   .owner-header a { gap: 5px; min-height: 44px; padding: 0 9px; border-radius: 6px 6px 0 0; font-size: 14px; white-space: nowrap; }

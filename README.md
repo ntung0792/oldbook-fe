@@ -33,6 +33,7 @@ Open <http://localhost:5173>. Requests to `/api` go to the server on port 8080, 
 | `src/components` | Shared parts, such as fields, messages and dialogs |
 | `src/lib` | Calling the server, Vietnamese messages and labels, and formatting |
 | `src/styles.css` | All styles, based on the approved mockups |
+| `src/test-server.ts` | Stands in for the server in tests |
 
 `Dockerfile` and `Caddyfile` build the web server that serves the site and photos and passes `/api` to the server.
 
