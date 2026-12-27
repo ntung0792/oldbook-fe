@@ -4,6 +4,7 @@ import { DemoBar } from '../components/DemoBar.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { countCopies, useCart } from '../lib/cart.ts'
 import type { Delivery, DeliveryState } from '../lib/checkout.ts'
+import { useCustomer, useReturnState } from '../lib/customer.ts'
 import { formatPhone } from '../lib/format.ts'
 import { useScrollPositions } from '../lib/scroll.ts'
 import { useStore } from '../lib/store.ts'
@@ -24,8 +25,10 @@ export function CustomerLayout() {
           <SearchForm />
           <nav aria-label="Chính">
             <Link to="/tra-cuu">Tra cứu đơn</Link>
-            <Link to="/gio-hang">
-              <Icon name="cart" /> Giỏ hàng {copies > 0 && <span className="badge">{copies}</span>}
+            <AccountLink />
+            <Link className="icon-link" to="/gio-hang">
+              <Icon name="cart" /> <span className="icon-name">Giỏ hàng</span>{' '}
+              {copies > 0 && <span className="badge">{copies}</span>}
             </Link>
           </nav>
         </div>
@@ -44,6 +47,24 @@ export function CustomerLayout() {
         </div>
       </footer>
     </>
+  )
+}
+
+function AccountLink() {
+  const { signedIn } = useCustomer()
+  const returnState = useReturnState()
+  if (signedIn) {
+    return (
+      <Link className="icon-link" to="/tai-khoan/don-hang">
+        <Icon name="user" filled /> <span className="icon-name">Tài khoản</span>
+      </Link>
+    )
+  }
+  return (
+    // Until the server has answered, only the space is reserved. Otherwise the wrong name would appear for a moment.
+    <Link className={signedIn === undefined ? 'icon-link unknown' : 'icon-link'} to="/dang-nhap" state={returnState}>
+      <Icon name="user" /> <span className="icon-name">Đăng nhập</span>
+    </Link>
   )
 }
 

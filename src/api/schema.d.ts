@@ -180,6 +180,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/customer/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["current"];
+        put?: never;
+        post: operations["signIn"];
+        delete: operations["signOut"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/customer/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cart/check": {
         parameters: {
             query?: never;
@@ -203,10 +235,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["current"];
+        get: operations["current_1"];
         put?: never;
-        post: operations["signIn"];
-        delete: operations["signOut"];
+        post: operations["signIn_1"];
+        delete: operations["signOut_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -572,6 +604,18 @@ export interface components {
             phone: string;
             address: string;
             bank?: components["schemas"]["BankDetails"];
+        };
+        CustomerSignIn: {
+            phone: string;
+            password: string;
+        };
+        CustomerSession: {
+            signedIn: boolean;
+        };
+        Registration: {
+            name: string;
+            phone: string;
+            password: string;
         };
         CartInput: {
             items: components["schemas"]["CartItemInput"][];
@@ -1117,6 +1161,92 @@ export interface operations {
             };
         };
     };
+    current: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerSession"];
+                };
+            };
+        };
+    };
+    signIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerSignIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerSession"];
+                };
+            };
+        };
+    };
+    signOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Registration"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerSession"];
+                };
+            };
+        };
+    };
     checkCart: {
         parameters: {
             query?: never;
@@ -1141,7 +1271,7 @@ export interface operations {
             };
         };
     };
-    current: {
+    current_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1161,7 +1291,7 @@ export interface operations {
             };
         };
     };
-    signIn: {
+    signIn_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1185,7 +1315,7 @@ export interface operations {
             };
         };
     };
-    signOut: {
+    signOut_1: {
         parameters: {
             query?: never;
             header?: never;

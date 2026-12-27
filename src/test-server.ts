@@ -16,7 +16,12 @@ type Answers = Record<string, Answer | ((body: unknown) => Answer)>
  * test to give another answer later.
  */
 export function fakeServer(answers: Answers): Answers {
-  const all: Answers = { 'GET /store': { body: demoStore }, 'GET /admin/orders/new-count': { body: { count: 0 } }, ...answers }
+  const all: Answers = {
+    'GET /store': { body: demoStore },
+    'GET /customer/session': { body: { signedIn: false } },
+    'GET /admin/orders/new-count': { body: { count: 0 } },
+    ...answers,
+  }
   vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
     const key = `${init.method} ${url.replace('/api', '')}`
     const answer = all[key]

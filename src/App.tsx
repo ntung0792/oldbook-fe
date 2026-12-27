@@ -1,6 +1,10 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
+import { CustomerProvider } from './components/CustomerProvider.tsx'
 import { CustomerLayout } from './layouts/CustomerLayout.tsx'
+import { AccountLayout, CustomersOnly } from './pages/account/AccountArea.tsx'
+import { RegisterPage } from './pages/account/RegisterPage.tsx'
+import { SignInPage } from './pages/account/SignInPage.tsx'
 import { BookPage } from './pages/BookPage.tsx'
 import { CartPage } from './pages/CartPage.tsx'
 import { CataloguePage } from './pages/CataloguePage.tsx'
@@ -18,7 +22,13 @@ export function App() {
     <Suspense>
       <Routes>
         <Route path="/quan-ly/*" element={<OwnerArea />} />
-        <Route element={<CustomerLayout />}>
+        <Route
+          element={
+            <CustomerProvider>
+              <CustomerLayout />
+            </CustomerProvider>
+          }
+        >
           <Route index element={<CataloguePage />} />
           <Route path="sach/:id" element={<BookPage />} />
           <Route path="gio-hang" element={<CartPage />} />
@@ -26,6 +36,15 @@ export function App() {
           <Route path="dat-hang/xem-lai" element={<ReviewPage />} />
           <Route path="don-hang/:code" element={<ConfirmationPage />} />
           <Route path="tra-cuu" element={<LookupPage />} />
+          <Route path="dang-nhap" element={<SignInPage />} />
+          <Route path="dang-ky" element={<RegisterPage />} />
+          <Route path="tai-khoan" element={<CustomersOnly />}>
+            <Route element={<AccountLayout />}>
+              {/* The contents of both tabs follow in OBS2-43 and OBS2-44. */}
+              <Route index element={<p>Phần này đang được hoàn thiện.</p>} />
+              <Route path="don-hang" element={<p>Phần này đang được hoàn thiện.</p>} />
+            </Route>
+          </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

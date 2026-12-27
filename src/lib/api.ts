@@ -27,7 +27,7 @@ export class ApiError extends Error {
   }
 }
 
-/** Sent to the window when the server says that the owner is not signed in, or not any more. */
+/** Sent to the window when the server says that the owner or customer is not signed in, or not any more. */
 export const SIGNED_OUT = 'signed-out'
 
 /** The server refuses a change without this value, because other sites cannot read it from the cookie. */
