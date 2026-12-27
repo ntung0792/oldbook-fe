@@ -4,7 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router'
 import { expect, test } from 'vitest'
 import { App } from './App.tsx'
 import { StoreContext, type Store } from './lib/store.ts'
-import { demoStore, fakeServer } from './test-server.ts'
+import { demoStore, failure, fakeServer } from './test-server.ts'
 
 function Address() {
   const { pathname, search } = useLocation()
@@ -54,6 +54,13 @@ test('searches from any page', async () => {
 test('shows the "not found" page for an unknown address', () => {
   open('/khong-co')
   expect(screen.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeInTheDocument()
+})
+
+test('leads the owner from the footer to the sign-in form', async () => {
+  open('/', {}, { 'GET /admin/session': failure(401, 'SIGN_IN_REQUIRED') })
+  await userEvent.click(screen.getByRole('link', { name: 'Dành cho chủ tiệm' }))
+  expect(await screen.findByLabelText('Mật khẩu')).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('/quan-ly')
 })
 
 test('opens the owner area with its own layout and the demo bar', async () => {
