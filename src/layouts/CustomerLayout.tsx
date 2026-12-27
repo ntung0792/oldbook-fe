@@ -2,10 +2,12 @@ import { Link, Outlet, useNavigate, useSearchParams } from 'react-router'
 import { DemoBar } from '../components/DemoBar.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { formatPhone } from '../lib/format.ts'
+import { useScrollPositions } from '../lib/scroll.ts'
 import { useStore } from '../lib/store.ts'
 
 export function CustomerLayout() {
   const store = useStore()
+  useScrollPositions()
   return (
     <>
       <DemoBar />
@@ -54,6 +56,7 @@ function SearchForm() {
           key={query}
           name="q"
           type="search"
+          maxLength={200}
           aria-label="Tìm sách"
           placeholder="Tìm theo tên sách hoặc tác giả"
           defaultValue={query}

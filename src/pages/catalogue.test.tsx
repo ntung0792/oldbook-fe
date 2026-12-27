@@ -1,0 +1,147 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import { expect, test, vi } from 'vitest'
+import { App } from '../App.tsx'
+import { StoreProvider } from '../components/StoreProvider.tsx'
+import { failure, fakeServer } from '../test-server.ts'
+
+const card = {
+  id: 1,
+  title: 'Mắt biếc',
+  author: 'Nguyễn Nhật Ánh',
+  condition: 'FAIR',
+  price: 48000,
+  coverUrl: '/photos/a-480.jpg',
+}
+const list = (total: number, pages = 1) => ({ body: { books: total ? [card] : [], total, pages } })
+const book = {
+  ...card,
+  category: 'Văn học',
+  conditionNotes: 'Gáy sờn.',
+  quantity: 2,
+  photos: [
+    { smallUrl: '/photos/a-480.jpg', largeUrl: '/photos/a-1600.jpg' },
+    { smallUrl: '/photos/b-480.jpg', largeUrl: '/photos/b-1600.jpg' },
+  ],
+}
+const categories = [
+  { id: 7, name: 'Văn học', bookCount: 13 },
+  { id: 8, name: 'Khoa học', bookCount: 3 },
+]
+
+function open(path: string, answers: Parameters<typeof fakeServer>[0]) {
+  fakeServer({ 'GET /categories': { body: categories }, ...answers })
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <StoreProvider>
+        <App />
+      </StoreProvider>
+    </MemoryRouter>,
+  )
+}
+
+test('lists books with everything a customer needs to choose', async () => {
+  open('/', { 'GET /books?page=1': list(34, 3) })
+  const link = await screen.findByRole('link', { name: /Mắt biếc/ })
+  expect(link).toHaveTextContent('Mắt biếcNguyễn Nhật Ánh48.000 ₫Khá')
+  expect(link).toHaveAttribute('href', '/sach/1')
+  expect(screen.getByText('34 tựa sách, mới đăng trước')).toBeInTheDocument()
+  expect(await screen.findByRole('checkbox', { name: 'Văn học 13' })).toBeInTheDocument()
+})
+
+test('combines filters with the search, and keeps them on the next page', async () => {
+  const filtered = 'q=anh&category=7&condition=LIKE_NEW&condition=FAIR&maxPrice=50000'
+  open('/?q=anh', {
+    'GET /books?q=anh&page=1': list(5),
+    [`GET /books?${filtered}&page=1`]: list(20, 2),
+    [`GET /books?${filtered}&page=2`]: list(20, 2),
+  })
+  expect(await screen.findByRole('heading', { name: 'Kết quả cho “anh”' })).toBeInTheDocument()
+  await userEvent.click(await screen.findByRole('checkbox', { name: /Văn học/ }))
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Như mới' }))
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Khá' }))
+  await userEvent.type(screen.getByLabelText('Đến'), '50.000 ₫')
+  await userEvent.click(screen.getByRole('button', { name: 'Áp dụng bộ lọc' }))
+  expect(await screen.findByText(/20 tựa sách/)).toHaveTextContent(
+    '20 tựa sách trong Văn học, Như mới, Khá, đến 50.000 ₫. Xóa tìm kiếm và bộ lọc',
+  )
+  await userEvent.click(screen.getByRole('link', { name: 'Trang sau' }))
+  expect(await screen.findByRole('link', { name: '2' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('checkbox', { name: /Văn học/ })).toBeChecked()
+  expect(screen.getByLabelText('Đến')).toHaveValue('50.000\u00a0₫')
+})
+
+test('explains a price that is not a number', async () => {
+  open('/', { 'GET /books?page=1': list(1) })
+  await userEvent.type(await screen.findByLabelText('Từ'), 'rẻ')
+  await userEvent.click(screen.getByRole('button', { name: 'Áp dụng bộ lọc' }))
+  expect(await screen.findByText('Nhập số tiền, ví dụ 50.000.')).toBeInTheDocument()
+})
+
+test('offers to clear the search and filters when nothing matches', async () => {
+  open('/?q=thiên+văn&danh-muc=8&tinh-trang=LIKE_NEW&gia-den=50000', {
+    [`GET /books?${new URLSearchParams({ q: 'thiên văn' })}&category=8&condition=LIKE_NEW&maxPrice=50000&page=1`]: list(0),
+    'GET /books?page=1': list(1),
+  })
+  expect(await screen.findByRole('heading', { name: 'Không tìm thấy sách phù hợp' })).toBeInTheDocument()
+  await waitFor(() =>
+    expect(screen.getByText(/Chưa có sách/)).toHaveTextContent(
+      'Chưa có sách “thiên văn” khớp với các bộ lọc: Khoa học, Như mới, đến 50.000 ₫.',
+    ),
+  )
+  await userEvent.click(screen.getByRole('link', { name: 'Xóa tìm kiếm và bộ lọc' }))
+  expect(await screen.findByRole('heading', { name: 'Sách đang bán' })).toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: /Khoa học/ })).not.toBeChecked()
+})
+
+test('ignores filters in the address that make no sense', async () => {
+  open('/?danh-muc=abc&tinh-trang=NEW&gia-tu=-5&trang=x', { 'GET /books?page=1': list(1) })
+  expect(await screen.findByRole('link', { name: /Mắt biếc/ })).toBeInTheDocument()
+})
+
+test('tells customers that a new store has no books yet', async () => {
+  open('/', { 'GET /books?page=1': list(0), 'GET /categories': { body: [] } })
+  expect(await screen.findByRole('heading', { name: 'Chưa có sách đang bán' })).toBeInTheDocument()
+  expect(screen.queryByText('Tình trạng')).not.toBeInTheDocument()
+})
+
+test('returns from a book to the same results and position', async () => {
+  const scrollTo = vi.spyOn(window, 'scrollTo')
+  open('/?q=anh&trang=2', { 'GET /books?q=anh&page=2': list(20, 2), 'GET /books/1': { body: book } })
+  const link = await screen.findByRole('link', { name: /Mắt biếc/ })
+  vi.stubGlobal('scrollY', 640)
+  window.dispatchEvent(new Event('scroll'))
+  await userEvent.click(link)
+  await screen.findByRole('heading', { name: 'Mắt biếc' })
+  expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
+
+  await userEvent.click(screen.getByRole('button', { name: '‹ Quay lại kết quả' }))
+  expect(await screen.findByRole('heading', { name: 'Kết quả cho “anh”' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: '2' })).toHaveAttribute('aria-current', 'page')
+  expect(scrollTo).toHaveBeenLastCalledWith(0, 640)
+})
+
+test('shows a book with all its photos', async () => {
+  open('/sach/1', { 'GET /books/1': { body: book } })
+  expect(await screen.findByRole('heading', { name: 'Mắt biếc' })).toBeInTheDocument()
+  expect(screen.getByText('Còn 2 cuốn')).toBeInTheDocument()
+  expect(screen.getByText('Gáy sờn.')).toBeInTheDocument()
+  expect(screen.queryByText('Nhà xuất bản')).not.toBeInTheDocument()
+  // Opened directly, so there are no results to go back to.
+  expect(screen.queryByRole('button', { name: /Quay lại/ })).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Xem ảnh 2' }))
+  expect(screen.getByRole('img', { name: 'Mắt biếc, ảnh 2' })).toHaveAttribute('src', '/photos/b-1600.jpg')
+})
+
+test('marks a sold book', async () => {
+  open('/sach/1', { 'GET /books/1': { body: { ...book, quantity: 0 } } })
+  expect(await screen.findByText('Sách này đã bán.')).toBeInTheDocument()
+  expect(screen.queryByText(/^Còn/)).not.toBeInTheDocument()
+  expect(within(screen.getByRole('article')).getByRole('link', { name: 'Xem sách đang bán' })).toBeInTheDocument()
+})
+
+test.each([failure(404, 'NOT_FOUND'), failure(400, 'INVALID_INPUT')])('shows "not found" for a hidden or wrong book', async (answer) => {
+  open('/sach/x', { 'GET /books/x': answer })
+  expect(await screen.findByRole('heading', { name: 'Không tìm thấy trang' })).toBeInTheDocument()
+})

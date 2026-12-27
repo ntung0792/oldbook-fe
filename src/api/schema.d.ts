@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cart/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["checkCart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/session": {
         parameters: {
             query?: never;
@@ -164,6 +180,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["categories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/books": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["books"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/books/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["book"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -223,6 +287,44 @@ export interface components {
         Visibility: {
             visible: boolean;
         };
+        CartInput: {
+            items: components["schemas"]["CartItemInput"][];
+        };
+        CartItemInput: {
+            /** Format: int64 */
+            bookId: number;
+            /** Format: int32 */
+            quantity: number;
+        };
+        BookCard: {
+            /** Format: int64 */
+            id: number;
+            title: string;
+            author: string;
+            /** @enum {string} */
+            condition: "LIKE_NEW" | "GOOD" | "FAIR" | "WORN";
+            /** Format: int32 */
+            price: number;
+            coverUrl: string;
+        };
+        Cart: {
+            items: components["schemas"]["CartItem"][];
+            /** Format: int64 */
+            subtotal: number;
+            /** Format: int32 */
+            deliveryFee?: number;
+            checkoutOpen: boolean;
+            /** Format: int32 */
+            maxCopies: number;
+            tooManyCopies: boolean;
+        };
+        CartItem: {
+            /** Format: int64 */
+            bookId: number;
+            /** Format: int32 */
+            available: number;
+            book?: components["schemas"]["BookCard"];
+        };
         SignIn: {
             username: string;
             password: string;
@@ -257,6 +359,36 @@ export interface components {
             name: string;
             /** Format: int64 */
             bookCount: number;
+        };
+        BookList: {
+            books: components["schemas"]["BookCard"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            pages: number;
+        };
+        BookPage: {
+            /** Format: int64 */
+            id: number;
+            title: string;
+            author: string;
+            category: string;
+            /** @enum {string} */
+            condition: "LIKE_NEW" | "GOOD" | "FAIR" | "WORN";
+            conditionNotes?: string;
+            /** Format: int32 */
+            price: number;
+            /** Format: int32 */
+            quantity: number;
+            photos: components["schemas"]["BookPhoto"][];
+            publisher?: string;
+            /** Format: int32 */
+            publishedYear?: number;
+            description?: string;
+        };
+        BookPhoto: {
+            smallUrl: string;
+            largeUrl: string;
         };
         OwnerBookList: {
             books: components["schemas"]["OwnerBookRow"][];
@@ -494,6 +626,30 @@ export interface operations {
             };
         };
     };
+    checkCart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Cart"];
+                };
+            };
+        };
+    };
     current: {
         parameters: {
             query?: never;
@@ -688,6 +844,75 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PublicStore"];
+                };
+            };
+        };
+    };
+    categories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CategoryWithCount"][];
+                };
+            };
+        };
+    };
+    books: {
+        parameters: {
+            query?: {
+                q?: string;
+                category?: number[];
+                condition?: ("LIKE_NEW" | "GOOD" | "FAIR" | "WORN")[];
+                minPrice?: number;
+                maxPrice?: number;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookList"];
+                };
+            };
+        };
+    };
+    book: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookPage"];
                 };
             };
         };

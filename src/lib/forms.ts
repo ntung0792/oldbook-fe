@@ -35,9 +35,11 @@ export function useSubmit(action: (values: FormData, form: HTMLFormElement) => P
 /** An error for one field that is found before anything is sent. It looks the same as an error from the server. */
 export const invalidField = (field: string, code: string) => new ApiError(400, 'INVALID_INPUT', [{ field, code }])
 
-/** Reads an amount such as "30.000" or "30000". An empty field gives null. */
+/** Reads an amount such as "30.000", "30000" or "30.000 ₫". An empty field gives null. */
 export function readAmount(values: FormData, field: string): number | null {
-  const text = String(values.get(field) ?? '').trim()
+  const text = String(values.get(field) ?? '')
+    .replace(/[₫đ]\s*$/i, '')
+    .trim()
   if (text === '') return null
   if (!/^(\d+|\d{1,3}([., ]\d{3})+)$/.test(text)) throw invalidField(field, 'INVALID')
   const amount = Number(text.replace(/\D/g, ''))
