@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import type { components } from '../api/schema.d.ts'
 import { ConditionBar } from '../components/ConditionBar.tsx'
+import { Icon } from '../components/Icon.tsx'
 import { Message } from '../components/Message.tsx'
 import { ApiError } from '../lib/api.ts'
+import { setQuantity, useCart } from '../lib/cart.ts'
 import { formatPrice } from '../lib/format.ts'
 import { conditions } from '../lib/labels.ts'
 import { errorMessage } from '../lib/messages.ts'
@@ -53,9 +55,7 @@ export function BookPage() {
             )}
           </div>
           {book.quantity > 0 ? (
-            <p>
-              <strong>Còn {book.quantity} cuốn</strong>
-            </p>
+            <AddToCart book={book} />
           ) : (
             <>
               <Message>
@@ -93,6 +93,29 @@ export function BookPage() {
         </div>
       </article>
     </>
+  )
+}
+
+function AddToCart({ book }: { book: Book }) {
+  const inCart = useCart().find((entry) => entry.bookId === book.id)?.quantity ?? 0
+  return (
+    <div className="add-to-cart">
+      <strong>Còn {book.quantity} cuốn</strong>
+      <button
+        className="button phone-wide"
+        disabled={inCart >= book.quantity}
+        onClick={() => setQuantity(book.id, book.title, inCart + 1)}
+      >
+        <Icon name="cart" /> Thêm vào giỏ
+      </button>
+      <output>
+        {inCart > 0 && (
+          <>
+            Trong giỏ có {inCart} cuốn. <Link to="/gio-hang">Xem giỏ hàng</Link>
+          </>
+        )}
+      </output>
+    </div>
   )
 }
 

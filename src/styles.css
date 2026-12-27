@@ -88,6 +88,48 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .thumbnails button[aria-pressed=true] { border-color: var(--blue); }
 .thumbnails img { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; background: #ddd; object-fit: cover; }
 
+.add-to-cart { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.add-to-cart output:empty { display: none; }
+
+/* Cart, checkout and confirmation */
+.badge { padding: 0 8px; border-radius: 20px; background: var(--yellow); color: var(--ink); font-size: 14px; font-weight: 600; }
+.with-side { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 44px; align-items: start; margin-top: 20px; }
+.with-side.cart { margin-top: 14px; }
+.with-side .panel > h2, .box:not(.stack) h2 { margin-bottom: 10px; }
+.with-side .panel.stack > h2 { margin-bottom: 0; }
+.cart-lines { margin: 0; padding: 0; list-style: none; }
+.cart-line { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 18px; align-items: start; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.narrow .cart-line { border: 0; padding-block: 8px; }
+.cart-line.sold .photo { opacity: .45; }
+.cart-line .condition { display: flex; margin: 4px 0 8px; }
+.cart-line .link { margin: 4px -6px -10px; }
+.cart-title { color: inherit; font-weight: 600; text-decoration: none; }
+.cart-title:hover { text-decoration: underline; }
+.amount { white-space: nowrap; }
+.quantity { display: inline-flex; margin: 0; align-items: center; border: 1.5px solid var(--field-line); border-radius: 6px; }
+.quantity > * { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; font-weight: 600; }
+.quantity button { cursor: pointer; }
+.quantity button:disabled { color: #9ba0ab; cursor: default; }
+.summary { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.summary td { padding: 7px 0; vertical-align: top; overflow-wrap: anywhere; }
+.summary td:last-child { padding-left: 12px; text-align: right; white-space: nowrap; }
+.summary .total td { padding-top: 12px; border-top: 1.5px solid var(--ink); font-size: 19px; font-weight: 800; }
+.checkout { gap: 18px; }
+.payment-methods:focus { outline: none; }
+.payment-methods .choice { margin-top: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; }
+/* The outline makes the border thicker without moving the text. */
+.payment-methods .choice:has(:checked) { border-color: var(--blue); outline: 1px solid var(--blue); outline-offset: 0; }
+.medium { width: 100%; max-width: 860px; margin-inline: auto; }
+.confirmation { gap: 24px; }
+.confirmation h1 { margin-bottom: 6px; }
+.box.important { border: 2px solid var(--blue); }
+.box:not(.stack) .row { margin-bottom: 10px; }
+.box:not(.stack) .row h2 { margin-bottom: 0; }
+.box:not(.stack) p + p { margin-top: 10px; }
+.panel.order-code-panel { background: var(--yellow); }
+.order-code { font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: .02em; overflow-wrap: anywhere; }
+.order-code-panel .row { margin-block: 8px; }
+
 /* Owner pages */
 .owner { flex: 1; display: grid; grid-template-columns: 216px minmax(0, 1fr); }
 .owner-header { background: var(--deep-blue); color: #fff; padding: 22px 14px; }
@@ -202,6 +244,10 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
   .catalogue { display: block; }
   .catalogue aside { display: none; }
   .button.phone-only { display: inline-flex; }
+  .button.phone-wide { width: 100%; }
+  .with-side { display: flex; flex-direction: column; align-items: stretch; gap: 26px; }
+  .cart-line { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; }
+  .order-code { font-size: 25px; }
   .book-grid { grid-template-columns: 1fr 1fr; gap: 22px 14px; }
   .card-price { font-size: 17px; }
   .book-page { grid-template-columns: minmax(0, 1fr); gap: 26px; }
@@ -224,7 +270,9 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
   .site-header search { grid-row: 2; grid-column: 1 / -1; }
   .site-header nav { gap: 14px; font-size: 14px; }
   .search { max-width: none; }
-  .logo { font-size: 18px; }
+  .logo { overflow: hidden; font-size: 18px; text-overflow: ellipsis; }
+  .confirmation .box { padding: 18px; }
+  .details { column-gap: 16px; }
   .owner { grid-template: auto 1fr / minmax(0, 1fr); }
   .owner-header { position: relative; padding: 10px 12px 0; }
   .sign-out { position: absolute; top: 0; right: 4px; width: auto; min-height: 44px; margin: 0; font-size: 14px; }
@@ -232,4 +280,9 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
   .owner-header nav { display: flex; gap: 2px; }
   .owner-header a { gap: 5px; min-height: 44px; padding: 0 9px; border-radius: 6px 6px 0 0; font-size: 14px; white-space: nowrap; }
   .owner-main { padding: 22px 16px 40px; }
+}
+
+/* Small phones: makes room for the store name next to the cart counter. */
+@media (max-width: 385px) {
+  .site-header nav .icon { display: none; }
 }

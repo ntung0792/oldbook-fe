@@ -1,0 +1,274 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import { beforeEach, expect, test, vi } from 'vitest'
+import { App } from '../App.tsx'
+import { StoreProvider } from '../components/StoreProvider.tsx'
+import { removeFromCart, setQuantity } from '../lib/cart.ts'
+import { normalizePhone } from '../lib/checkout.ts'
+import { demoStore, failure, fakeServer } from '../test-server.ts'
+
+const books = {
+  1: { id: 1, title: 'Nhà giả kim', author: 'Paulo Coelho', condition: 'GOOD', price: 55000, coverUrl: '/photos/a.jpg' },
+  2: { id: 2, title: 'Mắt biếc', author: 'Nguyễn Nhật Ánh', condition: 'LIKE_NEW', price: 62000, coverUrl: '/photos/b.jpg' },
+}
+
+/** The number of copies that the store has, by book. */
+let stock: Record<number, number>
+let store = { ...demoStore, checkoutOpen: true, deliveryFee: 30000 as number | undefined, phone: '0900000000' }
+
+const checkCart = (body: unknown) => {
+  const { items } = body as { items: { bookId: 1 | 2; quantity: number }[] }
+  return {
+    body: {
+      items: items.map(({ bookId }) => ({ bookId, available: stock[bookId], book: books[bookId] })),
+      subtotal: 0,
+      deliveryFee: store.deliveryFee,
+      checkoutOpen: store.checkoutOpen,
+      maxCopies: 10,
+      tooManyCopies: false,
+    },
+  }
+}
+
+function open(path: string, answers: Parameters<typeof fakeServer>[0] = {}) {
+  const server = fakeServer({ 'GET /store': { body: store }, 'POST /cart/check': checkCart, ...answers })
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <StoreProvider>
+        <App />
+      </StoreProvider>
+    </MemoryRouter>,
+  )
+  return server
+}
+
+beforeEach(() => {
+  removeFromCart(1, 2)
+  stock = { 1: 1, 2: 3 }
+  store = { ...demoStore, checkoutOpen: true, deliveryFee: 30000, phone: '0900000000' }
+})
+
+const button = (name: string) => screen.getByRole('button', { name })
+
+async function fillIn({ phone = '0900 000 123' } = {}) {
+  await userEvent.type(await screen.findByLabelText('Họ tên người nhận'), 'Nguyễn Thị Mẫu')
+  await userEvent.type(screen.getByLabelText('Số điện thoại'), phone)
+  await userEvent.selectOptions(screen.getByLabelText('Tỉnh hoặc thành phố'), 'Thành phố Hồ Chí Minh')
+  await userEvent.type(screen.getByLabelText('Phường hoặc xã'), 'Phường Bến Thành')
+  await userEvent.type(screen.getByLabelText('Số nhà, tên đường'), '12 Đường Mẫu')
+  await userEvent.click(screen.getByLabelText(/Chuyển khoản ngân hàng/))
+  await userEvent.click(button('Xem lại đơn hàng'))
+}
+
+/** Opens the second step with both books in the cart. */
+async function review(answers: Parameters<typeof fakeServer>[0]) {
+  setQuantity(1, 'Nhà giả kim', 1)
+  setQuantity(2, 'Mắt biếc', 1)
+  const server = open('/dat-hang', answers)
+  await fillIn()
+  await screen.findByRole('heading', { name: 'Xem lại và đặt hàng' })
+  return server
+}
+
+test('adds a book to the cart, up to the number of copies', async () => {
+  const page = { ...books[1], category: 'Văn học', quantity: 2, photos: [{ smallUrl: '/s.jpg', largeUrl: '/l.jpg' }] }
+  open('/sach/1', { 'GET /books/1': { body: page } })
+  await userEvent.click(await screen.findByRole('button', { name: 'Thêm vào giỏ' }))
+  expect(screen.getByRole('link', { name: 'Giỏ hàng 1' })).toBeInTheDocument()
+  await userEvent.click(button('Thêm vào giỏ'))
+  expect(screen.getByText(/Trong giỏ có 2 cuốn/)).toBeInTheDocument()
+  expect(button('Thêm vào giỏ')).toBeDisabled()
+  expect(JSON.parse(localStorage.getItem('cart')!)).toEqual([{ bookId: 1, title: 'Nhà giả kim', quantity: 2 }])
+})
+
+test('changes quantities and shows the total', async () => {
+  setQuantity(1, 'Nhà giả kim', 1)
+  setQuantity(2, 'Mắt biếc', 1)
+  open('/gio-hang')
+  const second = within(await screen.findByRole('group', { name: 'Số lượng Mắt biếc' }))
+  expect(screen.getByRole('row', { name: /Tổng cộng/ })).toHaveTextContent('147.000 ₫')
+  await userEvent.click(second.getByRole('button', { name: 'Thêm một cuốn' }))
+  expect(screen.getByRole('row', { name: /Tổng cộng/ })).toHaveTextContent('209.000 ₫')
+  expect(screen.getByText('Chỉ còn 1 cuốn')).toBeInTheDocument()
+  expect(screen.getByText(/Sách trong giỏ chưa được giữ/)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Tiến hành đặt hàng' })).toHaveAttribute('href', '/dat-hang')
+})
+
+test('asks to remove a sold book before checkout', async () => {
+  stock[1] = 0
+  setQuantity(1, 'Nhà giả kim', 1)
+  setQuantity(2, 'Mắt biếc', 1)
+  open('/gio-hang')
+  expect(await screen.findByText('Xóa “Nhà giả kim” khỏi giỏ để đặt hàng.')).toBeInTheDocument()
+  expect(button('Tiến hành đặt hàng')).toBeDisabled()
+  expect(screen.getByRole('row', { name: /Tiền sách/ })).toHaveTextContent('62.000 ₫')
+  await userEvent.click(button('Xóa Nhà giả kim khỏi giỏ'))
+  expect(screen.getByRole('link', { name: 'Tiến hành đặt hàng' })).toBeInTheDocument()
+  await userEvent.click(button('Xóa Mắt biếc khỏi giỏ'))
+  expect(screen.getByRole('heading', { name: 'Giỏ hàng đang trống' })).toBeInTheDocument()
+})
+
+test('asks to lower a quantity that is no longer available', async () => {
+  stock[2] = 1
+  setQuantity(2, 'Mắt biếc', 3)
+  open('/gio-hang')
+  expect(await screen.findByText('Giảm số lượng “Mắt biếc” để đặt hàng.')).toBeInTheDocument()
+  await userEvent.click(button('Bớt một cuốn'))
+  expect(screen.getByRole('link', { name: 'Tiến hành đặt hàng' })).toBeInTheDocument()
+})
+
+test('sends orders above 10 copies to the store', async () => {
+  stock[2] = 20
+  setQuantity(2, 'Mắt biếc', 11)
+  open('/gio-hang')
+  expect(await screen.findByText(/tối đa 10 cuốn.*0900 000 000/)).toBeInTheDocument()
+  expect(button('Tiến hành đặt hàng')).toBeDisabled()
+})
+
+test('explains mistakes next to the fields and keeps everything entered', async () => {
+  setQuantity(1, 'Nhà giả kim', 1)
+  open('/dat-hang')
+  expect(await screen.findByText('Đây là đơn thử.')).toBeInTheDocument()
+  await userEvent.click(button('Xem lại đơn hàng'))
+  expect(screen.getByRole('alert')).toHaveTextContent('Có 6 mục cần sửa trước khi tiếp tục.')
+  expect(screen.getByLabelText('Họ tên người nhận')).toHaveFocus()
+  expect(screen.getByRole('radiogroup')).toHaveAccessibleDescription('Chọn cách thanh toán.')
+
+  await fillIn({ phone: '0900 000' })
+  expect(screen.getByRole('alert')).toHaveTextContent('Có 1 mục cần sửa trước khi tiếp tục.')
+  expect(screen.getByLabelText('Số điện thoại')).toHaveAccessibleDescription(
+    'Nhập số di động Việt Nam gồm 10 chữ số, ví dụ 0900 000 123.',
+  )
+  expect(screen.getByLabelText('Phường hoặc xã')).toHaveValue('Phường Bến Thành')
+})
+
+test('orders exactly what was reviewed, then empties the cart', async () => {
+  const sent: Record<string, unknown>[] = []
+  await review({
+    'POST /orders': (body) => {
+      sent.push(body as Record<string, unknown>)
+      return { status: 201, body: { code: 'DEMO-7KQ4M9XT' } }
+    },
+    'GET /orders/DEMO-7KQ4M9XT/confirmation': {
+      body: {
+        code: 'DEMO-7KQ4M9XT',
+        placedAt: '2026-12-27T02:14:00Z',
+        items: [{ title: 'Nhà giả kim', condition: 'GOOD', price: 55000, quantity: 1 }],
+        subtotal: 55000,
+        deliveryFee: 30000,
+        total: 85000,
+        paymentMethod: 'BANK_TRANSFER',
+        bank: { bankName: 'Ngân hàng Demo', accountNumber: '0000 0000 0000', accountHolder: 'TAI KHOAN GIA' },
+      },
+    },
+  })
+  expect(screen.getByText('12 Đường Mẫu, Phường Bến Thành, Thành phố Hồ Chí Minh')).toBeInTheDocument()
+  expect(screen.getByRole('row', { name: /Tổng cộng/ })).toHaveTextContent('147.000 ₫')
+  expect(screen.getByText(/Đơn thử: sẽ không có sách/)).toBeInTheDocument()
+  await userEvent.dblClick(button('Đặt hàng'))
+
+  expect(await screen.findByRole('heading', { name: 'Đã đặt hàng' })).toBeInTheDocument()
+  expect(screen.getByText('Không chuyển tiền.')).toBeInTheDocument()
+  expect(screen.getAllByText('DEMO-7KQ4M9XT')).toHaveLength(2)
+  expect(screen.getByRole('link', { name: 'Giỏ hàng' })).toBeInTheDocument()
+  // The double click never sent a different key, so the server creates one order.
+  expect(new Set(sent.map((order) => order.idempotencyKey)).size).toBe(1)
+  expect(sent[0]).toMatchObject({
+    phone: '0900000123',
+    paymentMethod: 'BANK_TRANSFER',
+    deliveryFee: 30000,
+    items: [
+      { bookId: 1, quantity: 1, price: 55000 },
+      { bookId: 2, quantity: 1, price: 62000 },
+    ],
+  })
+  // Nothing personal stays behind.
+  expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toMatch(/Mẫu|0900/)
+})
+
+test('asks to review a changed price and fee before ordering again', async () => {
+  const server = await review({
+    'POST /orders': {
+      status: 409,
+      body: { code: 'PRICE_CHANGED', fields: [], details: { prices: [{ bookId: 1, price: 60000 }], deliveryFee: 35000 } },
+    },
+  })
+  await userEvent.click(button('Đặt hàng'))
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Giá đã thay đổi, đơn hàng chưa được tạo.“Nhà giả kim” đổi từ 55.000 ₫ thành 60.000 ₫. ' +
+      'Phí giao hàng đổi từ 30.000 ₫ thành 35.000 ₫. Hãy xem lại tổng cộng trước khi đặt.',
+  )
+  expect(screen.getByRole('row', { name: /Tổng cộng/ })).toHaveTextContent('157.000 ₫')
+
+  const accepted = vi.fn(() => ({ status: 201, body: { code: 'X' } }))
+  server['POST /orders'] = accepted
+  server['GET /orders/X/confirmation'] = failure(404, 'NOT_FOUND')
+  await userEvent.click(button('Đồng ý giá mới và đặt hàng'))
+  await waitFor(() => expect(accepted).toHaveBeenCalled())
+  expect(accepted.mock.calls[0]).toMatchObject([{ deliveryFee: 35000, items: [{ price: 60000 }, { price: 62000 }] }])
+})
+
+test('names a book that was just sold, and keeps the delivery details', async () => {
+  await review({
+    'POST /orders': {
+      status: 409,
+      body: { code: 'BOOK_UNAVAILABLE', fields: [], details: { books: [{ bookId: 1, available: 0 }] } },
+    },
+  })
+  await userEvent.click(button('Đặt hàng'))
+  expect(await screen.findByRole('alert')).toHaveTextContent('“Nhà giả kim” vừa được người khác mua.')
+  stock[1] = 0
+  await userEvent.click(screen.getByRole('link', { name: 'Xem lại giỏ hàng' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Xóa Nhà giả kim khỏi giỏ' }))
+  await userEvent.click(screen.getByRole('link', { name: 'Tiến hành đặt hàng' }))
+  expect(await screen.findByLabelText('Họ tên người nhận')).toHaveValue('Nguyễn Thị Mẫu')
+  expect(screen.getByLabelText('Tỉnh hoặc thành phố')).toHaveValue('Thành phố Hồ Chí Minh')
+  expect(screen.getByLabelText(/Chuyển khoản ngân hàng/)).toBeChecked()
+})
+
+test.each([
+  ['TOO_MANY_NEW_ORDERS', 429, 'Chưa thể đặt thêm đơn', /đang có 3 đơn chờ xác nhận/],
+  ['TOO_MANY_ORDERS', 429, 'Chưa thể đặt thêm đơn', /5 đơn trong một giờ/],
+  ['CHECKOUT_CLOSED', 409, 'Tạm chưa nhận đơn', /chưa thể nhận đơn/],
+  ['PAYMENT_METHOD_UNAVAILABLE', 409, 'Xem lại và đặt hàng', /không còn nhận cách thanh toán này/],
+])('explains the refusal %s', async (code, status, title, text) => {
+  await review({ 'POST /orders': failure(status, code) })
+  await userEvent.click(button('Đặt hàng'))
+  expect(await screen.findByRole('alert')).toHaveTextContent(text)
+  expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument()
+})
+
+test('closes checkout while the store has no delivery fee', async () => {
+  store = { ...store, checkoutOpen: false, deliveryFee: undefined }
+  setQuantity(1, 'Nhà giả kim', 1)
+  open('/dat-hang')
+  expect(await screen.findByRole('heading', { name: 'Tạm chưa nhận đơn' })).toBeInTheDocument()
+})
+
+test('returns to the first step without delivery details, and to the cart without books', async () => {
+  setQuantity(1, 'Nhà giả kim', 1)
+  open('/dat-hang/xem-lai')
+  expect(await screen.findByRole('heading', { name: 'Thông tin nhận hàng' })).toBeInTheDocument()
+  removeFromCart(1)
+  expect(await screen.findByRole('heading', { name: 'Giỏ hàng đang trống' })).toBeInTheDocument()
+})
+
+test('leaves out the demo warnings in real mode', async () => {
+  store = { ...store, mode: 'REAL' }
+  setQuantity(1, 'Nhà giả kim', 1)
+  open('/dat-hang')
+  expect(await screen.findByLabelText('Họ tên người nhận')).toBeInTheDocument()
+  expect(screen.queryByText(/đơn thử|demo/i)).not.toBeInTheDocument()
+})
+
+test('sends another browser to order lookup', async () => {
+  open('/don-hang/DEMO-7KQ4M9XT', { 'GET /orders/DEMO-7KQ4M9XT/confirmation': failure(404, 'NOT_FOUND') })
+  expect(await screen.findByRole('link', { name: 'Tra cứu đơn hàng' })).toHaveAttribute('href', '/tra-cuu')
+})
+
+test('understands every phone format', () => {
+  for (const phone of ['0900000123', '0900 000 123', '0900.000.123', '+84 900 000 123', '+84\u00a0900\u00a0000\u00a0123']) {
+    expect(normalizePhone(phone)).toBe('0900000123')
+  }
+})

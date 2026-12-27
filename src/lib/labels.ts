@@ -1,5 +1,6 @@
 export type Condition = 'LIKE_NEW' | 'GOOD' | 'FAIR' | 'WORN'
 export type OrderStatus = 'NEW' | 'CONFIRMED' | 'SHIPPED' | 'COMPLETED' | 'CANCELLED'
+export type PaymentMethod = 'CASH_ON_DELIVERY' | 'BANK_TRANSFER'
 export type PaymentStatus = 'UNPAID' | 'PAID'
 
 export const conditions: Record<Condition, { label: string; steps: number; description: string }> = {
@@ -20,4 +21,9 @@ export const orderStatuses: Record<OrderStatus, string> = {
 export const paymentStatuses: Record<PaymentStatus, string> = {
   UNPAID: 'Chưa thanh toán',
   PAID: 'Đã thanh toán',
+}
+
+export const paymentMethods: Record<PaymentMethod, string> = {
+  CASH_ON_DELIVERY: 'Tiền mặt khi nhận hàng',
+  BANK_TRANSFER: 'Chuyển khoản ngân hàng',
 }
