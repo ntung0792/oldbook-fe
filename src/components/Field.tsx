@@ -3,7 +3,7 @@ import { useId, type ComponentProps, type ReactNode } from 'react'
 type FieldProps = {
   label: string
   error?: string
-  hint?: string
+  hint?: ReactNode
   optional?: boolean
 }
 

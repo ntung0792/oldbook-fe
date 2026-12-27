@@ -6,6 +6,9 @@ import { SIGNED_OUT } from '../../lib/api.ts'
 import { errorMessage } from '../../lib/messages.ts'
 import { useApi } from '../../lib/useApi.ts'
 import { NotFoundPage } from '../NotFoundPage.tsx'
+import { AddBookPage, EditBookPage } from './BookFormPage.tsx'
+import { BooksPage } from './BooksPage.tsx'
+import { CategoriesPage } from './CategoriesPage.tsx'
 import { SettingsPage } from './SettingsPage.tsx'
 import { SignInPage } from './SignInPage.tsx'
 
@@ -38,6 +41,10 @@ export default function OwnerArea() {
     <Routes>
       <Route element={<OwnerLayout onSignedOut={() => setChanged(false)} />}>
         <Route index element={<Navigate to="cai-dat" replace />} />
+        <Route path="sach" element={<BooksPage />} />
+        <Route path="sach/them" element={<AddBookPage />} />
+        <Route path="sach/:id" element={<EditBookPage />} />
+        <Route path="danh-muc" element={<CategoriesPage />} />
         <Route path="cai-dat" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
