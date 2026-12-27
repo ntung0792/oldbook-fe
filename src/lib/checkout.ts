@@ -4,16 +4,18 @@ import type { FieldError } from './api.ts'
 
 type Province = components['schemas']['OrderInput']['province']
 
-/** What the customer enters in the first step. */
-export type Delivery = {
+/** Who receives an order, and where. */
+export type Recipient = {
   recipientName: string
   phone: string
   province: string
   ward: string
   street: string
   deliveryNote: string
-  paymentMethod: string
 }
+
+/** What the customer enters in the first step. */
+export type Delivery = Recipient & { paymentMethod: string }
 
 export type DeliveryState = {
   delivery?: Delivery
@@ -26,12 +28,14 @@ export type DeliveryState = {
  */
 export const useDelivery = () => useOutletContext<DeliveryState>()
 
+const readText = (values: FormData, field: string) =>
+  String(values.get(field) ?? '')
+    .trim()
+    .normalize('NFC')
+
 /** Reads the form. The texts are cleaned like on the server. */
-export function readDelivery(values: FormData): Delivery {
-  const text = (field: string) =>
-    String(values.get(field) ?? '')
-      .trim()
-      .normalize('NFC')
+export function readRecipient(values: FormData): Recipient {
+  const text = (field: string) => readText(values, field)
   return {
     recipientName: text('recipientName'),
     phone: text('phone'),
@@ -39,28 +43,37 @@ export function readDelivery(values: FormData): Delivery {
     ward: text('ward'),
     street: text('street'),
     deliveryNote: text('deliveryNote'),
-    paymentMethod: text('paymentMethod'),
   }
 }
+
+export const readDelivery = (values: FormData): Delivery => ({
+  ...readRecipient(values),
+  paymentMethod: readText(values, 'paymentMethod'),
+})
 
 /** "+84 900.000.123" becomes "0900000123". */
 export const normalizePhone = (phone: string) => phone.replace(/[\s.]/g, '').replace(/^\+84/, '0')
 
 /** Checks the same rules as the server, so mistakes are shown before the second step. */
 export function checkDelivery(delivery: Delivery): FieldError[] {
+  const errors = checkRecipient(delivery)
+  if (!delivery.paymentMethod) errors.push({ field: 'paymentMethod', code: 'REQUIRED' })
+  return errors
+}
+
+export function checkRecipient(recipient: Recipient): FieldError[] {
   const errors: FieldError[] = []
-  const checkLength = (field: keyof Delivery, min: number, max: number) => {
-    const { length } = delivery[field]
+  const checkLength = (field: keyof Recipient, min: number, max: number) => {
+    const { length } = recipient[field]
     if (length === 0 && min > 0) errors.push({ field, code: 'REQUIRED' })
     else if (length < min || length > max) errors.push({ field, code: 'LENGTH' })
   }
   checkLength('recipientName', 2, 100)
-  if (!/^0[35789]\d{8}$/.test(normalizePhone(delivery.phone))) errors.push({ field: 'phone', code: 'INVALID' })
-  if (!provinces.includes(delivery.province)) errors.push({ field: 'province', code: 'REQUIRED' })
+  if (!/^0[35789]\d{8}$/.test(normalizePhone(recipient.phone))) errors.push({ field: 'phone', code: 'INVALID' })
+  if (!provinces.includes(recipient.province)) errors.push({ field: 'province', code: 'REQUIRED' })
   checkLength('ward', 1, 100)
   checkLength('street', 5, 200)
   checkLength('deliveryNote', 0, 500)
-  if (!delivery.paymentMethod) errors.push({ field: 'paymentMethod', code: 'REQUIRED' })
   return errors
 }
 

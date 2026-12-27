@@ -1,12 +1,14 @@
-import { NavLink, Outlet } from 'react-router'
+import { useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router'
+import type { components } from '../api/schema.d.ts'
 import { DemoBar } from '../components/DemoBar.tsx'
 import { Message } from '../components/Message.tsx'
 import { api } from '../lib/api.ts'
 import { useSubmit } from '../lib/forms.ts'
 import { errorMessage } from '../lib/messages.ts'
+import { useApi } from '../lib/useApi.ts'
 
 const links = [
-  { to: '/quan-ly/don-hang', label: 'Đơn hàng' },
   { to: '/quan-ly/sach', label: 'Sách' },
   { to: '/quan-ly/danh-muc', label: 'Danh mục' },
   { to: '/quan-ly/cai-dat', label: 'Cài đặt' },
@@ -17,6 +19,16 @@ export function OwnerLayout({ onSignedOut }: { onSignedOut: () => void }) {
     await api('DELETE', '/admin/session')
     onSignedOut()
   })
+  // Counts again on every page, and after an order was changed.
+  const { key } = useLocation()
+  const [orderChanges, setOrderChanges] = useState(0)
+  const { latest: newOrders } = useApi<components['schemas']['NewOrders']>(
+    '/admin/orders/new-count',
+    undefined,
+    `${key} ${orderChanges}`,
+  )
+  const onOrderChanged = () => setOrderChanges((n) => n + 1)
+
   return (
     <>
       <DemoBar />
@@ -24,6 +36,9 @@ export function OwnerLayout({ onSignedOut }: { onSignedOut: () => void }) {
         <header className="owner-header">
           <p className="logo">Quản lý cửa hàng</p>
           <nav aria-label="Quản lý">
+            <NavLink to="/quan-ly/don-hang">
+              Đơn hàng {newOrders && newOrders.count > 0 && <span className="badge">{newOrders.count}</span>}
+            </NavLink>
             {links.map((link) => (
               <NavLink key={link.to} to={link.to}>
                 {link.label}
@@ -36,7 +51,7 @@ export function OwnerLayout({ onSignedOut }: { onSignedOut: () => void }) {
         </header>
         <main className="owner-main">
           {signOut.error !== undefined && <Message kind="error">{errorMessage(signOut.error)}</Message>}
-          <Outlet />
+          <Outlet context={{ onOrderChanged }} />
         </main>
       </div>
     </>

@@ -1,3 +1,5 @@
+import type { components } from '../api/schema.d.ts'
+
 export type FieldError = { field: string; code: string }
 
 /** Current values that explain a conflict. */
@@ -6,6 +8,7 @@ export type ErrorDetails = {
   books?: { bookId: number; available: number }[]
   prices?: { bookId: number; price: number }[]
   deliveryFee?: number
+  order?: components['schemas']['OwnerOrder']
 }
 
 /** Any request that did not succeed. The code comes from the server, or is NETWORK when it cannot be reached. */

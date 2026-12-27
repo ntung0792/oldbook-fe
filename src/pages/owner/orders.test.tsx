@@ -1,0 +1,261 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, useLocation } from 'react-router'
+import { beforeAll, expect, test, vi } from 'vitest'
+import { App } from '../../App.tsx'
+import { StoreProvider } from '../../components/StoreProvider.tsx'
+import { failure, fakeServer } from '../../test-server.ts'
+
+const order = {
+  code: 'DEMO-7KQ4M9XT',
+  version: 3,
+  placedAt: '2026-12-27T02:14:00Z',
+  status: 'NEW',
+  paymentStatus: 'UNPAID',
+  paymentMethod: 'BANK_TRANSFER',
+  transferOverdue: false,
+  items: [
+    { title: 'Số đỏ', condition: 'FAIR', price: 38000, quantity: 2 },
+    { title: 'Tắt đèn', condition: 'FAIR', price: 35000, quantity: 1 },
+  ],
+  subtotal: 111000,
+  deliveryFee: 30000,
+  total: 141000,
+  recipientName: 'Nguyễn Thị Mẫu',
+  phone: '0900000123',
+  province: 'Thành phố Hồ Chí Minh',
+  ward: 'Phường Bến Thành',
+  street: '12 Đường Mẫu',
+  deliveryNote: 'Gọi trước khi giao',
+  events: [{ type: 'PLACED', at: '2026-12-27T02:14:00Z' }],
+}
+const row = { ...order, transferOverdue: true }
+const cash = { paymentMethod: 'CASH_ON_DELIVERY' }
+const paid = { paymentStatus: 'PAID' }
+const ORDER = `/admin/orders/${order.code}`
+
+beforeAll(() => {
+  // jsdom cannot open dialogs.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false
+  }
+})
+
+const Address = () => <output data-testid="address">{useLocation().pathname + useLocation().search}</output>
+
+function open(path: string, answers: Parameters<typeof fakeServer>[0]) {
+  const server = fakeServer({ 'GET /admin/session': { body: { username: 'chutiem' } }, ...answers })
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <StoreProvider>
+        <App />
+        <Address />
+      </StoreProvider>
+    </MemoryRouter>,
+  )
+  return server
+}
+
+const openOrder = async (change: object = {}, answers: Parameters<typeof fakeServer>[0] = {}) => {
+  const server = open(`/quan-ly/don-hang/${order.code}`, { [`GET ${ORDER}`]: { body: { ...order, ...change } }, ...answers })
+  await screen.findByRole('heading', { name: order.code })
+  return server
+}
+
+const button = (name: string) => screen.getByRole('button', { name })
+const press = (name: string) => userEvent.click(button(name))
+const inDialog = (name: string) => userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name }))
+
+// The list
+
+test('opens the order list first and marks a late transfer', async () => {
+  open('/quan-ly', {
+    'GET /admin/orders/new-count': { body: { count: 3 } },
+    'POST /admin/orders/search': { body: { orders: [row], total: 1, pages: 1 } },
+  })
+  const line = await screen.findByRole('row', { name: /DEMO-7KQ4M9XT/ })
+  expect(line).toHaveTextContent('Chờ chuyển khoản quá 48 giờ')
+  expect(line).toHaveTextContent('Nguyễn Thị Mẫu0900 000 123')
+  expect(line).toHaveTextContent('141.000 ₫')
+  expect(within(line).getByRole('link')).toHaveAttribute('href', `/quan-ly/don-hang/${order.code}`)
+  expect(screen.getByText('1 đơn, mới nhất trước')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Đơn hàng 3' })).toBeInTheDocument()
+})
+
+test('searches and filters, but keeps the phone number out of the address', async () => {
+  const search = vi.fn(() => ({ body: { orders: [row], total: 21, pages: 2 } }))
+  open('/quan-ly/don-hang', { 'POST /admin/orders/search': search })
+  await userEvent.type(await screen.findByLabelText('Tìm đơn'), '0900 000 123{Enter}')
+  await waitFor(() => expect(search).toHaveBeenLastCalledWith({ q: '0900 000 123', page: 1 }))
+  await userEvent.selectOptions(screen.getByLabelText('Trạng thái đơn'), 'Đang giao')
+  await userEvent.selectOptions(screen.getByLabelText('Thanh toán'), 'Đã thanh toán')
+  const filters = { q: '0900 000 123', status: 'SHIPPED', paymentStatus: 'PAID' }
+  await waitFor(() => expect(search).toHaveBeenLastCalledWith({ ...filters, page: 1 }))
+  await userEvent.click(await screen.findByRole('link', { name: 'Trang sau' }))
+  await waitFor(() => expect(search).toHaveBeenLastCalledWith({ ...filters, page: 2 }))
+  expect(screen.getByTestId('address')).not.toHaveTextContent('0900')
+  expect(screen.getByLabelText('Tìm đơn')).toHaveValue('0900 000 123')
+})
+
+test('says when there are no orders, or none that match', async () => {
+  open('/quan-ly/don-hang', { 'POST /admin/orders/search': { body: { orders: [], total: 0, pages: 0 } } })
+  expect(await screen.findByText('Chưa có đơn hàng nào.')).toBeInTheDocument()
+  await userEvent.type(screen.getByLabelText('Tìm đơn'), 'x{Enter}')
+  expect(await screen.findByText(/Không tìm thấy đơn phù hợp/)).toBeInTheDocument()
+})
+
+// The next step
+
+const MARK = 'Đánh dấu đã thanh toán'
+const UNDO = 'Đổi lại thành chưa thanh toán'
+
+test.each([
+  ['new, transfer missing', {}, [MARK, 'Hủy đơn'], ['Xác nhận đơn']],
+  ['new, transfer received', paid, ['Xác nhận đơn', UNDO, 'Hủy đơn'], []],
+  ['new cash', cash, ['Xác nhận đơn', MARK, 'Hủy đơn'], []],
+  ['new cash, paid', { ...cash, ...paid }, ['Xác nhận đơn', UNDO, 'Hủy đơn'], []],
+  ['confirmed transfer', { status: 'CONFIRMED', ...paid }, ['Chuyển sang Đang giao', 'Hủy đơn'], []],
+  ['confirmed cash', { status: 'CONFIRMED', ...cash }, ['Chuyển sang Đang giao', MARK, 'Hủy đơn'], []],
+  ['confirmed cash, paid', { status: 'CONFIRMED', ...cash, ...paid }, ['Chuyển sang Đang giao', UNDO, 'Hủy đơn'], []],
+  ['shipped cash', { status: 'SHIPPED', ...cash }, [MARK, 'Giao không thành công'], ['Hoàn thành đơn']],
+  ['shipped cash, paid', { status: 'SHIPPED', ...cash, ...paid }, ['Hoàn thành đơn', UNDO, 'Giao không thành công'], []],
+  ['shipped transfer', { status: 'SHIPPED', ...paid }, ['Hoàn thành đơn', 'Giao không thành công'], []],
+  ['completed', { status: 'COMPLETED', ...paid }, [], []],
+  ['cancelled', { status: 'CANCELLED' }, [], []],
+])('offers the right actions: %s', async (_, change, possible, blocked) => {
+  await openOrder(change)
+  const panel = screen.getByRole('heading', { name: /Việc cần làm|Đơn đã/ }).closest('section')!
+  const buttons = within(panel).queryAllByRole<HTMLButtonElement>('button')
+  const names = (disabled: boolean) => buttons.filter((b) => b.disabled === disabled).map((b) => b.textContent)
+  expect(names(false)).toEqual(possible)
+  expect(names(true)).toEqual(blocked)
+  if (blocked.length > 0) expect(button(blocked[0])).toHaveAccessibleDescription(/cần thanh toán trước khi/)
+  const correctable = !('status' in change) || change.status === 'CONFIRMED'
+  expect(screen.queryAllByRole('button', { name: 'Sửa thông tin nhận hàng' })).toHaveLength(correctable ? 1 : 0)
+})
+
+test('marks an order as paid and moves on to the next step', async () => {
+  const events = [{ type: 'PAID', at: '2026-12-27T04:20:00Z' }, ...order.events]
+  const put = vi.fn(() => ({ body: { ...order, ...paid, version: 4, events } }))
+  const count = vi.fn(() => ({ body: { count: 1 } }))
+  await openOrder({}, { [`PUT ${ORDER}/payment`]: put, 'GET /admin/orders/new-count': count })
+  const counted = count.mock.calls.length
+  await press(MARK)
+  await waitFor(() => expect(button('Xác nhận đơn')).toBeEnabled())
+  expect(put).toHaveBeenCalledWith({ version: 3, paymentStatus: 'PAID' })
+  expect(screen.getByRole('heading', { name: 'Việc cần làm' })).toHaveFocus()
+  expect(screen.getAllByRole('listitem').at(-2)).toHaveTextContent('Đã thanh toán27/12/2026 11:20')
+  expect(count.mock.calls.length).toBeGreaterThan(counted)
+})
+
+test('asks before a step that cannot be undone', async () => {
+  const put = vi.fn(() => ({ body: { ...order, ...cash, status: 'CONFIRMED', version: 4 } }))
+  await openOrder(cash, { [`PUT ${ORDER}/status`]: put })
+  await press('Xác nhận đơn')
+  expect(screen.getByRole('dialog', { name: `Xác nhận đơn ${order.code}?` })).toHaveTextContent('Không thể hoàn tác.')
+  expect(button('Quay lại')).toHaveFocus()
+  await inDialog('Quay lại')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(put).not.toHaveBeenCalled()
+  await press('Xác nhận đơn')
+  await inDialog('Xác nhận đơn')
+  expect(await screen.findByRole('button', { name: 'Chuyển sang Đang giao' })).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(put).toHaveBeenCalledWith({ version: 3, status: 'CONFIRMED' })
+})
+
+// Cancelling
+
+test('warns about the refund when a paid order is cancelled', async () => {
+  const put = vi.fn(() => ({ body: { ...order, ...paid, status: 'CANCELLED', version: 4 } }))
+  await openOrder({ status: 'CONFIRMED', ...paid }, { [`PUT ${ORDER}/status`]: put })
+  await press('Hủy đơn')
+  const dialog = screen.getByRole('dialog', { name: `Hủy đơn ${order.code}?` })
+  expect(dialog).toHaveTextContent('3 cuốn sách sẽ trở lại kho. Không thể hoàn tác.')
+  expect(dialog).toHaveTextContent('Khách đã thanh toán 141.000 ₫.')
+  expect(button('Giữ đơn')).toHaveFocus()
+  await inDialog('Hủy đơn')
+  expect(await screen.findByText(/Sách đã trở lại kho/)).toBeInTheDocument()
+  expect(put).toHaveBeenCalledWith({ version: 3, status: 'CANCELLED' })
+})
+
+test('lets the owner keep the copies of a failed delivery out of stock', async () => {
+  const events = [{ type: 'SHIPPED', at: '2026-12-27T05:00:00Z' }, ...order.events]
+  const put = vi.fn(() => ({ body: { ...order, ...cash, status: 'CANCELLED', version: 4, events } }))
+  await openOrder({ status: 'SHIPPED', ...cash }, { [`PUT ${ORDER}/status`]: put })
+  await press('Giao không thành công')
+  const dialog = screen.getByRole('dialog', { name: 'Giao không thành công?' })
+  expect(dialog).not.toHaveTextContent('hoàn tiền')
+  expect(screen.getByLabelText('Đã nhận lại đủ, đưa trở lại kho')).toBeChecked()
+  await userEvent.click(screen.getByLabelText('Không đưa trở lại kho'))
+  await inDialog('Hủy đơn')
+  await screen.findByRole('heading', { name: 'Đơn đã hủy' })
+  expect(put).toHaveBeenCalledWith({ version: 3, status: 'CANCELLED', returnToStock: false })
+  // The server does not say what the owner chose, so the page must not promise anything.
+  expect(screen.queryByText(/Sách đã trở lại kho/)).not.toBeInTheDocument()
+})
+
+test('keeps the dialog open when the server cannot be reached', async () => {
+  await openOrder(cash, { [`PUT ${ORDER}/status`]: failure(500, 'INTERNAL_ERROR') })
+  await press('Hủy đơn')
+  await inDialog('Hủy đơn')
+  expect(await within(screen.getByRole('dialog')).findByRole('alert')).toHaveTextContent('Có lỗi xảy ra.')
+})
+
+// Changed elsewhere
+
+test('shows the current order when it changed in the meantime', async () => {
+  const current = { ...order, ...cash, status: 'CANCELLED', version: 5 }
+  const conflict = { status: 409, body: { code: 'ORDER_CHANGED', fields: [], details: { order: current } } }
+  await openOrder(cash, { [`PUT ${ORDER}/status`]: conflict })
+  await userEvent.type(screen.getByLabelText('Ghi chú riêng'), 'Chưa lưu')
+  await press('Xác nhận đơn')
+  await inDialog('Xác nhận đơn')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Chưa lưu: đơn này vừa được thay đổi ở nơi khác.')
+  expect(screen.getByRole('heading', { name: 'Đơn đã hủy' })).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByLabelText('Ghi chú riêng')).toHaveValue('Chưa lưu')
+})
+
+// Delivery details and note
+
+test('corrects the delivery details', async () => {
+  const put = vi.fn(() => ({ body: { ...order, phone: '0900000456', version: 4 } }))
+  await openOrder({}, { [`PUT ${ORDER}/delivery`]: put })
+  await press('Sửa thông tin nhận hàng')
+  const phone = screen.getByLabelText('Số điện thoại')
+  expect(phone).toHaveValue('0900 000 123')
+  await userEvent.clear(phone)
+  await userEvent.type(phone, '0900{Enter}')
+  await waitFor(() => expect(phone).toHaveAccessibleDescription(/Nhập số di động Việt Nam/))
+  expect(put).not.toHaveBeenCalled()
+  await userEvent.type(phone, ' 000 456{Enter}')
+  expect(await screen.findByText('0900 000 456')).toBeInTheDocument()
+  expect(button('Sửa thông tin nhận hàng')).toHaveFocus()
+  expect(put).toHaveBeenCalledWith({
+    version: 3,
+    recipientName: 'Nguyễn Thị Mẫu',
+    phone: '0900 000 456',
+    province: 'Thành phố Hồ Chí Minh',
+    ward: 'Phường Bến Thành',
+    street: '12 Đường Mẫu',
+    deliveryNote: 'Gọi trước khi giao',
+  })
+})
+
+test('saves the private note', async () => {
+  const put = vi.fn(() => ({ body: { ...order, ownerNote: 'Giao buổi tối', version: 4 } }))
+  await openOrder({}, { [`PUT ${ORDER}/note`]: put })
+  await userEvent.type(screen.getByLabelText('Ghi chú riêng'), 'Giao buổi tối')
+  await press('Lưu ghi chú')
+  expect(await screen.findByText('Đã lưu ghi chú.')).toBeInTheDocument()
+  expect(put).toHaveBeenCalledWith({ version: 3, note: 'Giao buổi tối' })
+})
+
+test('says when an order does not exist', async () => {
+  open('/quan-ly/don-hang/DEMO-X', { 'GET /admin/orders/DEMO-X': failure(404, 'NOT_FOUND') })
+  expect(await screen.findByText('Không tìm thấy đơn hàng này.')).toBeInTheDocument()
+})

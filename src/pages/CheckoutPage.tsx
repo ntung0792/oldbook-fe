@@ -1,10 +1,10 @@
 import { Navigate, useNavigate } from 'react-router'
-import { SelectField, TextAreaField, TextField } from '../components/Field.tsx'
+import { DeliveryFields } from '../components/DeliveryFields.tsx'
 import { Message } from '../components/Message.tsx'
 import { OrderSummary } from '../components/OrderSummary.tsx'
 import { ApiError } from '../lib/api.ts'
 import { needsChange, useCart, useCheckedCart } from '../lib/cart.ts'
-import { checkDelivery, provinces, readDelivery, useDelivery } from '../lib/checkout.ts'
+import { checkDelivery, readDelivery, useDelivery } from '../lib/checkout.ts'
 import { useSubmit } from '../lib/forms.ts'
 import { paymentMethods } from '../lib/labels.ts'
 import { errorMessage, fieldMessage } from '../lib/messages.ts'
@@ -12,8 +12,6 @@ import { orderedBooks, totalOf } from '../lib/offer.ts'
 import { useRestoredScroll } from '../lib/scroll.ts'
 import { useStore } from '../lib/store.ts'
 import { CheckoutClosed } from './OrderProblems.tsx'
-
-const phoneMessage = 'Nhập số di động Việt Nam gồm 10 chữ số, ví dụ 0900 000 123.'
 
 /** The first step: where to deliver, and how to pay. */
 export function CheckoutPage() {
@@ -39,8 +37,7 @@ export function CheckoutPage() {
   if (needsChange(lines, checked.maxCopies)) return <Navigate to="/gio-hang" replace />
 
   const books = orderedBooks(lines)
-  const message = (field: string, own: Record<string, string>) => fieldMessage(error, field, own)
-  const paymentError = message('paymentMethod', { REQUIRED: 'Chọn cách thanh toán.' })
+  const paymentError = fieldMessage(error, 'paymentMethod', { REQUIRED: 'Chọn cách thanh toán.' })
   return (
     <>
       <p className="muted">Bước 1 trên 2</p>
@@ -65,64 +62,7 @@ export function CheckoutPage() {
               chỉ thật.
             </Message>
           )}
-          <div className="two-columns">
-            <TextField
-              label="Họ tên người nhận"
-              name="recipientName"
-              autoComplete="name"
-              defaultValue={delivery?.recipientName}
-              error={message('recipientName', {
-                REQUIRED: 'Nhập họ tên người nhận.',
-                LENGTH: 'Họ tên cần từ 2 đến 100 ký tự.',
-              })}
-            />
-            <TextField
-              label="Số điện thoại"
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-              defaultValue={delivery?.phone}
-              hint="Dùng để giao hàng và tra cứu đơn."
-              error={message('phone', { INVALID: phoneMessage })}
-            />
-          </div>
-          <div className="two-columns">
-            <SelectField
-              label="Tỉnh hoặc thành phố"
-              name="province"
-              defaultValue={delivery?.province ?? ''}
-              error={message('province', { REQUIRED: 'Chọn tỉnh hoặc thành phố.' })}
-            >
-              <option value="">Chọn tỉnh hoặc thành phố</option>
-              {provinces.map((name) => (
-                <option key={name}>{name}</option>
-              ))}
-            </SelectField>
-            <TextField
-              label="Phường hoặc xã"
-              name="ward"
-              placeholder="Ví dụ: Phường Bến Thành"
-              defaultValue={delivery?.ward}
-              error={message('ward', { REQUIRED: 'Nhập tên phường hoặc xã.', LENGTH: 'Tên phường hoặc xã quá dài.' })}
-            />
-          </div>
-          <TextField
-            label="Số nhà, tên đường"
-            name="street"
-            autoComplete="street-address"
-            defaultValue={delivery?.street}
-            error={message('street', {
-              REQUIRED: 'Nhập số nhà và tên đường.',
-              LENGTH: 'Địa chỉ cần từ 5 đến 200 ký tự.',
-            })}
-          />
-          <TextAreaField
-            label="Ghi chú giao hàng"
-            name="deliveryNote"
-            optional
-            defaultValue={delivery?.deliveryNote}
-            error={message('deliveryNote', { LENGTH: 'Ghi chú có tối đa 500 ký tự.' })}
-          />
+          <DeliveryFields values={delivery} error={error} phoneHint="Dùng để giao hàng và tra cứu đơn." suggest />
           <fieldset
             className="payment-methods"
             role="radiogroup"
