@@ -4,6 +4,54 @@
  */
 
 export interface paths {
+    "/api/customer/phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changePhone"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/customer/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changePassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/customer/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put: operations["changeDetails"];
+        post: operations["register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/settings": {
         parameters: {
             query?: never;
@@ -28,7 +76,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["changePassword"];
+        put: operations["changePassword_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -123,7 +171,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get"];
+        get: operations["get_1"];
         put: operations["change"];
         post?: never;
         delete?: never;
@@ -196,7 +244,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/customer/account": {
+    "/api/customer/account/deletion": {
         parameters: {
             query?: never;
             header?: never;
@@ -205,7 +253,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["register"];
+        post: operations["delete_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -340,6 +388,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/customer/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/customer/orders/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/categories": {
         parameters: {
             query?: never;
@@ -395,7 +475,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_1"];
+        get: operations["get_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -424,6 +504,34 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        PhoneChange: {
+            phone: string;
+            currentPassword: string;
+        };
+        CustomerPasswordChange: {
+            currentPassword: string;
+            newPassword: string;
+        };
+        AccountInput: {
+            name: string;
+            address?: components["schemas"]["AddressInput"];
+        };
+        AddressInput: {
+            /** @enum {string} */
+            province: "An Giang" | "Bắc Ninh" | "Cà Mau" | "Cần Thơ" | "Cao Bằng" | "Đà Nẵng" | "Đắk Lắk" | "Điện Biên" | "Đồng Nai" | "Đồng Tháp" | "Gia Lai" | "Hà Nội" | "Hà Tĩnh" | "Hải Phòng" | "Huế" | "Hưng Yên" | "Khánh Hòa" | "Lai Châu" | "Lâm Đồng" | "Lạng Sơn" | "Lào Cai" | "Nghệ An" | "Ninh Bình" | "Phú Thọ" | "Quảng Ngãi" | "Quảng Ninh" | "Quảng Trị" | "Sơn La" | "Tây Ninh" | "Thái Nguyên" | "Thanh Hóa" | "Thành phố Hồ Chí Minh" | "Tuyên Quang" | "Vĩnh Long";
+            ward: string;
+            street: string;
+        };
+        Account: {
+            name: string;
+            phone: string;
+            address?: components["schemas"]["Address"];
+        };
+        Address: {
+            province: string;
+            ward: string;
+            street: string;
+        };
         BankDetails: {
             bankName?: string;
             accountNumber?: string;
@@ -575,6 +683,7 @@ export interface components {
             deliveryNote?: string;
             /** @enum {string} */
             paymentMethod: "CASH_ON_DELIVERY" | "BANK_TRANSFER";
+            forAccount?: boolean;
         };
         PlacedOrder: {
             code: string;
@@ -616,6 +725,9 @@ export interface components {
             name: string;
             phone: string;
             password: string;
+        };
+        AccountDeletion: {
+            currentPassword: string;
         };
         CartInput: {
             items: components["schemas"]["CartItemInput"][];
@@ -730,6 +842,51 @@ export interface components {
             paymentMethod: "CASH_ON_DELIVERY" | "BANK_TRANSFER";
             bank?: components["schemas"]["BankDetails"];
         };
+        CustomerOrderList: {
+            orders: components["schemas"]["CustomerOrderRow"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            pages: number;
+            unfinished: string[];
+        };
+        CustomerOrderRow: {
+            code: string;
+            /** Format: date-time */
+            placedAt: string;
+            items: components["schemas"]["OrderedBook"][];
+            /** Format: int32 */
+            total: number;
+            /** @enum {string} */
+            status: "NEW" | "CONFIRMED" | "SHIPPED" | "COMPLETED" | "CANCELLED";
+            /** @enum {string} */
+            paymentStatus: "UNPAID" | "PAID";
+        };
+        CustomerOrder: {
+            code: string;
+            /** Format: date-time */
+            placedAt: string;
+            /** @enum {string} */
+            status: "NEW" | "CONFIRMED" | "SHIPPED" | "COMPLETED" | "CANCELLED";
+            /** @enum {string} */
+            paymentStatus: "UNPAID" | "PAID";
+            /** @enum {string} */
+            paymentMethod: "CASH_ON_DELIVERY" | "BANK_TRANSFER";
+            items: components["schemas"]["OrderedBook"][];
+            /** Format: int32 */
+            subtotal: number;
+            /** Format: int32 */
+            deliveryFee: number;
+            /** Format: int32 */
+            total: number;
+            recipientName: string;
+            phone: string;
+            province: string;
+            ward: string;
+            street: string;
+            deliveryNote?: string;
+            bank?: components["schemas"]["BankDetails"];
+        };
         CategoryWithCount: {
             /** Format: int64 */
             id: number;
@@ -827,6 +984,118 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    changePhone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneChange"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerPasswordChange"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Account"];
+                };
+            };
+        };
+    };
+    changeDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Account"];
+                };
+            };
+        };
+    };
+    register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Registration"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerSession"];
+                };
+            };
+        };
+    };
     settings: {
         parameters: {
             query?: never;
@@ -871,7 +1140,7 @@ export interface operations {
             };
         };
     };
-    changePassword: {
+    changePassword_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1041,7 +1310,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1223,7 +1492,7 @@ export interface operations {
             };
         };
     };
-    register: {
+    delete_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1232,18 +1501,16 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Registration"];
+                "application/json": components["schemas"]["AccountDeletion"];
             };
         };
         responses: {
-            /** @description Created */
-            201: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": components["schemas"]["CustomerSession"];
-                };
+                content?: never;
             };
         };
     };
@@ -1517,6 +1784,50 @@ export interface operations {
             };
         };
     };
+    list_2: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerOrderList"];
+                };
+            };
+        };
+    };
+    get_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerOrder"];
+                };
+            };
+        };
+    };
     categories: {
         parameters: {
             query?: never;
@@ -1586,7 +1897,7 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    get_3: {
         parameters: {
             query?: never;
             header?: never;
