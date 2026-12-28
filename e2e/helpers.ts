@@ -112,11 +112,12 @@ export async function goToCheckout(page: Page, title: string) {
 }
 
 /** A guest puts one copy in the cart and goes to the last step before ordering. */
-export async function goToReview(page: Page, title: string) {
+export async function goToReview(page: Page, title: string, email = '') {
   const phone = newPhone()
   await goToCheckout(page, title)
   await page.getByLabel('Họ tên người nhận').fill('Nguyễn Thị Mẫu')
   await page.getByLabel('Số điện thoại').fill(phone)
+  await page.getByLabel('Email').fill(email)
   await page.getByLabel('Tỉnh hoặc thành phố').selectOption('Huế')
   await page.getByLabel('Phường hoặc xã').fill('Phường Mẫu')
   await page.getByLabel('Số nhà, tên đường').fill('12 Đường Mẫu')
@@ -140,6 +141,15 @@ export async function lookUp(page: Page, code: string, phone: string) {
   // Not a click, because Firefox sometimes misses one in the test right after a page opens.
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: code })).toBeVisible()
+}
+
+/** The owner enters the shipping code and says that the order is on its way. */
+export async function ship(page: Page, shippingCode: string) {
+  const action = 'Chuyển sang Đang giao'
+  await page.getByRole('button', { name: action }).click()
+  await page.getByRole('dialog').getByLabel('Mã vận đơn').fill(shippingCode)
+  await page.getByRole('dialog').getByRole('button', { name: action }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
 }
 
 /** Presses a button on an owner page, and confirms it in the dialog. */

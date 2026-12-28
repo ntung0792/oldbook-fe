@@ -12,7 +12,7 @@ GOOGLE_TEST_KEYS=$(node e2e/google-key.ts)
 export GOOGLE_TEST_KEYS
 
 store() {
-	docker compose --env-file e2e/settings.env -f "$server/deploy/compose.yaml" -f e2e/google.compose.yaml "$@"
+	docker compose --env-file e2e/settings.env -f "$server/deploy/compose.yaml" -f e2e/test.compose.yaml "$@"
 }
 # Starts with an empty store every time. Only the data of earlier browser tests is deleted.
 store down --volumes

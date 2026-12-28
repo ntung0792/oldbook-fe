@@ -7,12 +7,16 @@ type DeliveryFieldsProps = {
   values?: Recipient
   error: unknown
   phoneHint: string
+  /** Shows the field for the email address. */
+  withEmail: boolean
+  emailHint?: string
   /** Lets the browser suggest the customer's own details. */
   suggest?: boolean
 }
 
 /** Where to deliver an order. Used at checkout and when the owner corrects an order. */
-export function DeliveryFields({ values, error, phoneHint, suggest = false }: DeliveryFieldsProps) {
+export function DeliveryFields(props: DeliveryFieldsProps) {
+  const { values, error, phoneHint, withEmail, emailHint, suggest = false } = props
   const message = (field: string, own: Record<string, string>) => fieldMessage(error, field, own)
   return (
     <>
@@ -37,6 +41,19 @@ export function DeliveryFields({ values, error, phoneHint, suggest = false }: De
           error={message('phone', { INVALID: 'Nhập số di động Việt Nam gồm 10 chữ số, ví dụ 0900 000 123.' })}
         />
       </div>
+      {withEmail && (
+        <TextField
+          label="Email"
+          name="email"
+          type="email"
+          optional
+          autoComplete={suggest ? 'email' : 'off'}
+          placeholder="Ví dụ: ten@example.com"
+          defaultValue={values?.email}
+          hint={emailHint}
+          error={message('email', { INVALID: 'Email chưa đúng. Hãy sửa hoặc để trống.', LENGTH: 'Email chưa đúng. Hãy sửa hoặc để trống.' })}
+        />
+      )}
       <div className="two-columns">
         <SelectField
           label="Tỉnh hoặc thành phố"

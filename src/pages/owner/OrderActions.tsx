@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Dialog } from '../../components/Dialog.tsx'
 import { Message } from '../../components/Message.tsx'
+import { OtherProblem } from '../../components/OtherProblem.tsx'
 import { formatPrice } from '../../lib/format.ts'
 import { useSubmit } from '../../lib/forms.ts'
 import type { OrderStatus } from '../../lib/labels.ts'
 import { errorMessage } from '../../lib/messages.ts'
 import { isOutdated, type OwnerOrder, type SaveOrder } from './order.ts'
+import { readShipping, ShippingFields, useCustomerEmail } from './Shipping.tsx'
 
 type OrderActionsProps = { order: OwnerOrder; save: SaveOrder }
 
@@ -149,9 +151,10 @@ type StatusDialogProps = { order: OwnerOrder; next: OrderStatus; save: SaveOrder
 /** Asks before a change of status, because none of them can be undone. */
 function StatusDialog({ order, next, save, onClose }: StatusDialogProps) {
   const { onSubmit, error } = useSubmit(async (values) => {
+    const shipping = next === 'SHIPPED' ? readShipping(values) : {}
     const returnToStock = values.has('returnToStock') ? values.get('returnToStock') === 'yes' : undefined
     try {
-      await save('status', { status: next, returnToStock })
+      await save('status', { status: next, returnToStock, ...shipping })
       onClose()
     } catch (e) {
       if (isOutdated(e)) onClose()
@@ -160,8 +163,9 @@ function StatusDialog({ order, next, save, onClose }: StatusDialogProps) {
   })
   const form = useRef<HTMLFormElement>(null)
   // Otherwise the focus would start on the button that cannot be undone.
-  useEffect(() => form.current?.querySelector<HTMLElement>('[type=radio], [type=button]')?.focus(), [])
+  useEffect(() => form.current?.querySelector<HTMLElement>('input, [type=button]')?.focus(), [])
 
+  const email = useCustomerEmail(order)
   const copies = order.items.reduce((sum, item) => sum + item.quantity, 0)
   const cancelling = next === 'CANCELLED'
   const { title, text, confirm, keep } = describe(order, next, copies)
@@ -170,6 +174,14 @@ function StatusDialog({ order, next, save, onClose }: StatusDialogProps) {
     <Dialog title={title} onClose={onClose}>
       <form ref={form} className="stack" onSubmit={onSubmit}>
         <p>{text} Không thể hoàn tác.</p>
+        {next === 'SHIPPED' && (
+          <>
+            <ShippingFields error={error} />
+            <p className="muted small own-lines">
+              {email ? `Khách sẽ nhận email có mã này tại ${email}.` : 'Khách xem mã này khi tra cứu đơn.'}
+            </p>
+          </>
+        )}
         {cancelling && order.status === 'SHIPPED' && <ReturnChoice copies={copies} />}
         {cancelling && order.paymentStatus === 'PAID' && (
           <Message kind="warning">
@@ -178,7 +190,7 @@ function StatusDialog({ order, next, save, onClose }: StatusDialogProps) {
             Bạn cần tự hoàn tiền cho khách ngoài hệ thống.
           </Message>
         )}
-        {error !== undefined && <Message kind="error">{errorMessage(error)}</Message>}
+        <OtherProblem error={error} />
         <div className="row">
           <button className={cancelling ? 'button danger' : 'button'}>{confirm}</button>
           <button type="button" className="button outline" onClick={onClose}>

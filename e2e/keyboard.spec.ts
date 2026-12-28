@@ -92,6 +92,10 @@ test('the owner sells a book without a mouse', async ({ page, browser }) => {
   for (const action of ['Xác nhận đơn', 'Chuyển sang Đang giao', 'Đánh dấu đã thanh toán', 'Hoàn thành đơn']) {
     await press(owner, owner.getByRole('button', { name: action }))
     if (action === 'Đánh dấu đã thanh toán') continue
+    if (action === 'Chuyển sang Đang giao') {
+      await expect(owner.getByLabel('Mã vận đơn')).toBeFocused()
+      await owner.keyboard.type('GHN8K2M4T7')
+    }
     await press(owner, owner.getByRole('dialog').getByRole('button', { name: action }))
     await expect(owner.getByRole('dialog')).toBeHidden()
   }

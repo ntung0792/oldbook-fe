@@ -18,6 +18,7 @@ import {
   placeOrder,
   register,
   setNewPassword,
+  ship,
   signIn,
 } from './helpers.ts'
 import { test } from './test.ts'
@@ -201,7 +202,7 @@ test('owner pages', async ({ page, browser }) => {
   await signIn(page)
   await addBook(page, title, 1)
   await expectAccessible(page, 'books')
-  await goToReview(customer, title)
+  const phone = await goToReview(customer, title)
   const code = await placeOrder(customer)
 
   await page.goto('/quan-ly/don-hang')
@@ -213,6 +214,21 @@ test('owner pages', async ({ page, browser }) => {
   await page.getByRole('button', { name: 'Hủy đơn' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await expectAccessible(page, 'cancel dialog')
+  await page.getByRole('dialog').getByRole('button', { name: 'Giữ đơn' }).click()
+  await page.getByRole('button', { name: 'Đánh dấu đã thanh toán' }).click()
+  await changeStatus(page, 'Xác nhận đơn')
+  await page.getByRole('button', { name: 'Chuyển sang Đang giao' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Chuyển sang Đang giao' }).click()
+  await expect(page.getByText('Nhập mã vận đơn.')).toBeVisible()
+  await expectAccessible(page, 'shipping dialog with an error')
+  await page.getByRole('dialog').getByRole('button', { name: 'Quay lại' }).click()
+  await ship(page, 'GHN8K2M4T7')
+  await expectAccessible(page, 'order on its way')
+  await page.getByRole('button', { name: 'Sửa mã vận đơn' }).click()
+  await expectAccessible(page, 'dialog to correct the shipping code')
+  await lookUp(customer, code, phone)
+  await expect(customer.getByText('GHN8K2M4T7')).toBeVisible()
+  await expectAccessible(customer, 'lookup of an order on its way')
 
   for (const [address, heading] of [
     ['sach/them', 'Thêm sách'],

@@ -4,7 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router'
 import { beforeAll, expect, test, vi } from 'vitest'
 import { App } from '../../App.tsx'
 import { StoreProvider } from '../../components/StoreProvider.tsx'
-import { failure, fakeServer } from '../../test-server.ts'
+import { failure, fakeServer, testStore } from '../../test-server.ts'
 
 const order = {
   code: '7KQ4M9XT',
@@ -167,6 +167,73 @@ test('asks before a step that cannot be undone', async () => {
   expect(put).toHaveBeenCalledWith({ version: 3, status: 'CONFIRMED' })
 })
 
+// Shipping
+
+const emailsOn = { 'GET /store': { body: { ...testStore, emailsOn: true } } }
+const confirmed = { status: 'CONFIRMED', ...paid }
+const shipped = { status: 'SHIPPED', ...paid, shippingCode: 'GHN8K2M4T7', carrier: 'Giao Hàng Nhanh' }
+
+test('needs the shipping code before an order is on its way', async () => {
+  const put = vi.fn(() => ({ body: { ...order, ...shipped, version: 4 } }))
+  await openOrder({ ...confirmed, email: 'mau@example.com' }, { ...emailsOn, [`PUT ${ORDER}/status`]: put })
+  await press('Chuyển sang Đang giao')
+  const code = screen.getByLabelText('Mã vận đơn')
+  expect(code).toHaveFocus()
+  expect(screen.getByRole('dialog')).toHaveTextContent('Khách sẽ nhận email có mã này tại mau@example.com.')
+  await inDialog('Chuyển sang Đang giao')
+  expect(code).toHaveAccessibleDescription('Nhập mã vận đơn.')
+  expect(put).not.toHaveBeenCalled()
+
+  await userEvent.type(code, ' GHN8K2M4T7 ')
+  await userEvent.type(screen.getByLabelText(/Đơn vị vận chuyển/), 'Giao Hàng Nhanh')
+  await inDialog('Chuyển sang Đang giao')
+  expect(await screen.findByRole('heading', { name: 'Vận chuyển' })).toBeInTheDocument()
+  expect(screen.getByText('GHN8K2M4T7')).toBeInTheDocument()
+  expect(put).toHaveBeenCalledWith({
+    version: 3,
+    status: 'SHIPPED',
+    shippingCode: 'GHN8K2M4T7',
+    carrier: 'Giao Hàng Nhanh',
+  })
+})
+
+test('explains a shipping code that the server refuses', async () => {
+  const refused = failure(400, 'INVALID_INPUT', [{ field: 'shippingCode', code: 'INVALID' }])
+  await openOrder(confirmed, { [`PUT ${ORDER}/status`]: refused })
+  await press('Chuyển sang Đang giao')
+  // Without an address nobody gets an email.
+  expect(screen.getByRole('dialog')).toHaveTextContent('Khách xem mã này khi tra cứu đơn.')
+  await userEvent.type(screen.getByLabelText('Mã vận đơn'), 'mã')
+  await inDialog('Chuyển sang Đang giao')
+  expect(await screen.findByText(/chữ không dấu/)).toBeInTheDocument()
+})
+
+test('corrects the shipping code', async () => {
+  const put = vi.fn(() => ({ body: { ...order, ...shipped, shippingCode: 'GHN-9', carrier: undefined, version: 4 } }))
+  await openOrder({ ...shipped, email: 'mau@example.com' }, { ...emailsOn, [`PUT ${ORDER}/shipping`]: put })
+  await press('Sửa mã vận đơn')
+  const code = screen.getByLabelText('Mã vận đơn')
+  expect(code).toHaveValue('GHN8K2M4T7')
+  await userEvent.clear(code)
+  await userEvent.type(code, 'GHN-9')
+  await userEvent.clear(screen.getByLabelText(/Đơn vị vận chuyển/))
+  await inDialog('Lưu và gửi email')
+  expect(await screen.findByText('GHN-9')).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(put).toHaveBeenCalledWith({ version: 3, shippingCode: 'GHN-9', carrier: '' })
+})
+
+test.each([
+  ['on its way without a code', { status: 'SHIPPED', ...paid }, 'Chưa có', true],
+  ['completed', { ...shipped, status: 'COMPLETED' }, 'GHN8K2M4T7', false],
+  ['confirmed', confirmed, undefined, false],
+])('shows the shipping code of an order: %s', async (_, change, code, correctable) => {
+  await openOrder(change)
+  if (code) expect(screen.getByText(code)).toBeInTheDocument()
+  else expect(screen.queryByRole('heading', { name: 'Vận chuyển' })).not.toBeInTheDocument()
+  expect(screen.queryAllByRole('button', { name: 'Sửa mã vận đơn' })).toHaveLength(correctable ? 1 : 0)
+})
+
 // Cancelling
 
 test('warns about the refund when a paid order is cancelled', async () => {
@@ -239,11 +306,22 @@ test('corrects the delivery details', async () => {
     version: 3,
     recipientName: 'Nguyễn Thị Mẫu',
     phone: '0900 000 456',
+    email: '',
     province: 'Thành phố Hồ Chí Minh',
     ward: 'Phường Bến Thành',
     street: '12 Đường Mẫu',
     deliveryNote: 'Gọi trước khi giao',
   })
+})
+
+test('keeps the email address when other details are corrected, also after emails were turned off', async () => {
+  const put = vi.fn(() => ({ body: { ...order, version: 4 } }))
+  await openOrder({ email: 'mau@example.com' }, { [`PUT ${ORDER}/delivery`]: put })
+  expect(screen.getByText('mau@example.com')).toBeInTheDocument()
+  await press('Sửa thông tin nhận hàng')
+  expect(screen.getByLabelText(/Email/)).toHaveValue('mau@example.com')
+  await press('Lưu thay đổi')
+  await waitFor(() => expect(put).toHaveBeenCalledWith(expect.objectContaining({ email: 'mau@example.com' })))
 })
 
 test('saves the private note', async () => {
