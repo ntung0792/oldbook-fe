@@ -6,7 +6,7 @@ import { Dialog } from '../components/Dialog.tsx'
 import { FilterForm, type Category } from '../components/FilterForm.tsx'
 import { Message } from '../components/Message.tsx'
 import { Pages, usePage } from '../components/Pages.tsx'
-import { describeFilters, pageParams, readFilters, serverParams, type Filters } from '../lib/filters.ts'
+import { describeFilters, isSort, pageParams, readFilters, serverParams, sorts, type Filters } from '../lib/filters.ts'
 import { formatPrice } from '../lib/format.ts'
 import { errorMessage } from '../lib/messages.ts'
 import { useRestoredScroll } from '../lib/scroll.ts'
@@ -31,6 +31,8 @@ export function CataloguePage() {
   const otherFilters = describeFilters(filters)
   const hasPrice = filters.minPrice !== undefined || filters.maxPrice !== undefined
   const filterCount = filters.categories.length + filters.conditions.length + (hasPrice ? 1 : 0)
+  // Everything is shown again, in the order that the customer chose.
+  const cleared = pageParams({ search: '', categories: [], conditions: [], sort: filters.sort })
   const narrowed = filters.search !== '' || filterCount > 0
 
   if (books.data?.total === 0 && !narrowed) {
@@ -49,7 +51,7 @@ export function CataloguePage() {
   function clear() {
     setFilterPanel(false)
     setTimesCleared(timesCleared + 1)
-    if (params.size > 0) setParams({})
+    if (String(params) !== String(cleared)) setParams(cleared)
   }
   // A new key shows the right choices after the Back button or after clearing the filters. The count also empties
   // choices that were not applied yet.
@@ -69,36 +71,57 @@ export function CataloguePage() {
       <section>
         {books.error !== undefined && <Message kind="error">{errorMessage(books.error)}</Message>}
         {books.data?.total === 0 && (
-          <NoResults search={filters.search} filters={[...categoryNames, ...otherFilters]} />
+          <NoResults search={filters.search} filters={[...categoryNames, ...otherFilters]} all={`/?${cleared}`} />
         )}
-        {books.data && books.data.total > 0 && (
+        {/* The heading also stays while books load, so the list for sorting keeps the keyboard focus. */}
+        {books.error === undefined && books.data?.total !== 0 && (
           <>
             <div className="row between">
               <h1>{filters.search ? `Kết quả cho “${filters.search}”` : 'Sách đang bán'}</h1>
               <button className="button outline small phone-only" onClick={() => setFilterPanel(true)}>
                 Bộ lọc{filterCount > 0 && ` (${filterCount})`}
               </button>
+              <label className="sort">
+                Sắp xếp theo:
+                <select
+                  className="input"
+                  value={filters.sort ?? ''}
+                  onChange={({ target: { value } }) => apply({ ...filters, sort: isSort(value) ? value : undefined })}
+                >
+                  <option value="">Mặc định</option>
+                  {Object.entries(sorts).map(([name, { label }]) => (
+                    <option key={name} value={name}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
-            <p className="muted">
-              {books.data.total} tựa sách
-              {narrowed ? (
-                <>
-                  {categoryNames.length > 0 && ` trong ${categoryNames.join(', ')}`}
-                  {otherFilters.map((filter) => `, ${filter}`)}. <Link to="/">Xóa tìm kiếm và bộ lọc</Link>
-                </>
-              ) : (
-                ', mới đăng trước'
-              )}
-            </p>
-            <ul className="book-grid">
-              {books.data.books.map((book, i) => (
-                <li key={book.id}>
-                  {/* The first row is visible at once. Other covers load when they come near the screen. */}
-                  <BookCard book={book} loading={i < 4 ? 'eager' : 'lazy'} />
-                </li>
-              ))}
-            </ul>
-            <Pages total={books.data.pages} />
+            {books.data && (
+              <>
+                <p className="muted">
+                  {books.data.total} tựa sách
+                  {narrowed ? (
+                    <>
+                      {categoryNames.length > 0 && ` trong ${categoryNames.join(', ')}`}
+                      {otherFilters.map((filter) => `, ${filter}`)}.{' '}
+                      <Link to={`/?${cleared}`}>Xóa tìm kiếm và bộ lọc</Link>
+                    </>
+                  ) : (
+                    !filters.sort && ', mới đăng trước'
+                  )}
+                </p>
+                <ul className="book-grid">
+                  {books.data.books.map((book, i) => (
+                    <li key={book.id}>
+                      {/* The first row is visible at once. Other covers load when they come near the screen. */}
+                      <BookCard book={book} loading={i < 4 ? 'eager' : 'lazy'} />
+                    </li>
+                  ))}
+                </ul>
+                <Pages total={books.data.pages} />
+              </>
+            )}
           </>
         )}
       </section>
@@ -111,7 +134,9 @@ export function CataloguePage() {
   )
 }
 
-function NoResults({ search, filters }: { search: string; filters: string[] }) {
+type NoResultsProps = { search: string; filters: string[]; /** The address of all books. */ all: string }
+
+function NoResults({ search, filters, all }: NoResultsProps) {
   return (
     <div className="stack">
       <h1>Không tìm thấy sách phù hợp</h1>
@@ -119,7 +144,7 @@ function NoResults({ search, filters }: { search: string; filters: string[] }) {
         Chưa có sách{search && ` “${search}”`}
         {filters.length > 0 && ` khớp với các bộ lọc: ${filters.join(', ')}`}.
       </p>
-      <Link className="button outline" to="/">
+      <Link className="button outline" to={all}>
         Xóa tìm kiếm và bộ lọc
       </Link>
     </div>

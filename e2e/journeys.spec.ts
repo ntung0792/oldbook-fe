@@ -165,3 +165,37 @@ test('a customer removes all filters', async ({ page }) => {
   await expect(page.getByText('mới đăng trước')).toBeVisible()
   await expect(page).toHaveURL(/\/$/)
 })
+
+test('a customer sorts the books', async ({ page }) => {
+  await signIn(page)
+  const title = newTitle()
+  // Together with this first part, the search finds only these books.
+  for (const end of ['Đ', 'Ă', 'D']) await addBook(page, `${title} ${end}`, 1)
+  const ends = async () => (await page.locator('.book-card strong').allInnerTexts()).map((text) => text.at(-1)).join('')
+
+  await page.goto(`/?q=${encodeURIComponent(title)}`)
+  await expect.poll(ends).toBe('DĂĐ')
+  const choice = page.getByLabel('Sắp xếp theo:')
+  await choice.focus()
+  await choice.selectOption('A -> Z')
+  await expect.poll(ends).toBe('ĂDĐ')
+  await expect(choice).toBeFocused()
+  await choice.selectOption('Z -> A')
+  await expect.poll(ends).toBe('ĐDĂ')
+
+  // The choice stays after a reload, and Back returns to the earlier one.
+  await page.reload()
+  await expect.poll(ends).toBe('ĐDĂ')
+  await expect(choice).toHaveValue('ten-z-a')
+  await page.goBack()
+  await expect.poll(ends).toBe('ĂDĐ')
+  await expect(choice).toHaveValue('ten-a-z')
+
+  // Without the search. The real prices are compared, because other tests add books too.
+  await page.goto('/')
+  await choice.selectOption('Giá tăng dần')
+  await expect(page).toHaveURL(/sap-xep=gia-tang/)
+  await expect(page.locator('.book-card').first()).toBeVisible()
+  const prices = (await page.locator('.card-price').allInnerTexts()).map((text) => Number(text.replace(/\D/g, '')))
+  expect(prices).toEqual(prices.toSorted((a, b) => a - b))
+})

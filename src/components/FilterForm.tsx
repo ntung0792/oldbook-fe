@@ -19,7 +19,7 @@ type FilterFormProps = {
 export function FilterForm({ categories, filters, onApply, onClear }: FilterFormProps) {
   const { onSubmit, error } = useSubmit(async (values) => {
     onApply({
-      search: filters.search,
+      ...filters,
       categories: values.getAll('category').map(Number),
       conditions: values.getAll('condition') as Condition[],
       minPrice: readAmount(values, 'minPrice') ?? undefined,

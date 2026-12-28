@@ -56,6 +56,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Catalogue */
 .catalogue { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 40px; }
+.sort { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.sort select { width: auto; }
 .catalogue h1 + p, .catalogue .row + p { margin-top: 4px; }
 .filters { gap: 24px; }
 .filters .choice { align-items: center; min-height: 36px; padding: 2px 0; }
