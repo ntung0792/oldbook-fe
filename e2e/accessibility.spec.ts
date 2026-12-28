@@ -55,11 +55,11 @@ test('customer pages', async ({ page, browser }) => {
   await expectAccessible(page, 'cart')
   await page.getByRole('link', { name: 'Tiến hành đặt hàng' }).click()
   await page.getByLabel('Số điện thoại').fill('123')
-  await page.getByRole('button', { name: 'Xem lại đơn hàng' }).click()
+  await page.getByRole('button', { name: 'Đặt hàng' }).click()
   await expect(page.getByText('Có 1 mục cần sửa')).toBeVisible()
   await expectAccessible(page, 'checkout with an error')
   await page.getByLabel('Số điện thoại').fill(phone)
-  await page.getByRole('button', { name: 'Xem lại đơn hàng' }).click()
+  await page.getByRole('button', { name: 'Đặt hàng' }).click()
 
   const code = await placeOrder(page)
   await expectAccessible(page, 'confirmation')
@@ -93,7 +93,7 @@ test('account pages', async ({ page, browser }) => {
   await page.getByLabel('Số nhà, tên đường').fill('12 Đường Mẫu')
   await page.getByRole('radio', { name: 'Tiền mặt' }).check()
   await expectAccessible(page, 'checkout with an account')
-  await page.getByRole('button', { name: 'Xem lại đơn hàng' }).click()
+  await page.getByRole('button', { name: 'Đặt hàng' }).click()
   // The new password ends the customer's session in the middle of ordering.
   await owner.goto('/quan-ly/khach-hang')
   await expect(owner.getByText('mới nhất trước')).toBeVisible()

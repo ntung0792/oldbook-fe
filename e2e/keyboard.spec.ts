@@ -76,7 +76,8 @@ test('the owner sells a book without a mouse', async ({ page, browser }) => {
   await type(page, page.getByLabel('Số nhà, tên đường'), '12 Đường Mẫu')
   await tabTo(page, page.getByRole('radio').first())
   await page.keyboard.press('Space')
-  await press(page, page.getByRole('button', { name: 'Xem lại đơn hàng' }))
+  await press(page, page.getByRole('button', { name: 'Đặt hàng' }))
+  await expect(page.getByRole('heading', { name: 'Xem lại và đặt hàng' })).toBeVisible()
   await press(page, page.getByRole('button', { name: 'Đặt hàng' }))
   await expect(page.getByRole('heading', { name: 'Đã đặt hàng' })).toBeVisible()
   const code = new URL(page.url()).pathname.split('/')[2]
@@ -133,7 +134,8 @@ test('a customer uses an account without a mouse', async ({ page, browser }) => 
   await press(page, page.getByRole('link', { name: 'Tiến hành đặt hàng' }))
   await tabTo(page, page.getByRole('radio').first())
   await page.keyboard.press('Space')
-  await press(page, page.getByRole('button', { name: 'Xem lại đơn hàng' }))
+  await press(page, page.getByRole('button', { name: 'Đặt hàng' }))
+  await expect(page.getByRole('heading', { name: 'Xem lại và đặt hàng' })).toBeVisible()
   await press(page, page.getByRole('button', { name: 'Đặt hàng' }))
   await expect(page.getByRole('heading', { name: 'Đã đặt hàng' })).toBeVisible()
   const code = new URL(page.url()).pathname.split('/')[2]

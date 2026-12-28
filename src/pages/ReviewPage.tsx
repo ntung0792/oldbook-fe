@@ -176,6 +176,9 @@ function Review({ cart, delivery, lines, firstOffer }: ReviewProps) {
           <button className="button wide" disabled={ended}>
             {changes.length > 0 ? 'Đồng ý giá mới và đặt hàng' : 'Đặt hàng'}
           </button>
+          <Link className="button outline wide" to="/dat-hang">
+            Quay lại
+          </Link>
         </form>
       </div>
     </>

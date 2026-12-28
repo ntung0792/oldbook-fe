@@ -125,13 +125,15 @@ export async function goToReview(page: Page, title: string, email = '') {
   await page.getByLabel('Phường hoặc xã').fill('Phường Mẫu')
   await page.getByLabel('Số nhà, tên đường').fill('12 Đường Mẫu')
   await page.getByRole('radio', { name: 'Chuyển khoản' }).check()
-  await page.getByRole('button', { name: 'Xem lại đơn hàng' }).click()
+  await page.getByRole('button', { name: 'Đặt hàng' }).click()
   await expect(page.getByRole('heading', { name: 'Xem lại và đặt hàng' })).toBeVisible()
   return phone
 }
 
 /** Orders from the last step, and returns the order code. */
 export async function placeOrder(page: Page) {
+  // The button of the first step has the same name.
+  await expect(page.getByRole('heading', { name: 'Xem lại và đặt hàng' })).toBeVisible()
   await page.getByRole('button', { name: 'Đặt hàng' }).click()
   await expect(page.getByRole('heading', { name: 'Đã đặt hàng' })).toBeVisible()
   return new URL(page.url()).pathname.split('/')[2]
