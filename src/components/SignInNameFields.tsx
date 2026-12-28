@@ -1,6 +1,7 @@
 import type { FieldError } from '../lib/api.ts'
 import { isEmail } from '../lib/checkout.ts'
 import { fieldMessage } from '../lib/messages.ts'
+import { useStore } from '../lib/store.ts'
 import { TextField } from './Field.tsx'
 
 type SignInNameFieldsProps = {
@@ -11,26 +12,29 @@ type SignInNameFieldsProps = {
   readOnly?: boolean
 }
 
-/** What a customer can enter instead of the phone number to sign in. See checkSignInNames. */
+/**
+ * What a customer can enter instead of the phone number to sign in. See checkSignInNames. A new address has to be
+ * verified with an email, so there is no field for it while the store sends no emails.
+ */
 export function SignInNameFields({ email, nickname, error, ...state }: SignInNameFieldsProps) {
+  const { emailsOn } = useStore()
   return (
     <>
-      <TextField
-        label="Email"
-        name="email"
-        inputMode="email"
-        autoComplete="email"
-        autoCapitalize="none"
-        spellCheck={false}
-        optional
-        defaultValue={email}
-        hint="Dùng để đăng nhập và nhận thông tin đơn hàng."
-        error={fieldMessage(error, 'email', {
-          INVALID: 'Email chưa đúng. Hãy sửa hoặc để trống.',
-          EMAIL_TAKEN: 'Email này đã có tài khoản.',
-        })}
-        {...state}
-      />
+      {emailsOn && (
+        <TextField
+          label="Email"
+          name="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          optional
+          defaultValue={email}
+          hint="Dùng để đăng nhập và đặt lại mật khẩu, sau khi bạn bấm liên kết xác nhận trong email của tiệm."
+          error={fieldMessage(error, 'email', { INVALID: 'Email chưa đúng. Hãy sửa hoặc để trống.' })}
+          {...state}
+        />
+      )}
       <TextField
         label="Nick name"
         name="nickname"

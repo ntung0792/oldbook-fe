@@ -50,7 +50,7 @@ export async function addBook(page: Page, title: string, quantity: number) {
   await page.getByLabel('Giá bán (₫)').fill('45.000')
   await page.getByLabel('Số lượng còn bán').fill(String(quantity))
   await page.getByRole('button', { name: 'Lưu sách' }).click()
-  await expect(page.getByRole('heading', { name: 'Sách', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sách', level: 1, exact: true })).toBeVisible()
 }
 
 /** Finds the book by searching, and opens its page. */
@@ -71,6 +71,15 @@ export async function register(page: Page, phone: string) {
   await page.getByLabel('Nhập lại mật khẩu').fill(CUSTOMER_PASSWORD)
   await page.keyboard.press('Enter')
   await expect(page.getByText('Đã tạo tài khoản.')).toBeVisible()
+}
+
+/** Saves an email address for the account. The customer has not verified it yet. */
+export async function enterEmail(page: Page, email: string) {
+  const names = page.locator('form').filter({ hasText: 'Email và nick name' })
+  await names.getByLabel('Email').fill(email)
+  await names.getByLabel('Mật khẩu hiện tại').fill(CUSTOMER_PASSWORD)
+  await names.getByRole('button', { name: 'Lưu email và nick name' }).click()
+  await expect(page.getByText('Đã lưu email và nick name.')).toBeVisible()
 }
 
 /** Fills in the sign-in form of customers. Its page is already open. */

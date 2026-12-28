@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/customer/email-verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["use_1"];
+        post: operations["request_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/customer/account": {
         parameters: {
             query?: never;
@@ -765,6 +781,9 @@ export interface components {
             credential: string;
             currentPassword: string;
         };
+        EmailVerification: {
+            token: string;
+        };
         AccountInput: {
             name: string;
             address?: components["schemas"]["AddressInput"];
@@ -780,6 +799,8 @@ export interface components {
             name: string;
             phone?: string;
             email?: string;
+            emailVerified: boolean;
+            pendingEmail?: string;
             nickname?: string;
             contactPhone?: string;
             address?: components["schemas"]["Address"];
@@ -1155,6 +1176,7 @@ export interface components {
             name: string;
             phone?: string;
             email?: string;
+            emailVerified: boolean;
             nickname?: string;
             contactPhone?: string;
             googleLinked: boolean;
@@ -1292,6 +1314,7 @@ export interface components {
             name: string;
             phone?: string;
             email?: string;
+            emailVerified: boolean;
             nickname?: string;
             contactPhone?: string;
             googleLinked: boolean;
@@ -1521,6 +1544,46 @@ export interface operations {
                 "application/json": components["schemas"]["GoogleLinkInput"];
             };
         };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    use_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailVerification"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    request_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description No Content */
             204: {

@@ -230,7 +230,8 @@ test('signs out on all devices after asking', async () => {
 test('changes the email address and the nickname with the password', async () => {
   const answer = vi.fn(() => ({ status: 204 }))
   open({
-    'GET /customer/account': { body: { ...account, email: 'mau@example.com', nickname: 'mot.sach' } },
+    'GET /store': { body: { ...testStore, emailsOn: true } },
+    'GET /customer/account': { body: { ...account, email: 'mau@example.com', emailVerified: true, nickname: 'mot.sach' } },
     'PUT /customer/names': answer,
   })
   const form = await part('Email và nick name')

@@ -132,7 +132,6 @@ test('names every mistake before sending anything', async () => {
 
 test.each([
   ['phone', 'PHONE_TAKEN', 'Số điện thoại', /Số này đã có tài khoản/],
-  ['email', 'EMAIL_TAKEN', 'Email (không bắt buộc)', /Email này đã có tài khoản/],
   ['nickname', 'NICKNAME_TAKEN', 'Nick name (không bắt buộc)', /Nick name này đã có người dùng/],
   ['password', 'TOO_COMMON', 'Mật khẩu', /quá dễ đoán/],
 ])('explains at the field when the server refuses the %s', async (field, code, label, message) => {
@@ -199,7 +198,7 @@ test('forgets the delivery details but not the cart when the customer signs out'
 
 test('registers with an email address and a nickname, and checks both first', async () => {
   const answer = vi.fn(() => signedIn)
-  open('/dang-ky', { 'POST /customer/account': answer })
+  open('/dang-ky', { 'GET /store': { body: { ...testStore, emailsOn: true } }, 'POST /customer/account': answer })
   const email = await screen.findByLabelText('Email (không bắt buộc)')
   const nickname = screen.getByLabelText('Nick name (không bắt buộc)')
   await userEvent.type(email, 'mau@example')

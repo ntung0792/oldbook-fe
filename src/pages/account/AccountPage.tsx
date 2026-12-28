@@ -14,10 +14,12 @@ import { formatPhone } from '../../lib/format.ts'
 import { useSubmit } from '../../lib/forms.ts'
 import { errorMessage, fieldMessage } from '../../lib/messages.ts'
 import { checkNewPassword } from '../../lib/password.ts'
+import { useStore } from '../../lib/store.ts'
 import { useApi } from '../../lib/useApi.ts'
 import { CreatePassword } from './CreatePassword.tsx'
 import { CurrentPassword } from './CurrentPassword.tsx'
 import { DeleteAccount } from './DeleteAccount.tsx'
+import { EmailStatus } from './EmailStatus.tsx'
 import { GoogleLink } from './GoogleLink.tsx'
 
 type Account = components['schemas']['Account']
@@ -62,6 +64,7 @@ export function AccountPage() {
           <strong>Đã tạo tài khoản.</strong> Thêm địa chỉ để lần sau đặt hàng nhanh hơn.
         </Message>
       )}
+      <EmailStatus account={data} onSent={reload} />
       <DetailsForm
         account={data}
         onStart={() => setNotice(undefined)}
@@ -75,7 +78,7 @@ export function AccountPage() {
       {data.phone ? (
         <>
           <PhoneForm phone={data.phone} />
-          <NamesForm account={data} />
+          <NamesForm account={data} onSaved={reload} />
           <PasswordForm />
         </>
       ) : (
@@ -250,12 +253,14 @@ function PhoneForm({ phone }: { phone: string }) {
   )
 }
 
-function NamesForm({ account }: { account: Account }) {
+function NamesForm({ account, onSaved }: { account: Account; onSaved: () => void }) {
+  const { emailsOn } = useStore()
+  const savedEmail = account.pendingEmail ?? account.email
   const { onSubmit, error, pending, done } = useSubmit(async (values, form) => {
-    const email = readText(values, 'email')
+    const email = emailsOn ? readText(values, 'email') : savedEmail
     const nickname = readText(values, 'nickname')
     const currentPassword = values.get('currentPassword')
-    const errors = checkSignInNames(email, nickname)
+    const errors = checkSignInNames(email ?? '', nickname)
     if (!currentPassword) errors.push({ field: 'currentPassword', code: 'REQUIRED' })
     if (errors.length > 0) throw new ApiError(400, 'INVALID_INPUT', errors)
     await api('PUT', '/customer/names', {
@@ -265,18 +270,20 @@ function NamesForm({ account }: { account: Account }) {
     })
     // The new names stay in their fields.
     form.querySelector<HTMLInputElement>('[name=currentPassword]')!.value = ''
+    onSaved()
   })
 
   return (
     <form className="box stack" onSubmit={onSubmit}>
       <h2>Email và nick name</h2>
       <p>Bạn có thể đăng nhập bằng số điện thoại, email hoặc nick name, với cùng một mật khẩu.</p>
-      <SignInNameFields email={account.email} nickname={account.nickname} error={error} />
+      <SignInNameFields email={savedEmail} nickname={account.nickname} error={error} />
       <CurrentPassword error={error} />
       <OtherProblem error={error} />
       {done && (
         <Message kind="success" announce>
           <strong>Đã lưu email và nick name.</strong>
+          {account.pendingEmail && ' Hãy mở email của tiệm để xác nhận địa chỉ mới.'}
         </Message>
       )}
       <button className="button outline" aria-disabled={pending}>

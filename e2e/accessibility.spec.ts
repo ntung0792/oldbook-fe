@@ -7,6 +7,7 @@ import {
   createTemporaryPassword,
   CUSTOMER_PASSWORD,
   customerSignIn,
+  enterEmail,
   findCustomer,
   forgetEarlierOrders,
   goToCheckout,
@@ -21,6 +22,7 @@ import {
   ship,
   signIn,
 } from './helpers.ts'
+import { newEmail } from './mailbox.ts'
 import { test } from './test.ts'
 
 test.beforeEach(forgetEarlierOrders)
@@ -264,4 +266,21 @@ test('the page from the email to set a new password', async ({ page }) => {
   await setNewPassword(page, 'mua thu ha noi')
   await expect(page.getByText('Liên kết này không còn dùng được.')).toBeVisible()
   await expectAccessible(page, 'link that no longer works')
+})
+
+test('the pages to verify an email address', async ({ page }) => {
+  await page.goto('/xac-nhan-email#khong-dung')
+  await expect(page.getByText('Để xác nhận email, hãy đăng nhập')).toBeVisible()
+  await expectAccessible(page, 'sign-in before verifying')
+  await register(page, newPhone())
+  await enterEmail(page, newEmail())
+  await expect(page.getByRole('button', { name: 'Gửi lại email xác nhận' })).toBeVisible()
+  await expectAccessible(page, 'account with an address that is not verified')
+  await page.goto('/xac-nhan-email#khong-dung')
+  const button = page.getByRole('button', { name: 'Xác nhận email' })
+  await expect(button).toBeVisible()
+  await expectAccessible(page, 'verify an address')
+  await button.click()
+  await expect(page.getByText('Liên kết này không dùng được.')).toBeVisible()
+  await expectAccessible(page, 'link to verify that does not work')
 })

@@ -60,7 +60,10 @@ function CustomerView({ loaded }: { loaded: Customer }) {
               <dt>Điện thoại</dt>
               <dd>{phone ? formatPhone(phone) : 'Không có'}</dd>
               <dt>Email</dt>
-              <dd>{customer.email ?? 'Chưa lưu'}</dd>
+              <dd>
+                {customer.email ?? 'Chưa lưu'}
+                {customer.email && !customer.emailVerified && ' (chưa xác nhận)'}
+              </dd>
               <dt>Nick name</dt>
               <dd>{customer.nickname ?? 'Chưa đặt'}</dd>
               <dt>Google</dt>

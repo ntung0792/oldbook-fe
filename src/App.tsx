@@ -11,6 +11,7 @@ import { MyOrdersPage } from './pages/account/MyOrdersPage.tsx'
 import { RegisterPage } from './pages/account/RegisterPage.tsx'
 import { ResetPasswordPage } from './pages/account/ResetPasswordPage.tsx'
 import { SignInPage } from './pages/account/SignInPage.tsx'
+import { VerifyEmailPage } from './pages/account/VerifyEmailPage.tsx'
 import { BookPage } from './pages/BookPage.tsx'
 import { CartPage } from './pages/CartPage.tsx'
 import { CataloguePage } from './pages/CataloguePage.tsx'
@@ -46,6 +47,7 @@ export function App() {
           <Route path="dang-ky" element={<RegisterPage />} />
           <Route path="quen-mat-khau" element={<ForgotPasswordPage />} />
           <Route path="dat-lai-mat-khau" element={<ResetPasswordPage />} />
+          <Route path="xac-nhan-email" element={<VerifyEmailPage />} />
           <Route path="tai-khoan" element={<CustomersOnly />}>
             <Route element={<AccountLayout />}>
               <Route index element={<AccountPage />} />
