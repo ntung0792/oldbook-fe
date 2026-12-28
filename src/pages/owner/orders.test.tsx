@@ -27,6 +27,7 @@ const order = {
   ward: 'Phường Bến Thành',
   street: '12 Đường Mẫu',
   deliveryNote: 'Gọi trước khi giao',
+  emails: [] as object[],
   events: [{ type: 'PLACED', at: '2026-12-27T02:14:00Z' }],
 }
 const row = { ...order, transferOverdue: true }
@@ -232,6 +233,41 @@ test.each([
   if (code) expect(screen.getByText(code)).toBeInTheDocument()
   else expect(screen.queryByRole('heading', { name: 'Vận chuyển' })).not.toBeInTheDocument()
   expect(screen.queryAllByRole('button', { name: 'Sửa mã vận đơn' })).toHaveLength(correctable ? 1 : 0)
+})
+
+// Emails
+
+test('shows what happened to each email for the customer', async () => {
+  await openOrder({
+    email: 'mau@example.com',
+    emails: [
+      { kind: 'SHIPPED', state: 'RETRYING' },
+      { kind: 'CONFIRMED', state: 'FAILED' },
+      { kind: 'NEW_ORDER', state: 'SENT', sentAt: '2026-12-27T02:14:06Z' },
+      { kind: 'PLACED', state: 'SENT', sentAt: '2026-12-27T02:14:05Z' },
+    ],
+  })
+  const box = screen.getByRole('heading', { name: 'Email cho khách' }).closest('section')!
+  expect(within(box).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+    'Đang giaoChưa gửi được. Tiệm đang thử lại.',
+    'Đã xác nhận đơnKhông gửi được. Hãy gọi cho khách.',
+    'Đã nhận đơnĐã gửi 27/12/2026 09:14',
+  ])
+})
+
+test('looks again while an email is waiting, without hiding other changes', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  try {
+    const server = await openOrder({ emails: [{ kind: 'PLACED', state: 'WAITING' }] })
+    expect(screen.getByText('Đang chờ gửi')).toBeInTheDocument()
+    const emails = [{ kind: 'PLACED', state: 'SENT', sentAt: '2026-12-27T02:14:05Z' }]
+    server[`GET ${ORDER}`] = { body: { ...order, status: 'CANCELLED', version: 4, emails } }
+    await vi.advanceTimersByTimeAsync(6000)
+    expect(await screen.findByText('Đã gửi 27/12/2026 09:14')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Đơn đã hủy' })).not.toBeInTheDocument()
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 // Cancelling

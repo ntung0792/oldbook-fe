@@ -789,6 +789,14 @@ export interface components {
             /** Format: date-time */
             at: string;
         };
+        OrderEmail: {
+            /** @enum {string} */
+            kind: "PLACED" | "CONFIRMED" | "SHIPPED" | "CANCELLED" | "NEW_ORDER";
+            /** @enum {string} */
+            state: "WAITING" | "RETRYING" | "SENT" | "FAILED";
+            /** Format: date-time */
+            sentAt?: string;
+        };
         OrderedBook: {
             title: string;
             /** @enum {string} */
@@ -828,6 +836,7 @@ export interface components {
             email?: string;
             shippingCode?: string;
             carrier?: string;
+            emails: components["schemas"]["OrderEmail"][];
             events: components["schemas"]["Event"][];
         };
         ShippingInput: {

@@ -183,8 +183,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .order-actions { gap: 12px; padding: 20px; }
 .order-actions h2:focus { outline: none; }
 .order-actions .undo { margin: 0; padding-inline: 0; text-align: left; font-size: 14px; }
-.box.order-note, .box.order-history { gap: 10px; padding: 20px; }
-.order-history ol { display: grid; gap: 10px; margin: 0; padding: 0; font-size: 14px; list-style: none; }
+.box.order-note, .box.order-history, .box.order-emails, .box.order-shipping { gap: 10px; padding: 20px; }
+.order-history ol, .order-emails ol { display: grid; gap: 10px; margin: 0; padding: 0; font-size: 14px; list-style: none; }
 
 /* Buttons */
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 1.5px solid var(--blue); border-radius: 6px; background: var(--blue); color: #fff; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; }
@@ -352,6 +352,6 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
   /* The next step comes first, then the details, then the note and history. */
   .order-page { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .order-main, .order-side { display: contents; }
-  .order-note, .order-history { order: 1; }
+  .order-note, .order-emails, .order-history { order: 1; }
   .order-page .box { padding: 18px; }
 }

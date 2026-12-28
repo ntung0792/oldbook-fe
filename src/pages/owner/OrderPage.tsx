@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { DeliveryFields } from '../../components/DeliveryFields.tsx'
@@ -17,6 +17,7 @@ import { useStore } from '../../lib/store.ts'
 import { useApi } from '../../lib/useApi.ts'
 import { isOutdated, type OwnerOrder, type SaveOrder } from './order.ts'
 import { OrderActions } from './OrderActions.tsx'
+import { SentEmails } from './SentEmails.tsx'
 import { ShippingBox } from './Shipping.tsx'
 
 export function OrderPage() {
@@ -39,6 +40,21 @@ function OrderView({ loaded }: { loaded: OwnerOrder }) {
   const [order, setOrder] = useState(loaded)
   const [outdated, setOutdated] = useState(false)
   const { onOrderChanged } = useOutletContext<{ onOrderChanged: () => void }>()
+
+  // The store sends emails within seconds after a change, so the page looks again while one is waiting.
+  useEffect(() => {
+    if (!order.emails.some((email) => email.state === 'WAITING')) return
+    let current = true
+    const timer = setTimeout(async () => {
+      const latest = await api<OwnerOrder>('GET', `/admin/orders/${order.code}`).catch(() => undefined)
+      // Only the emails. Other changes must not appear unnoticed.
+      if (current && latest) setOrder((shown) => ({ ...shown, emails: latest.emails }))
+    }, 6000)
+    return () => {
+      current = false
+      clearTimeout(timer)
+    }
+  }, [order])
 
   const save: SaveOrder = async (part, change) => {
     setOutdated(false)
@@ -86,6 +102,7 @@ function OrderView({ loaded }: { loaded: OwnerOrder }) {
         <div className="order-side">
           <OrderActions order={order} save={save} />
           <ShippingBox order={order} save={save} />
+          <SentEmails order={order} />
           <NoteForm note={order.ownerNote ?? ''} save={save} />
           <History events={order.events} />
         </div>
