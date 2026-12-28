@@ -45,6 +45,9 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: sh e2e/start.sh oldbook-be
       - run: npm run e2e -- ${{ matrix.projects }}
+      # On its own, because it signs out the owner of the other tests.
+      - if: matrix.browser == 'chromium'
+        run: npm run e2e -- --project=owner-everywhere
       # On its own, because the other tests would slow it down.
       - if: matrix.browser == 'chromium'
         run: npm run e2e -- --project=speed

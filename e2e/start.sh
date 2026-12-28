@@ -7,8 +7,12 @@ server=${1:-../oldbook-be}
 docker build -t oldbook-be:e2e "$server"
 docker build -t oldbook-fe:e2e .
 
+# A new key each time, so no private key is ever part of the repository.
+GOOGLE_TEST_KEYS=$(node e2e/google-key.ts)
+export GOOGLE_TEST_KEYS
+
 store() {
-	docker compose --env-file e2e/settings.env -f "$server/deploy/compose.yaml" "$@"
+	docker compose --env-file e2e/settings.env -f "$server/deploy/compose.yaml" -f e2e/google.compose.yaml "$@"
 }
 store up -d --wait
 store run --rm -T reset-demo

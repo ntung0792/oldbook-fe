@@ -78,11 +78,16 @@ export async function customerSignIn(page: Page, phone: string, password: string
   await page.keyboard.press('Enter')
 }
 
+/** The owner finds an account, by phone number or by the email address of Google. */
+export async function findCustomer(owner: Page, phoneOrEmail: string) {
+  await owner.goto('/quan-ly/cai-dat/khach-quen-mat-khau')
+  await owner.getByLabel('Số điện thoại hoặc email của khách').fill(phoneOrEmail)
+  await owner.keyboard.press('Enter')
+}
+
 /** The owner finds the account and creates a password that works once. */
 export async function createTemporaryPassword(owner: Page, phone: string) {
-  await owner.goto('/quan-ly/cai-dat/khach-quen-mat-khau')
-  await owner.getByLabel('Số điện thoại hoặc email của khách').fill(phone)
-  await owner.keyboard.press('Enter')
+  await findCustomer(owner, phone)
   await changeStatus(owner, 'Tạo mật khẩu tạm')
   return owner.getByText(/^\w{4}-\w{4}-\w{4}$/).innerText()
 }

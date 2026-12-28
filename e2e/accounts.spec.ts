@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import {
   addBook,
   createTemporaryPassword,
@@ -15,6 +15,7 @@ import {
   setNewPassword,
   signIn,
 } from './helpers.ts'
+import { test } from './test.ts'
 
 test.beforeEach(forgetEarlierOrders)
 

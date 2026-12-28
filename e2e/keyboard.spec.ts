@@ -1,5 +1,17 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
-import { addBook, CUSTOMER_PASSWORD, forgetEarlierOrders, newPhone, newTitle, OWNER, PHOTO, signIn } from './helpers.ts'
+import { expect, type Locator, type Page } from '@playwright/test'
+import { chooseGoogleAccount, googleButton, newGoogleUser } from './google.ts'
+import {
+  addBook,
+  CUSTOMER_PASSWORD,
+  forgetEarlierOrders,
+  newPhone,
+  newTitle,
+  OWNER,
+  PHOTO,
+  register,
+  signIn,
+} from './helpers.ts'
+import { test } from './test.ts'
 
 test.beforeEach(forgetEarlierOrders)
 
@@ -151,4 +163,29 @@ test('a customer uses an account without a mouse', async ({ page, browser }) => 
   await type(page, page.getByRole('dialog').getByLabel('Mật khẩu hiện tại'), 'mua thu ha noi')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Đã xóa tài khoản' })).toBeVisible()
+})
+
+test('a customer uses Google and signs out everywhere without a mouse', async ({ page }) => {
+  const dialog = page.getByRole('dialog')
+  const phone = newPhone()
+  await register(page, phone)
+  chooseGoogleAccount(page, newGoogleUser())
+  await press(page, googleButton(page))
+  const form = page.locator('form').filter({ hasText: 'Google đã xác nhận.' })
+  await type(page, form.getByLabel('Mật khẩu hiện tại'), CUSTOMER_PASSWORD)
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Đã liên kết với Google.')).toBeVisible()
+
+  await press(page, page.getByRole('button', { name: 'Đăng xuất mọi thiết bị' }))
+  await press(page, dialog.getByRole('button', { name: 'Đăng xuất mọi thiết bị' }))
+  await press(page, page.getByRole('link', { name: 'Đăng nhập' }))
+  await press(page, googleButton(page))
+
+  // Back at the page where the customer pressed "Đăng nhập".
+  await press(page, page.getByRole('link', { name: 'Tài khoản' }))
+  await press(page, page.getByRole('link', { name: 'Thông tin tài khoản' }))
+  await press(page, page.getByRole('button', { name: 'Bỏ liên kết' }))
+  await type(page, dialog.getByLabel('Mật khẩu hiện tại'), CUSTOMER_PASSWORD)
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Đã bỏ liên kết với Google.')).toBeVisible()
 })
