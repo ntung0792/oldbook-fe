@@ -149,7 +149,7 @@ test('pages with Google, and signing out everywhere', async ({ page, browser }) 
   await expectAccessible(page, 'registration with Google')
 
   await pressGoogle(page, user)
-  await expect(page.getByText('không có số điện thoại và mật khẩu')).toBeVisible()
+  await expect(page.getByText('tài khoản này không có mật khẩu')).toBeVisible()
   await expectAccessible(page, 'account from Google')
   await page.getByRole('button', { name: 'Xóa tài khoản' }).click()
   await expect(googleButton(page)).toBeVisible()

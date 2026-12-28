@@ -82,6 +82,29 @@ test('asks for the missing part of an address and keeps the rest', async () => {
   expect(screen.getByLabelText(/Số nhà/)).toHaveValue('12 Đường Mẫu')
 })
 
+test('saves and removes the phone number of an account that was created with Google', async () => {
+  const withGoogle = { name: account.name, contactPhone: '0900000123', google: { email: 'mau@example.com' } }
+  const answer = vi.fn<(body: unknown) => object>(() => ({ body: withGoogle }))
+  await open({ 'GET /customer/account': { body: withGoogle }, 'PUT /customer/account': answer })
+  const phone = await screen.findByLabelText('Số điện thoại (không bắt buộc)')
+  expect(phone).toHaveValue('0900 000 123')
+  expect(phone).toHaveAccessibleDescription(/Không dùng để đăng nhập/)
+  expect(screen.queryByRole('heading', { name: 'Số điện thoại đăng nhập' })).not.toBeInTheDocument()
+
+  await userEvent.clear(phone)
+  await userEvent.type(phone, '123')
+  await save()
+  expect(phone).toHaveAccessibleDescription(/gồm 10 chữ số/)
+  await userEvent.clear(phone)
+  await userEvent.type(phone, '+84 900.000.456')
+  await save()
+  await screen.findByRole('status')
+  expect(answer).toHaveBeenLastCalledWith({ name: account.name, contactPhone: '0900000456' })
+  await userEvent.clear(phone)
+  await save()
+  await waitFor(() => expect(answer).toHaveBeenLastCalledWith({ name: account.name }))
+})
+
 test('changes the phone number', async () => {
   const answer = vi.fn<(body: unknown) => object>(() => ({ status: 204 }))
   await open({ 'PUT /customer/phone': answer })

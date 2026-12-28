@@ -727,6 +727,7 @@ export interface components {
         AccountInput: {
             name: string;
             address?: components["schemas"]["AddressInput"];
+            contactPhone?: string;
         };
         AddressInput: {
             /** @enum {string} */
@@ -737,6 +738,7 @@ export interface components {
         Account: {
             name: string;
             phone?: string;
+            contactPhone?: string;
             address?: components["schemas"]["Address"];
             google?: components["schemas"]["GoogleLink"];
         };
@@ -1099,6 +1101,7 @@ export interface components {
             id: number;
             name: string;
             phone?: string;
+            contactPhone?: string;
             googleLinked: boolean;
             googleEmail?: string;
             /** Format: date-time */
@@ -1233,6 +1236,7 @@ export interface components {
             id: number;
             name: string;
             phone?: string;
+            contactPhone?: string;
             googleLinked: boolean;
             googleEmail?: string;
             address?: components["schemas"]["Address"];

@@ -67,17 +67,19 @@ test('lists all accounts, also from the menu', async () => {
   const rows = [
     { ...customer, orders: 4 },
     { ...withGoogle, orders: 0, disabled: true },
+    { ...withGoogle, id: 9, contactPhone: '0900000789', orders: 0, disabled: false },
   ]
   open('/quan-ly/cai-dat', {
     'GET /admin/settings': failure(500, 'INTERNAL_ERROR'),
-    'POST /admin/customers/list': { body: { customers: rows, total: 2, pages: 1 } },
+    'POST /admin/customers/list': { body: { customers: rows, total: 3, pages: 1 } },
   })
   await userEvent.click(await screen.findByRole('link', { name: 'Khách hàng' }))
-  expect(await screen.findByText('2 tài khoản, mới nhất trước')).toBeInTheDocument()
-  const [first, second] = screen.getAllByRole('listitem')
+  expect(await screen.findByText('3 tài khoản, mới nhất trước')).toBeInTheDocument()
+  const [first, second, third] = screen.getAllByRole('listitem')
   expect(first).toHaveTextContent('Nguyễn Thị Mẫu0900 000 1234 đơnTạo 20/12/2026Đang hoạt động')
   expect(within(first).getByRole('link')).toHaveAttribute('href', '/quan-ly/khach-hang/7')
   expect(second).toHaveTextContent('Trần Văn Thửthu@example.comGoogleChưa có đơnTạo 20/12/2026Đã khóa')
+  expect(third).toHaveTextContent('Trần Văn Thử0900 000 789Google')
 })
 
 test('searches, but keeps the text out of the address', async () => {
@@ -112,6 +114,13 @@ test('shows the details and the orders of a customer', async () => {
   expect(screen.getByText('12 Đường Mẫu, Phường Mẫu, Huế')).toBeInTheDocument()
   expect(screen.getByRole('listitem')).toHaveTextContent('7KQ4M9XT27/12/2026 09:14147.000 ₫Đang giaoChưa thanh toán')
   expect(screen.getByRole('link', { name: order.code })).toHaveAttribute('href', '/quan-ly/don-hang/7KQ4M9XT')
+})
+
+test('shows the contact number of a Google account, but offers no temporary password for it', async () => {
+  const body = { ...withGoogle, contactPhone: '0900000789' }
+  open('/quan-ly/khach-hang/8', { 'GET /admin/customers/8': { body } })
+  expect(await screen.findByText('0900 000 789')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Tạo mật khẩu tạm' })).not.toBeInTheDocument()
 })
 
 test('offers no temporary password for an account that only uses Google', async () => {

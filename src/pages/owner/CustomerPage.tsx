@@ -43,7 +43,8 @@ function BackLink() {
 
 function CustomerView({ loaded }: { loaded: Customer }) {
   const [customer, setCustomer] = useState(loaded)
-  const { phone, address } = customer
+  const { address } = customer
+  const phone = customer.phone ?? customer.contactPhone
   return (
     <>
       <BackLink />

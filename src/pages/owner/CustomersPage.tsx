@@ -9,6 +9,12 @@ import { formatDate, formatPhone } from '../../lib/format.ts'
 import { errorMessage } from '../../lib/messages.ts'
 import { useApi } from '../../lib/useApi.ts'
 
+/** How to reach the customer. A Google account has a phone number only when the customer saved one. */
+function contactOf({ phone, contactPhone, googleEmail }: components['schemas']['CustomerRow']) {
+  const number = phone ?? contactPhone
+  return number ? formatPhone(number) : googleEmail
+}
+
 /**
  * All customer accounts. The search text is personal, so it is only kept in the browser history and never in the page
  * address.
@@ -59,7 +65,7 @@ export function CustomersPage() {
                   {customer.name}
                 </Link>
                 <div className="muted small own-lines">
-                  {customer.phone ? formatPhone(customer.phone) : customer.googleEmail}
+                  {contactOf(customer)}
                 </div>
                 {customer.googleLinked && <div className="muted small">Google</div>}
               </div>

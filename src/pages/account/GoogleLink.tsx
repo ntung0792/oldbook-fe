@@ -51,7 +51,7 @@ function Linked({ account, onUnlinked }: { account: Account; onUnlinked: () => v
       {account.phone ? (
         <Unlink onUnlinked={onUnlinked} />
       ) : (
-        <p className="muted small">Bạn đăng nhập bằng Google, nên tài khoản này không có số điện thoại và mật khẩu.</p>
+        <p className="muted small">Bạn đăng nhập bằng Google, nên tài khoản này không có mật khẩu.</p>
       )}
     </section>
   )
