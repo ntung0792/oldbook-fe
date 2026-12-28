@@ -334,9 +334,11 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
   .owner-header { position: relative; padding: 10px 12px 0; }
   .sign-out { position: absolute; top: 0; right: 4px; width: auto; min-height: 44px; margin: 0; font-size: 14px; }
   .owner-header .logo { padding: 0 4px 8px; }
-  .owner-header nav { display: flex; }
+  /* Five items fit next to each other from 360 pixels, also with a two-digit number of new orders. */
+  .owner-header nav { display: flex; margin-inline: -8px; }
   .owner-header .wide-only { display: none; }
-  .owner-header a { gap: 4px; min-height: 44px; padding: 0 clamp(4px, 1.9vw, 9px); border-radius: 6px 6px 0 0; font-size: 14px; white-space: nowrap; }
+  .owner-header .badge { padding: 0 6px; font-size: 13px; }
+  .owner-header a { flex: none; gap: 4px; min-height: 44px; padding: 0 clamp(5px, 1.6vw, 9px); border-radius: 6px 6px 0 0; font-size: clamp(13px, 3.7vw, 14px); white-space: nowrap; }
   .owner-main { padding: 22px 16px 40px; }
   .order-filters { grid-template-columns: 1fr 1fr; }
   .order-filters .field:first-child { grid-column: 1 / -1; }
