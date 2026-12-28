@@ -39,7 +39,7 @@ export function ConfirmationPage() {
           <p className="order-code">{order.code}</p>
           <CopyButton text={order.code}>Sao chép mã</CopyButton>
         </div>
-        <p>Hãy lưu mã này. Bạn cần mã và số điện thoại để tra cứu đơn.</p>
+        <p>Hãy lưu mã này. Bạn cần mã để tra cứu đơn.</p>
         {inAccount && (
           <p>
             Đơn này cũng có trong <Link to="/tai-khoan/don-hang">Đơn của tôi</Link>.
@@ -96,8 +96,7 @@ function OtherBrowser() {
     <div className="narrow stack">
       <h1>Không mở được trang này</h1>
       <p>
-        Trang xác nhận chỉ mở được trên trình duyệt đã đặt hàng. Bạn có thể tra cứu đơn bằng mã đơn hàng và số điện
-        thoại.
+        Trang xác nhận chỉ mở được trên trình duyệt đã đặt hàng. Bạn có thể tra cứu đơn bằng mã đơn hàng.
       </p>
       <Link className="button" to="/tra-cuu">
         Tra cứu đơn hàng
