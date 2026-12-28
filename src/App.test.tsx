@@ -4,7 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router'
 import { expect, test } from 'vitest'
 import { App } from './App.tsx'
 import { StoreContext, type Store } from './lib/store.ts'
-import { demoStore, failure, fakeServer } from './test-server.ts'
+import { testStore, failure, fakeServer } from './test-server.ts'
 
 function Address() {
   const { pathname, search } = useLocation()
@@ -18,7 +18,7 @@ const open = (path: string, store: Partial<Store> = {}, answers = {}) => {
     ...answers,
   })
   return render(
-    <StoreContext value={{ store: { ...demoStore, ...store }, reload: () => {} }}>
+    <StoreContext value={{ store: { ...testStore, ...store }, reload: () => {} }}>
       <MemoryRouter initialEntries={[path]}>
         <App />
         <Address />
@@ -27,13 +27,9 @@ const open = (path: string, store: Partial<Store> = {}, answers = {}) => {
   )
 }
 
-test('shows the demo bar only in demo mode', () => {
-  const { unmount } = open('/')
-  expect(screen.getByText('Trang demo.')).toBeInTheDocument()
-  unmount()
-  open('/', { name: 'Tiệm thật', mode: 'REAL' })
-  expect(screen.queryByText('Trang demo.')).not.toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Tiệm thật' })).toBeInTheDocument()
+test('shows the name of the store', () => {
+  open('/', { name: 'Tiệm A' })
+  expect(screen.getByRole('link', { name: 'Tiệm A' })).toBeInTheDocument()
 })
 
 test('shows contact details only when they are known', () => {
@@ -63,8 +59,7 @@ test('leads the owner from the footer to the sign-in form', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('/quan-ly')
 })
 
-test('opens the owner area with its own layout and the demo bar', async () => {
+test('opens the owner area with its own layout', async () => {
   open('/quan-ly', {}, { 'GET /admin/session': { body: { username: 'chutiem' } } })
   expect(await screen.findByRole('navigation', { name: 'Quản lý' })).toBeInTheDocument()
-  expect(screen.getByText('Trang demo.')).toBeInTheDocument()
 })

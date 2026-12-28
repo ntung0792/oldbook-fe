@@ -4,7 +4,7 @@ import { MemoryRouter, useLocation, type InitialEntry } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../../App.tsx'
 import { StoreProvider } from '../../components/StoreProvider.tsx'
-import { demoStore, failure, fakeServer } from '../../test-server.ts'
+import { testStore, failure, fakeServer } from '../../test-server.ts'
 
 const on = { body: { clientId: 'client', nonce: 'nonce-1' } }
 const signedIn = { body: { signedIn: true, newPasswordRequired: false } }
@@ -50,7 +50,7 @@ function Address() {
 
 function open(entry: InitialEntry, answers: Parameters<typeof fakeServer>[0] = {}) {
   const server = fakeServer({
-    'GET /store': { body: { ...demoStore, phone: '0900000000' } },
+    'GET /store': { body: { ...testStore, phone: '0900000000' } },
     'GET /customer/google': on,
     'GET /customer/account': { body: phoneAccount },
     'GET /customer/orders?page=1': { body: noOrders },

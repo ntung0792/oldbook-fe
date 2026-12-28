@@ -6,7 +6,7 @@ import { App } from '../App.tsx'
 import { StoreProvider } from '../components/StoreProvider.tsx'
 import { removeFromCart, setQuantity } from '../lib/cart.ts'
 import { normalizePhone } from '../lib/checkout.ts'
-import { demoStore, failure, fakeServer } from '../test-server.ts'
+import { testStore, failure, fakeServer } from '../test-server.ts'
 
 const books = {
   1: { id: 1, title: 'Nhà giả kim', author: 'Paulo Coelho', condition: 'GOOD', price: 55000, coverUrl: '/photos/a.jpg' },
@@ -15,7 +15,7 @@ const books = {
 
 /** The number of copies that the store has, by book. */
 let stock: Record<number, number>
-let store = { ...demoStore, checkoutOpen: true, deliveryFee: 30000 as number | undefined, phone: '0900000000' }
+let store = { ...testStore, checkoutOpen: true, deliveryFee: 30000 as number | undefined, phone: '0900000000' }
 
 const checkCart = (body: unknown) => {
   const { items } = body as { items: { bookId: 1 | 2; quantity: number }[] }
@@ -46,7 +46,7 @@ function open(path: string, answers: Parameters<typeof fakeServer>[0] = {}) {
 beforeEach(() => {
   removeFromCart(1, 2)
   stock = { 1: 1, 2: 3 }
-  store = { ...demoStore, checkoutOpen: true, deliveryFee: 30000, phone: '0900000000' }
+  store = { ...testStore, checkoutOpen: true, deliveryFee: 30000, phone: '0900000000' }
 })
 
 const button = (name: string) => screen.getByRole('button', { name })
@@ -129,7 +129,7 @@ test('sends orders above 10 copies to the store', async () => {
 test('explains mistakes next to the fields and keeps everything entered', async () => {
   setQuantity(1, 'Nhà giả kim', 1)
   open('/dat-hang')
-  expect(await screen.findByText('Đây là đơn thử.')).toBeInTheDocument()
+  expect(await screen.findByLabelText('Họ tên người nhận')).toBeInTheDocument()
   await userEvent.click(button('Xem lại đơn hàng'))
   expect(screen.getByRole('alert')).toHaveTextContent('Có 6 mục cần sửa trước khi tiếp tục.')
   expect(screen.getByLabelText('Họ tên người nhận')).toHaveFocus()
@@ -148,29 +148,27 @@ test('orders exactly what was reviewed, then empties the cart', async () => {
   await review({
     'POST /orders': (body) => {
       sent.push(body as Record<string, unknown>)
-      return { status: 201, body: { code: 'DEMO-7KQ4M9XT' } }
+      return { status: 201, body: { code: '7KQ4M9XT' } }
     },
-    'GET /orders/DEMO-7KQ4M9XT/confirmation': {
+    'GET /orders/7KQ4M9XT/confirmation': {
       body: {
-        code: 'DEMO-7KQ4M9XT',
+        code: '7KQ4M9XT',
         placedAt: '2026-12-27T02:14:00Z',
         items: [{ title: 'Nhà giả kim', condition: 'GOOD', price: 55000, quantity: 1 }],
         subtotal: 55000,
         deliveryFee: 30000,
         total: 85000,
         paymentMethod: 'BANK_TRANSFER',
-        bank: { bankName: 'Ngân hàng Demo', accountNumber: '0000 0000 0000', accountHolder: 'TAI KHOAN GIA' },
+        bank: { bankName: 'Ngân hàng Mẫu', accountNumber: '0000 0000 0000', accountHolder: 'NGUYEN THI MAU' },
       },
     },
   })
   expect(screen.getByText('12 Đường Mẫu, Phường Bến Thành, Thành phố Hồ Chí Minh')).toBeInTheDocument()
   expect(screen.getByRole('row', { name: /Tổng cộng/ })).toHaveTextContent('147.000 ₫')
-  expect(screen.getByText(/Đơn thử: sẽ không có sách/)).toBeInTheDocument()
   await userEvent.dblClick(button('Đặt hàng'))
 
   expect(await screen.findByRole('heading', { name: 'Đã đặt hàng' })).toBeInTheDocument()
-  expect(screen.getByText('Không chuyển tiền.')).toBeInTheDocument()
-  expect(screen.getAllByText('DEMO-7KQ4M9XT')).toHaveLength(2)
+  expect(screen.getAllByText('7KQ4M9XT')).toHaveLength(2)
   expect(screen.getByRole('link', { name: 'Giỏ hàng' })).toBeInTheDocument()
   // The double click never sent a different key, so the server creates one order.
   expect(new Set(sent.map((order) => order.idempotencyKey)).size).toBe(1)
@@ -254,16 +252,8 @@ test('returns to the first step without delivery details, and to the cart withou
   expect(await screen.findByRole('heading', { name: 'Giỏ hàng đang trống' })).toBeInTheDocument()
 })
 
-test('leaves out the demo warnings in real mode', async () => {
-  store = { ...store, mode: 'REAL' }
-  setQuantity(1, 'Nhà giả kim', 1)
-  open('/dat-hang')
-  expect(await screen.findByLabelText('Họ tên người nhận')).toBeInTheDocument()
-  expect(screen.queryByText(/đơn thử|demo/i)).not.toBeInTheDocument()
-})
-
 test('sends another browser to order lookup', async () => {
-  open('/don-hang/DEMO-7KQ4M9XT', { 'GET /orders/DEMO-7KQ4M9XT/confirmation': failure(404, 'NOT_FOUND') })
+  open('/don-hang/7KQ4M9XT', { 'GET /orders/7KQ4M9XT/confirmation': failure(404, 'NOT_FOUND') })
   expect(await screen.findByRole('link', { name: 'Tra cứu đơn hàng' })).toHaveAttribute('href', '/tra-cuu')
 })
 

@@ -9,7 +9,6 @@ import { useCustomer, useReturnPage, useReturnState } from '../../lib/customer.t
 import { useSubmit } from '../../lib/forms.ts'
 import { errorMessage, fieldMessage } from '../../lib/messages.ts'
 import { checkNewPassword } from '../../lib/password.ts'
-import { useStore } from '../../lib/store.ts'
 import { GoogleSignIn } from './GoogleSignIn.tsx'
 
 export function RegisterPage() {
@@ -23,7 +22,6 @@ export function RegisterPage() {
 }
 
 function RegisterForm({ onRegistered }: { onRegistered: () => void }) {
-  const { mode } = useStore()
   const { setSignedIn } = useCustomer()
   const returnState = useReturnState()
 
@@ -55,14 +53,6 @@ function RegisterForm({ onRegistered }: { onRegistered: () => void }) {
           tài khoản.
         </p>
         <Problem error={error} />
-        {mode === 'DEMO' && (
-          <Message kind="warning">
-            <strong>Đây là trang demo.</strong>
-            <br />
-            Đừng dùng số điện thoại thật, hoặc mật khẩu bạn đang dùng ở nơi khác. Tài khoản sẽ bị xóa khi trang demo được
-            đặt lại, mỗi tuần một lần.
-          </Message>
-        )}
         <TextField
           label="Họ tên"
           name="name"

@@ -4,12 +4,10 @@ import { GoogleButton } from '../../components/GoogleButton.tsx'
 import { api, ApiError } from '../../lib/api.ts'
 import { useCustomer } from '../../lib/customer.ts'
 import { useGoogle } from '../../lib/google.ts'
-import { useStore } from '../../lib/store.ts'
 import { SignInProblem } from './SignInProblem.tsx'
 
 /** Signs in with Google, or creates an account the first time. Shows nothing when Google sign-in is off. */
 export function GoogleSignIn({ text }: { text: 'signin_with' | 'signup_with' }) {
-  const { mode } = useStore()
   const { setSession } = useCustomer()
   const { data, reload } = useGoogle()
   const [pending, setPending] = useState(false)
@@ -42,7 +40,6 @@ export function GoogleSignIn({ text }: { text: 'signin_with' | 'signup_with' }) 
       </p>
       <p className="muted small">
         Tiệm chỉ lưu tên, địa chỉ email và mã định danh tài khoản Google của bạn.
-        {mode === 'DEMO' && ' Trang demo xóa mọi tài khoản mỗi tuần một lần.'}
       </p>
     </section>
   )

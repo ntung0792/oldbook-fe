@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../../App.tsx'
 import { StoreProvider } from '../../components/StoreProvider.tsx'
-import { demoStore, failure, fakeServer } from '../../test-server.ts'
+import { testStore, failure, fakeServer } from '../../test-server.ts'
 
 const address = { province: 'Hà Nội', ward: 'Phường Mẫu', street: '12 Đường Mẫu' }
 const account = { name: 'Nguyễn Thị Mẫu', phone: '0900000123', address }
@@ -22,7 +22,7 @@ beforeEach(() => {
 
 async function open(answers: Parameters<typeof fakeServer>[0] = {}) {
   const server = fakeServer({
-    'GET /store': { body: demoStore },
+    'GET /store': { body: testStore },
     'GET /customer/session': { body: { signedIn: true } },
     'GET /customer/account': { body: account },
     'GET /customer/orders?page=1': { body: noOrders },
@@ -142,12 +142,12 @@ async function openDialog() {
 
 test('names open orders, and keeps the account after a wrong password', async () => {
   await open({
-    'GET /customer/orders?page=1': { body: { ...noOrders, unfinished: ['DEMO-7KQ4M9XT', 'DEMO-ABCDEFGH'] } },
+    'GET /customer/orders?page=1': { body: { ...noOrders, unfinished: ['7KQ4M9XT', 'ABCDEFGH'] } },
     'POST /customer/account/deletion': failure(400, 'INVALID_INPUT', [{ field: 'currentPassword', code: 'INCORRECT' }]),
   })
   const dialog = await openDialog()
   expect(await dialog.findByText('Bạn có 2 đơn chưa hoàn thành.')).toBeInTheDocument()
-  expect(dialog.getByText('DEMO-7KQ4M9XT, DEMO-ABCDEFGH')).toBeInTheDocument()
+  expect(dialog.getByText('7KQ4M9XT, ABCDEFGH')).toBeInTheDocument()
   await userEvent.type(dialog.getByLabelText('Mật khẩu hiện tại'), 'wrong')
   await userEvent.click(dialog.getByRole('button', { name: 'Xóa tài khoản' }))
   await waitFor(() =>

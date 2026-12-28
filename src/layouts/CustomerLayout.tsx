@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link, Outlet, useNavigate, useSearchParams } from 'react-router'
-import { DemoBar } from '../components/DemoBar.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { countCopies, useCart } from '../lib/cart.ts'
 import type { Delivery, DeliveryState } from '../lib/checkout.ts'
@@ -16,7 +15,6 @@ export function CustomerLayout() {
   useScrollPositions()
   return (
     <>
-      <DemoBar />
       <header className="site-header">
         <div className="wrap">
           <Link className="logo" to="/">

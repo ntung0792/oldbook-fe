@@ -6,7 +6,7 @@ import { App } from '../../App.tsx'
 import { StoreProvider } from '../../components/StoreProvider.tsx'
 import { SIGNED_OUT } from '../../lib/api.ts'
 import { removeFromCart, setQuantity } from '../../lib/cart.ts'
-import { demoStore, failure, fakeServer } from '../../test-server.ts'
+import { testStore, failure, fakeServer } from '../../test-server.ts'
 
 const book = { id: 1, title: 'Nhà giả kim', author: 'Paulo Coelho', condition: 'GOOD', price: 55000, coverUrl: '/a.jpg' }
 const signedIn = { body: { signedIn: true } }
@@ -18,7 +18,7 @@ function Address() {
 
 function open(entry: InitialEntry, answers: Parameters<typeof fakeServer>[0] = {}) {
   const server = fakeServer({
-    'GET /store': { body: { ...demoStore, checkoutOpen: true, deliveryFee: 30000 } },
+    'GET /store': { body: { ...testStore, checkoutOpen: true, deliveryFee: 30000 } },
     'GET /books?page=1': { body: { books: [], total: 0, pages: 0 } },
     'GET /categories': { body: [] },
     'GET /customer/account': { body: { name: 'Nguyễn Thị Mẫu', phone: '0900000123' } },
@@ -112,7 +112,7 @@ test('blocks the sign-in form after too many failures', async () => {
 test('registers, and then opens the account details', async () => {
   const answer = vi.fn<(body: unknown) => object>(() => ({ status: 201, ...signedIn }))
   open('/dang-ky', { 'POST /customer/account': answer })
-  expect(await screen.findByText(/Đừng dùng số điện thoại thật/)).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Tạo tài khoản' })).toBeInTheDocument()
   await register()
   await waitFor(() => expect(address()).toBe('/tai-khoan'))
   expect(answer).toHaveBeenCalledWith({ name: 'Nguyễn Thị Mẫu', phone: '0900000123', password: 'sách cũ hay' })

@@ -1,8 +1,7 @@
 import { vi } from 'vitest'
 import type { Store } from './lib/store.ts'
 
-export const demoStore: Store = {
-  mode: 'DEMO',
+export const testStore: Store = {
   name: 'Tiệm Sách Cũ',
   checkoutOpen: false,
   paymentMethods: ['CASH_ON_DELIVERY', 'BANK_TRANSFER'],
@@ -17,7 +16,7 @@ type Answers = Record<string, Answer | ((body: unknown) => Answer)>
  */
 export function fakeServer(answers: Answers): Answers {
   const all: Answers = {
-    'GET /store': { body: demoStore },
+    'GET /store': { body: testStore },
     'GET /customer/session': { body: { signedIn: false } },
     // Google sign-in is off, unless a test says so.
     'GET /customer/google': { body: {} },

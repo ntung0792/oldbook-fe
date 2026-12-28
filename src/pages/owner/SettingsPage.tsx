@@ -38,7 +38,6 @@ export function SettingsPage({ onSignedOut }: { onSignedOut: () => void }) {
 function StoreForm({ loaded }: { loaded: Settings }) {
   const { reload } = useStoreState()
   const [settings, setSettings] = useState(loaded)
-  const demo = settings.mode === 'DEMO'
 
   const { onSubmit, error, done } = useSubmit(async (values) => {
     const saved = await api<Settings>('PUT', '/admin/settings', {
@@ -46,13 +45,11 @@ function StoreForm({ loaded }: { loaded: Settings }) {
       phone: values.get('phone'),
       email: values.get('email'),
       deliveryFee: readAmount(values, 'deliveryFee'),
-      bank: demo
-        ? undefined
-        : {
-            bankName: values.get('bankName'),
-            accountNumber: values.get('accountNumber'),
-            accountHolder: values.get('accountHolder'),
-          },
+      bank: {
+        bankName: values.get('bankName'),
+        accountNumber: values.get('accountNumber'),
+        accountHolder: values.get('accountHolder'),
+      },
     })
     setSettings(saved)
     // The new name and contact details also appear on the other pages.
@@ -104,15 +101,10 @@ function StoreForm({ loaded }: { loaded: Settings }) {
 
       <section className="box stack">
         <h2>Tài khoản nhận chuyển khoản</h2>
-        {demo ? (
-          <Message kind="warning">Trang demo luôn dùng tài khoản giả. Không thể sửa phần này.</Message>
-        ) : (
-          <p className="muted">Khách chỉ thấy lựa chọn chuyển khoản khi cả ba mục đã được nhập.</p>
-        )}
+        <p className="muted">Khách chỉ thấy lựa chọn chuyển khoản khi cả ba mục đã được nhập.</p>
         <TextField
           label="Ngân hàng"
           name="bankName"
-          disabled={demo}
           defaultValue={loaded.bank.bankName}
           error={fieldMessage(error, 'bank.bankName')}
         />
@@ -120,14 +112,12 @@ function StoreForm({ loaded }: { loaded: Settings }) {
           <TextField
             label="Số tài khoản"
             name="accountNumber"
-            disabled={demo}
             defaultValue={loaded.bank.accountNumber}
             error={fieldMessage(error, 'bank.accountNumber', { INVALID: 'Số tài khoản chưa đúng.' })}
           />
           <TextField
             label="Chủ tài khoản"
             name="accountHolder"
-            disabled={demo}
             defaultValue={loaded.bank.accountHolder}
             error={fieldMessage(error, 'bank.accountHolder')}
           />

@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router'
 import { expect, test, vi } from 'vitest'
 import { App } from '../../App.tsx'
 import { StoreProvider } from '../../components/StoreProvider.tsx'
-import { demoStore, failure, fakeServer } from '../../test-server.ts'
+import { testStore, failure, fakeServer } from '../../test-server.ts'
 
 const open = (path = '/quan-ly/cai-dat') =>
   render(
@@ -15,17 +15,15 @@ const open = (path = '/quan-ly/cai-dat') =>
     </MemoryRouter>,
   )
 
-const demoSettings = {
-  mode: 'DEMO',
+const filledSettings = {
   name: 'Tiệm Sách Cũ',
   phone: '0900 000 000',
   email: null,
   deliveryFee: 30000,
-  bank: { bankName: 'Ngân hàng Demo', accountNumber: '0000 0000 0000', accountHolder: 'TAI KHOAN GIA' },
+  bank: { bankName: 'Ngân hàng Mẫu', accountNumber: '0000 0000 0000', accountHolder: 'NGUYEN THI MAU' },
 }
-const realSettings = {
-  ...demoSettings,
-  mode: 'REAL',
+const newSettings = {
+  ...filledSettings,
   deliveryFee: null,
   bank: { bankName: null, accountNumber: null, accountHolder: null },
 }
@@ -39,10 +37,9 @@ const signIn = async () => {
 
 test('asks for sign-in first, then opens the page that was asked for', async () => {
   const post = vi.fn(() => ({ body: { username: 'chutiem' } }))
-  fakeServer({ ...signedOut, 'POST /admin/session': post, 'GET /admin/settings': { body: demoSettings } })
+  fakeServer({ ...signedOut, 'POST /admin/session': post, 'GET /admin/settings': { body: filledSettings } })
   open()
   expect(await screen.findByRole('heading', { name: 'Đăng nhập quản lý' })).toBeInTheDocument()
-  expect(screen.getByText('Trang demo.')).toBeInTheDocument()
   await signIn()
   expect(await screen.findByRole('heading', { name: 'Cài đặt' })).toBeInTheDocument()
   expect(post).toHaveBeenCalledWith({ username: 'chutiem', password: 'mat khau dai' })
@@ -67,7 +64,7 @@ test('locks the form after too many attempts', async () => {
 })
 
 test('signs out', async () => {
-  fakeServer({ ...signedIn, 'GET /admin/settings': { body: demoSettings }, 'DELETE /admin/session': { status: 204 } })
+  fakeServer({ ...signedIn, 'GET /admin/settings': { body: filledSettings }, 'DELETE /admin/session': { status: 204 } })
   open()
   await userEvent.click(await screen.findByRole('button', { name: 'Đăng xuất' }))
   expect(await screen.findByRole('heading', { name: 'Đăng nhập quản lý' })).toBeInTheDocument()
@@ -76,7 +73,7 @@ test('signs out', async () => {
 test('returns to sign-in when the session has ended', async () => {
   fakeServer({
     ...signedIn,
-    'GET /admin/settings': { body: demoSettings },
+    'GET /admin/settings': { body: filledSettings },
     'PUT /admin/settings': failure(401, 'SIGN_IN_REQUIRED'),
   })
   open()
@@ -84,34 +81,21 @@ test('returns to sign-in when the session has ended', async () => {
   expect(await screen.findByRole('heading', { name: 'Đăng nhập quản lý' })).toBeInTheDocument()
 })
 
-test('locks the bank details in demo mode and does not send them', async () => {
-  const put = vi.fn(() => ({ body: demoSettings }))
-  fakeServer({ ...signedIn, 'GET /admin/settings': { body: demoSettings }, 'PUT /admin/settings': put })
-  open()
-  expect(await screen.findByLabelText('Ngân hàng')).toBeDisabled()
-  expect(screen.getByLabelText('Số tài khoản')).toHaveValue('0000 0000 0000')
-  expect(screen.getByLabelText('Phí giao hàng mỗi đơn (₫)')).toHaveValue('30.000')
-  await userEvent.click(screen.getByRole('button', { name: 'Lưu cài đặt' }))
-  expect(await screen.findByRole('status')).toHaveTextContent('Đã lưu cài đặt.')
-  expect(put).toHaveBeenCalledWith({ name: 'Tiệm Sách Cũ', phone: '0900 000 000', email: '', deliveryFee: 30000 })
-})
-
-test('saves the bank details in real mode and updates the store name everywhere', async () => {
-  const saved = { ...realSettings, name: 'Tiệm Mới', deliveryFee: 0 }
+test('saves the bank details and updates the store name everywhere', async () => {
+  const saved = { ...newSettings, name: 'Tiệm Mới', deliveryFee: 0 }
   const put = vi.fn(() => ({ body: saved }))
   const answers = fakeServer({
-    'GET /store': { body: { ...demoStore, mode: 'REAL' } },
+    'GET /store': { body: testStore },
     ...signedIn,
-    'GET /admin/settings': { body: realSettings },
+    'GET /admin/settings': { body: newSettings },
     'PUT /admin/settings': put,
   })
   open()
   const fee = await screen.findByLabelText('Phí giao hàng mỗi đơn (₫)')
-  expect(screen.queryByText('Trang demo.')).not.toBeInTheDocument()
   expect(fee).toHaveAccessibleDescription(/Khách chưa thể đặt hàng/)
   await userEvent.type(fee, '0')
   await userEvent.type(screen.getByLabelText('Ngân hàng'), 'Ngân hàng A')
-  answers['GET /store'] = { body: { ...demoStore, mode: 'REAL', name: 'Tiệm Mới' } }
+  answers['GET /store'] = { body: { ...testStore, name: 'Tiệm Mới' } }
   await userEvent.click(screen.getByRole('button', { name: 'Lưu cài đặt' }))
 
   await waitFor(() => expect(document.title).toBe('Tiệm Mới'))
@@ -127,7 +111,7 @@ test('saves the bank details in real mode and updates the store name everywhere'
 test('shows errors next to the fields and keeps the entered values', async () => {
   fakeServer({
     ...signedIn,
-    'GET /admin/settings': { body: demoSettings },
+    'GET /admin/settings': { body: filledSettings },
     'PUT /admin/settings': failure(400, 'INVALID_INPUT', [{ field: 'phone', code: 'INVALID' }]),
   })
   open()
@@ -148,7 +132,7 @@ test('shows errors next to the fields and keeps the entered values', async () =>
 test('changes the password', async () => {
   const answers = fakeServer({
     ...signedIn,
-    'GET /admin/settings': { body: demoSettings },
+    'GET /admin/settings': { body: filledSettings },
     'PUT /admin/password': failure(400, 'INVALID_INPUT', [{ field: 'currentPassword', code: 'INCORRECT' }]),
   })
   open()
@@ -178,7 +162,7 @@ test('signs the owner out on all devices', async () => {
     this.open = false
   }
   const signOut = vi.fn(() => ({ status: 204 }))
-  fakeServer({ ...signedIn, 'GET /admin/settings': { body: demoSettings }, 'DELETE /admin/sessions': signOut })
+  fakeServer({ ...signedIn, 'GET /admin/settings': { body: filledSettings }, 'DELETE /admin/sessions': signOut })
   open()
   await userEvent.click(await screen.findByRole('button', { name: 'Đăng xuất mọi thiết bị' }))
   await userEvent.click(

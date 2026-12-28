@@ -23,7 +23,7 @@ test('the owner sells a book', async ({ page: owner, browser }) => {
 
   const phone = await goToReview(customer, title)
   const code = await placeOrder(customer)
-  expect(code).toMatch(/^DEMO-/)
+  expect(code).toMatch(/^[A-Z2-9]{8}$/)
   await expect(customer.getByText('45.000').first()).toBeVisible()
   await lookUp(customer, code, phone)
   await expect(customer.locator('[aria-current=step]')).toHaveText('Chờ xác nhận')

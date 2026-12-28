@@ -77,12 +77,6 @@ function Checkout({ account }: { account?: Account }) {
               <strong>Có {error.fields.length} mục cần sửa trước khi tiếp tục.</strong>
             </Message>
           )}
-          {store.mode === 'DEMO' && (
-            <Message kind="warning">
-              <strong>Đây là đơn thử.</strong> Tiệm sẽ không bán hay giao sách. Đừng nhập tên, số điện thoại hoặc địa
-              chỉ thật.
-            </Message>
-          )}
           {account ? (
             <Message>
               Đã điền sẵn từ tài khoản <strong>{account.name}</strong>. Thay đổi ở đây chỉ dùng cho đơn này.

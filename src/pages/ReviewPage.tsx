@@ -13,7 +13,7 @@ import { paymentMethods, type PaymentMethod } from '../lib/labels.ts'
 import { errorMessage } from '../lib/messages.ts'
 import { applyChanges, describeChanges, orderedBooks, totalOf, type Offer } from '../lib/offer.ts'
 import { useRestoredScroll } from '../lib/scroll.ts'
-import { useStore, useStoreState } from '../lib/store.ts'
+import { useStoreState } from '../lib/store.ts'
 import { BooksUnavailable, CheckoutClosed, OrderLimit } from './OrderProblems.tsx'
 
 /** The second step. It keeps the cart and the details as they were when it opened, so exactly those are ordered. */
@@ -45,7 +45,6 @@ export function ReviewPage() {
 type ReviewProps = { cart: CartEntry[]; delivery: Delivery; lines: CartLine[]; firstOffer: Offer }
 
 function Review({ cart, delivery, lines, firstOffer }: ReviewProps) {
-  const { mode } = useStore()
   const { reload: reloadStore } = useStoreState()
   const { setDelivery } = useDelivery()
   // After the session has ended, the customer decides whose order this is. It never becomes a guest order by itself.
@@ -171,7 +170,6 @@ function Review({ cart, delivery, lines, firstOffer }: ReviewProps) {
           <button className="button wide" disabled={ended}>
             {changes.length > 0 ? 'Đồng ý giá mới và đặt hàng' : 'Đặt hàng'}
           </button>
-          {mode === 'DEMO' && <p className="muted small">Đơn thử: sẽ không có sách nào được bán hay giao.</p>}
         </form>
       </div>
     </>

@@ -715,8 +715,6 @@ export interface components {
             bank?: components["schemas"]["BankDetails"];
         };
         OwnerSettings: {
-            /** @enum {string} */
-            mode: "DEMO" | "REAL";
             name: string;
             phone?: string;
             email?: string;
@@ -1015,8 +1013,6 @@ export interface components {
             id: number;
         };
         PublicStore: {
-            /** @enum {string} */
-            mode: "DEMO" | "REAL";
             name: string;
             phone?: string;
             email?: string;
