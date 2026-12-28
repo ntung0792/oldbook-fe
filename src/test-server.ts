@@ -4,6 +4,7 @@ import type { Store } from './lib/store.ts'
 export const testStore: Store = {
   name: 'Tiệm Sách Cũ',
   checkoutOpen: false,
+  emailsOn: false,
   paymentMethods: ['CASH_ON_DELIVERY', 'BANK_TRANSFER'],
 }
 

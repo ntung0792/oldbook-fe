@@ -3,6 +3,7 @@ import type { components } from '../api/schema.d.ts'
 import { formatDateTime, formatPhone } from '../lib/format.ts'
 import { orderPaymentMethods } from '../lib/labels.ts'
 import { useStore } from '../lib/store.ts'
+import { CopyButton } from './CopyButton.tsx'
 import { Message } from './Message.tsx'
 import { OrderSteps } from './OrderSteps.tsx'
 import { OrderSummary } from './OrderSummary.tsx'
@@ -46,6 +47,26 @@ export function OrderDetails({ order, hidden = false, headingRef }: OrderDetails
             </>
           )}
         </Message>
+      )}
+      {order.status === 'SHIPPED' && order.shippingCode && (
+        <section className="box important stack">
+          <h2>Đơn đang được giao</h2>
+          <dl className="details">
+            {order.carrier && (
+              <>
+                <dt>Đơn vị vận chuyển</dt>
+                <dd>{order.carrier}</dd>
+              </>
+            )}
+            <dt>Mã vận đơn</dt>
+            <dd>
+              <strong>{order.shippingCode}</strong>
+            </dd>
+          </dl>
+          <div>
+            <CopyButton text={order.shippingCode}>Sao chép mã vận đơn</CopyButton>
+          </div>
+        </section>
       )}
       {order.bank && (
         <TransferDetails title="Đơn chưa thanh toán" bank={order.bank} total={order.total} code={order.code} />

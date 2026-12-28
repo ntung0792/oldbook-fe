@@ -43,8 +43,12 @@ function Checkout({ account }: { account?: Account }) {
   const [delivery] = useState(() => (account ? fillIn(entered, account) : entered))
   useRestoredScroll(checked !== undefined)
 
-  const { onSubmit, error } = useSubmit(async (values) => {
+  const read = (values: FormData) => {
     const entered = readDelivery(values)
+    return account ? entered : { ...entered, email: entered.email || undefined }
+  }
+  const { onSubmit, error } = useSubmit(async (values) => {
+    const entered = read(values)
     setDelivery(entered)
     const errors = checkDelivery(entered)
     if (errors.length > 0) throw new ApiError(400, 'INVALID_INPUT', errors)
@@ -70,7 +74,7 @@ function Checkout({ account }: { account?: Account }) {
           className="stack checkout"
           noValidate
           onSubmit={onSubmit}
-          onBlur={(event) => setDelivery(readDelivery(new FormData(event.currentTarget)))}
+          onBlur={(event) => setDelivery(read(new FormData(event.currentTarget)))}
         >
           {error instanceof ApiError && (
             <Message kind="error">
@@ -84,7 +88,14 @@ function Checkout({ account }: { account?: Account }) {
           ) : (
             !signedIn && <SignInOffer />
           )}
-          <DeliveryFields values={delivery} error={error} phoneHint="Dùng để giao hàng và tra cứu đơn." suggest />
+          <DeliveryFields
+            values={delivery}
+            error={error}
+            phoneHint="Dùng để giao hàng và tra cứu đơn."
+            withEmail={store.emailsOn}
+            emailHint="Tiệm gửi mã đơn và báo khi đơn được xác nhận, được giao hoặc bị hủy."
+            suggest
+          />
           <fieldset
             className="payment-methods"
             role="radiogroup"
@@ -114,7 +125,7 @@ function Checkout({ account }: { account?: Account }) {
             )}
           </fieldset>
           <p className="muted small">
-            Tiệm chỉ dùng tên, số điện thoại và địa chỉ để xử lý và giao đơn hàng này.
+            Tiệm chỉ dùng tên, số điện thoại{store.emailsOn && ', email'} và địa chỉ để xử lý và giao đơn hàng này.
           </p>
           <button className="button phone-wide">Xem lại đơn hàng</button>
         </form>

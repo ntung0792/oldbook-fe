@@ -144,6 +144,12 @@ function Review({ cart, delivery, lines, firstOffer }: ReviewProps) {
               <dd>{delivery.recipientName}</dd>
               <dt>Điện thoại</dt>
               <dd>{formatPhone(phone)}</dd>
+              {delivery.email && (
+                <>
+                  <dt>Email</dt>
+                  <dd>{delivery.email}</dd>
+                </>
+              )}
               <dt>Địa chỉ</dt>
               <dd>
                 {delivery.street}, {delivery.ward}, {delivery.province}

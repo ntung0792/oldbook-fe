@@ -30,7 +30,8 @@ Open <http://localhost:5173>. Requests to `/api` go to the server on port 8080, 
 The tests in `e2e/` use a complete store: the website, the server and the database. They check the main journeys in
 Chromium, Firefox and WebKit at desktop and phone size, the automated WCAG 2.1 AA rules, use without a mouse, and speed.
 Google is never asked: `e2e/google.ts` stands in for its button, and `start.sh` makes a new test key that the server
-trusts instead of Google's keys.
+trusts instead of Google's keys. Emails about orders go to a mailbox in the store of the tests. Open it at
+<http://localhost:8089>.
 GitHub Actions runs them on every pull request.
 
 You need Docker, and [oldbook-be](https://github.com/ntung0792/oldbook-be) in the folder next to this one. On Windows,
