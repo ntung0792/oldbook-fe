@@ -138,10 +138,11 @@ test('a customer uses an account without a mouse', async ({ page, browser }) => 
   await expect(page.getByRole('heading', { name: code })).toBeVisible()
 
   // The owner creates a temporary password, which signs the customer out.
-  await press(owner, owner.getByRole('link', { name: 'Cài đặt' }))
-  await press(owner, owner.getByRole('link', { name: 'Mở: Tài khoản của khách' }))
-  await type(owner, owner.getByLabel('Số điện thoại hoặc email của khách'), phone)
+  await press(owner, owner.getByRole('navigation').getByRole('link', { name: /^Khách/ }))
+  await type(owner, owner.getByLabel('Tìm khách'), phone)
   await owner.keyboard.press('Enter')
+  await expect(owner.getByText('1 tài khoản, mới nhất trước')).toBeVisible()
+  await press(owner, owner.getByRole('main').getByRole('listitem').getByRole('link'))
   await press(owner, owner.getByRole('button', { name: 'Tạo mật khẩu tạm' }))
   await press(owner, owner.getByRole('dialog').getByRole('button', { name: 'Tạo mật khẩu tạm' }))
   await expect(owner.getByRole('heading', { name: 'Mật khẩu tạm của Nguyễn Thị Mẫu' })).toBeFocused()

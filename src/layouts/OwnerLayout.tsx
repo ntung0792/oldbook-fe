@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import type { components } from '../api/schema.d.ts'
 import { Message } from '../components/Message.tsx'
@@ -7,9 +7,16 @@ import { useSubmit } from '../lib/forms.ts'
 import { errorMessage } from '../lib/messages.ts'
 import { useApi } from '../lib/useApi.ts'
 
-const links = [
+const customers = (
+  <span>
+    Khách <span className="wide-only">hàng</span>
+  </span>
+)
+
+const links: { to: string; label: ReactNode }[] = [
   { to: '/quan-ly/sach', label: 'Sách' },
   { to: '/quan-ly/danh-muc', label: 'Danh mục' },
+  { to: '/quan-ly/khach-hang', label: customers },
   { to: '/quan-ly/cai-dat', label: 'Cài đặt' },
 ]
 

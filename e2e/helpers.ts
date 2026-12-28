@@ -78,11 +78,14 @@ export async function customerSignIn(page: Page, phone: string, password: string
   await page.keyboard.press('Enter')
 }
 
-/** The owner finds an account, by phone number or by the email address of Google. */
+/** The owner finds an account and opens it, by phone number or by the email address of Google. */
 export async function findCustomer(owner: Page, phoneOrEmail: string) {
-  await owner.goto('/quan-ly/cai-dat/khach-quen-mat-khau')
-  await owner.getByLabel('Số điện thoại hoặc email của khách').fill(phoneOrEmail)
+  await owner.goto('/quan-ly/khach-hang')
+  await owner.getByLabel('Tìm khách').fill(phoneOrEmail)
   await owner.keyboard.press('Enter')
+  await expect(owner.getByText('1 tài khoản, mới nhất trước')).toBeVisible()
+  await owner.getByRole('main').getByRole('listitem').getByRole('link').click()
+  await expect(owner.getByRole('heading', { name: 'Thông tin' })).toBeVisible()
 }
 
 /** The owner finds the account and creates a password that works once. */
