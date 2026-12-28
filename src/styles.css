@@ -310,6 +310,35 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
 .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .icon.filled { fill: currentColor; }
 
+/* Softly lighter or darker under the mouse. Not on touch screens, where the effect would stay after a tap.
+   Only colours and shadows change, so nothing moves. */
+@media (hover: hover) {
+  /* No fading of text colours or button colours. A button that is switched on again would be hard to read for a moment. */
+  .button, .search button, .store-logo { transition: filter .15s; }
+  .book-card, .choice, .add-photo, .input, .table tbody tr, .my-orders li { transition: .15s; transition-property: background-color, border-color, box-shadow; }
+
+  .button:not(:disabled, [aria-disabled=true]):hover, .search button:hover { filter: brightness(.85); }
+  /* ":where" keeps this weaker than the colours of buttons and menus. */
+  a:where(:hover), .link:not([aria-disabled=true]):hover { color: var(--dark-brown); }
+  .link.danger:not([aria-disabled=true]):hover { color: #8a1d0e; }
+
+  .site-header nav a:hover { border-radius: 2px; background: #ffffff1f; box-shadow: 0 0 0 6px #ffffff1f; }
+  .site-header .store-logo:hover { filter: brightness(.92); }
+  .owner-header a:not(.active):hover, .sign-out:hover { border-radius: 6px; background: #ffffff1f; }
+
+  .tabs a:not(.active):hover { border-color: var(--cream); color: var(--brown); }
+  .pages a:not([aria-current]):hover, .quantity button:not(:disabled):hover { background: var(--cream); }
+  .thumbnails button:not([aria-pressed=true]):hover { border-color: var(--field-line); }
+  .input:not(:disabled, [aria-invalid]):hover { border-color: var(--brown); }
+  .add-photo:hover { background: var(--soft); }
+
+  .book-card:hover { border-radius: 2px; background: #fff; box-shadow: 0 0 0 8px #fff, 0 4px 18px 8px #4f2d1e40; }
+  .choice:not(:has(:disabled)):hover, .table tbody tr:hover, .my-orders:not(.loading) li:hover { background: var(--soft); }
+  /* Wider than the text, which would touch the edge otherwise. */
+  .choice:not(:has(:disabled)):hover, .my-orders:not(.loading) li:hover { box-shadow: -8px 0 var(--soft), 8px 0 var(--soft); }
+  .payment-methods .choice:not(:has(:disabled)):hover { box-shadow: none; }
+}
+
 @media (max-width: 760px) {
   h1 { font-size: 24px; }
   .wrap { padding-inline: 16px; }
