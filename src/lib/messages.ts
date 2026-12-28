@@ -8,6 +8,7 @@ const messages: Record<string, string> = {
   NOT_FOUND: 'Không tìm thấy nội dung này.',
   SIGN_IN_FAILED: 'Thông tin đăng nhập không đúng.',
   TEMPORARY_PASSWORD_EXPIRED: 'Mật khẩu tạm đã hết hạn.',
+  ACCOUNT_DISABLED: 'Tài khoản này đã bị khóa.',
   ORDER_CHANGED: 'Đơn này vừa được thay đổi ở nơi khác. Hãy kiểm tra lại.',
   CATEGORY_IN_USE: 'Danh mục này đang có sách nên không thể xóa.',
   PAYMENT_METHOD_UNAVAILABLE: 'Tiệm không còn nhận cách thanh toán này. Hãy sửa cách thanh toán.',

@@ -71,7 +71,7 @@ test('a guest signs in at checkout and keeps the cart', async ({ page, browser }
   const phone = newPhone()
   await register(page, phone)
   await saveAddress(page)
-  await page.getByRole('button', { name: 'Đăng xuất' }).click()
+  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
   await expect(page.getByRole('link', { name: 'Đăng nhập' })).toBeVisible()
 
   await goToCheckout(page, title)
@@ -168,7 +168,7 @@ test('the owner and a customer can use the same browser', async ({ page: owner, 
 
   // Each sign-out ends only one of the two sessions.
   await customer.goto('/tai-khoan')
-  await customer.getByRole('button', { name: 'Đăng xuất' }).click()
+  await customer.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
   await expect(customer.getByRole('link', { name: 'Đăng nhập' })).toBeVisible()
   await owner.reload()
   await expect(owner.getByRole('heading', { name: 'Đơn hàng', level: 1 })).toBeVisible()
@@ -176,7 +176,7 @@ test('the owner and a customer can use the same browser', async ({ page: owner, 
   await customer.goto('/dang-nhap')
   await customerSignIn(customer, phone, CUSTOMER_PASSWORD)
   await expect(heading(customer, 'Bạn chưa có đơn nào')).toBeVisible()
-  await owner.getByRole('button', { name: 'Đăng xuất' }).click()
+  await owner.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
   await expect(heading(owner, 'Đăng nhập quản lý')).toBeVisible()
   await customer.reload()
   await expect(heading(customer, 'Bạn chưa có đơn nào')).toBeVisible()

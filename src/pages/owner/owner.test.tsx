@@ -169,3 +169,21 @@ test('changes the password', async () => {
   expect(await within(form).findByRole('status')).toHaveTextContent('Đã đổi mật khẩu.')
   expect(field('Mật khẩu mới')).toHaveValue('')
 })
+
+test('signs the owner out on all devices', async () => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false
+  }
+  const signOut = vi.fn(() => ({ status: 204 }))
+  fakeServer({ ...signedIn, 'GET /admin/settings': { body: demoSettings }, 'DELETE /admin/sessions': signOut })
+  open()
+  await userEvent.click(await screen.findByRole('button', { name: 'Đăng xuất mọi thiết bị' }))
+  await userEvent.click(
+    within(screen.getByRole('dialog')).getByRole('button', { name: 'Đăng xuất mọi thiết bị' }),
+  )
+  expect(await screen.findByRole('heading', { name: 'Đăng nhập quản lý' })).toBeInTheDocument()
+  expect(signOut).toHaveBeenCalledTimes(1)
+})

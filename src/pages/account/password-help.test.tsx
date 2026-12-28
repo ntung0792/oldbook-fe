@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
@@ -8,7 +8,7 @@ import { SIGNED_OUT } from '../../lib/api.ts'
 import type { Store } from '../../lib/store.ts'
 import { demoStore, failure, fakeServer } from '../../test-server.ts'
 
-const customer = { id: 7, name: 'Nguyễn Thị Mẫu', phone: '0900000123', registeredAt: '2026-12-20T03:00:00Z' }
+const customer = { id: 7, name: 'Nguyễn Thị Mẫu', phone: '0900000123', registeredAt: '2026-12-20T03:00:00Z', disabled: false }
 const temporary = { password: 'K7QM-4XTR-9WHD', validUntil: '2026-12-28T03:30:00Z' }
 const account = { name: customer.name, phone: customer.phone }
 const forced = { body: { signedIn: true, newPasswordRequired: true } }
@@ -132,7 +132,7 @@ test('lets the owner create a temporary password, which is shown once', async ()
   await userEvent.type(await screen.findByLabelText('Số điện thoại của khách'), '0900 000 123{Enter}')
   expect(await screen.findByText('20/12/2026')).toBeInTheDocument()
   expect(search).toHaveBeenCalledWith({ phone: '0900 000 123' })
-  expect(screen.getByText('Gọi lại số 0900 000 123 trước khi tiếp tục.')).toBeInTheDocument()
+  expect(screen.getByText('Gọi lại số 0900 000 123 trước khi tạo mật khẩu tạm.')).toBeInTheDocument()
 
   await click('Tạo mật khẩu tạm')
   expect(screen.getByRole('dialog')).toHaveTextContent('Mật khẩu hiện tại của Nguyễn Thị Mẫu sẽ ngừng hoạt động ngay')
@@ -161,4 +161,53 @@ test('says at the field that no account uses the number, and removes the earlier
   expect(await screen.findByText('Không có tài khoản nào dùng số này.')).toBeInTheDocument()
   expect(phone).toHaveFocus()
   expect(screen.queryByText(customer.name)).not.toBeInTheDocument()
+})
+
+test('lets the owner disable an account and enable it again', async () => {
+  const change = vi.fn((_sent: unknown) => ({ status: 204 }))
+  open('/quan-ly/cai-dat/khach-quen-mat-khau', {
+    'POST /admin/customers/search': { body: customer },
+    'PUT /admin/customers/7/status': change,
+  })
+  await userEvent.type(await screen.findByLabelText('Số điện thoại của khách'), '0900000123{Enter}')
+  expect(await screen.findByText('Đang hoạt động')).toBeInTheDocument()
+
+  await click('Khóa tài khoản')
+  expect(screen.getByRole('dialog')).toHaveTextContent('không thể đăng nhập nữa.Các đơn đã đặt vẫn giữ nguyên.')
+  await click('Quay lại')
+  expect(change).not.toHaveBeenCalled()
+
+  await click('Khóa tài khoản')
+  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Khóa tài khoản' }))
+  expect(await screen.findByRole('status')).toHaveTextContent('Đã khóa tài khoản.')
+  expect(change).toHaveBeenLastCalledWith({ disabled: true })
+  expect(screen.getByText('Đã khóa')).toBeInTheDocument()
+  // A temporary password would not open the account.
+  expect(screen.queryByRole('button', { name: 'Tạo mật khẩu tạm' })).not.toBeInTheDocument()
+
+  await click('Mở khóa tài khoản')
+  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Mở khóa tài khoản' }))
+  expect(await screen.findByText('Đang hoạt động')).toBeInTheDocument()
+  expect(change).toHaveBeenLastCalledWith({ disabled: false })
+})
+
+test('keeps the dialog open when disabling fails', async () => {
+  open('/quan-ly/cai-dat/khach-quen-mat-khau', {
+    'POST /admin/customers/search': { body: customer },
+    'PUT /admin/customers/7/status': failure(500, 'INTERNAL_ERROR'),
+  })
+  await userEvent.type(await screen.findByLabelText('Số điện thoại của khách'), '0900000123{Enter}')
+  await click('Khóa tài khoản')
+  const dialog = within(screen.getByRole('dialog'))
+  await userEvent.click(dialog.getByRole('button', { name: 'Khóa tài khoản' }))
+  expect(await dialog.findByRole('alert')).toHaveTextContent('Có lỗi xảy ra.')
+  expect(screen.getByText('Đang hoạt động')).toBeInTheDocument()
+})
+
+test('tells a customer with a disabled account whom to ask', async () => {
+  open('/dang-nhap', { 'POST /customer/session': failure(401, 'ACCOUNT_DISABLED') })
+  await signIn()
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Tài khoản này đã bị khóa.Gọi tiệm theo số 0900 000 000 để được giúp. Bạn vẫn có thể đặt hàng không cần tài khoản.',
+  )
 })

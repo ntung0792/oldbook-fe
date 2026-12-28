@@ -2,6 +2,7 @@ import { Link, Navigate } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
+import { StoreContact } from '../../components/StoreContact.tsx'
 import { api, ApiError } from '../../lib/api.ts'
 import { useCustomer, useReturnPage, useReturnState } from '../../lib/customer.ts'
 import { useSubmit } from '../../lib/forms.ts'
@@ -56,6 +57,12 @@ function PasswordForm() {
             <>
               <br />
               Hãy gọi tiệm để nhận mật khẩu tạm mới.
+            </>
+          )}
+          {code === 'ACCOUNT_DISABLED' && (
+            <>
+              <br />
+              <StoreContact /> để được giúp. Bạn vẫn có thể đặt hàng không cần tài khoản.
             </>
           )}
         </Message>

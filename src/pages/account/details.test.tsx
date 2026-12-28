@@ -186,3 +186,20 @@ test('offers to try again when the account cannot be loaded', async () => {
   }))
   expect(await screen.findByLabelText('Họ tên')).toHaveValue('Nguyễn Thị Mẫu')
 })
+
+test('signs out on all devices after asking', async () => {
+  const signOut = vi.fn(() => ({ status: 204 }))
+  await open({ 'DELETE /customer/sessions': signOut, 'POST /books/search': { body: { books: [], total: 0, pages: 0 } } })
+  const section = await part('Đăng xuất mọi thiết bị')
+  await userEvent.click(section.getByRole('button', { name: 'Đăng xuất mọi thiết bị' }))
+  const dialog = within(screen.getByRole('dialog'))
+  await userEvent.click(dialog.getByRole('button', { name: 'Quay lại' }))
+  expect(signOut).not.toHaveBeenCalled()
+
+  await userEvent.click(section.getByRole('button', { name: 'Đăng xuất mọi thiết bị' }))
+  await userEvent.click(
+    within(screen.getByRole('dialog')).getByRole('button', { name: 'Đăng xuất mọi thiết bị' }),
+  )
+  expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toBeInTheDocument()
+  expect(signOut).toHaveBeenCalledTimes(1)
+})

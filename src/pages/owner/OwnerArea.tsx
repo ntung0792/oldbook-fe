@@ -11,7 +11,7 @@ import { BooksPage } from './BooksPage.tsx'
 import { CategoriesPage } from './CategoriesPage.tsx'
 import { OrderPage } from './OrderPage.tsx'
 import { OrdersPage } from './OrdersPage.tsx'
-import { PasswordHelpPage } from './PasswordHelpPage.tsx'
+import { CustomerHelpPage } from './CustomerHelpPage.tsx'
 import { SettingsPage } from './SettingsPage.tsx'
 import { SignInPage } from './SignInPage.tsx'
 
@@ -50,8 +50,8 @@ export default function OwnerArea() {
         <Route path="sach/them" element={<AddBookPage />} />
         <Route path="sach/:id" element={<EditBookPage />} />
         <Route path="danh-muc" element={<CategoriesPage />} />
-        <Route path="cai-dat" element={<SettingsPage />} />
-        <Route path="cai-dat/khach-quen-mat-khau" element={<PasswordHelpPage />} />
+        <Route path="cai-dat" element={<SettingsPage onSignedOut={() => setChanged(false)} />} />
+        <Route path="cai-dat/khach-quen-mat-khau" element={<CustomerHelpPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
