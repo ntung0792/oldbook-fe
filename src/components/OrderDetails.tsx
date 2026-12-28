@@ -12,7 +12,7 @@ import { TransferDetails } from './TransferDetails.tsx'
 
 type OrderDetailsProps = {
   order: components['schemas']['FoundOrder'] & { deliveryNote?: string }
-  /** The order was found without signing in, so the server has hidden a part of the personal details. */
+  /** The order was found without signing in, so the server has hidden the personal details, or a part of them. */
   hidden?: boolean
   headingRef?: Ref<HTMLHeadingElement>
 }
@@ -79,12 +79,16 @@ export function OrderDetails({ order, hidden = false, headingRef }: OrderDetails
         <section className="box">
           <h2>Nhận hàng</h2>
           <dl className="details">
-            <dt>Người nhận</dt>
-            <dd>{order.recipientName}</dd>
-            <dt>Điện thoại</dt>
-            <dd>{order.phone}</dd>
-            <dt>Địa chỉ</dt>
-            <dd>{order.address}</dd>
+            {order.recipientName && (
+              <>
+                <dt>Người nhận</dt>
+                <dd>{order.recipientName}</dd>
+                <dt>Điện thoại</dt>
+                <dd>{order.phone}</dd>
+                <dt>Địa chỉ</dt>
+                <dd>{order.address}</dd>
+              </>
+            )}
             {order.deliveryNote && (
               <>
                 <dt>Ghi chú</dt>
@@ -94,7 +98,11 @@ export function OrderDetails({ order, hidden = false, headingRef }: OrderDetails
             <dt>Thanh toán</dt>
             <dd>{orderPaymentMethods[order.paymentMethod]}</dd>
           </dl>
-          {hidden && <p className="muted small hidden-note">Một phần thông tin được ẩn để bảo vệ bạn.</p>}
+          {hidden && (
+            <p className="muted small hidden-note">
+              {order.recipientName ? 'Một phần thông tin' : 'Thông tin người nhận'} được ẩn để bảo vệ bạn.
+            </p>
+          )}
         </section>
       </div>
       {!cancelled && phone && (

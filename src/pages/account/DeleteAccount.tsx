@@ -153,7 +153,7 @@ export function AccountDeletedPage() {
   return (
     <div className="narrow stack">
       <h1>Đã xóa tài khoản</h1>
-      <p>Các đơn đã đặt vẫn được xử lý. Bạn có thể tra cứu từng đơn bằng mã đơn và số điện thoại.</p>
+      <p>Các đơn đã đặt vẫn được xử lý. Bạn có thể tra cứu từng đơn bằng mã đơn.</p>
       <Link className="button" to="/">
         Xem sách đang bán
       </Link>

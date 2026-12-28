@@ -26,11 +26,11 @@ const order = {
 
 const Address = () => <output data-testid="address">{JSON.stringify(useLocation())}</output>
 
-function open(answers: Parameters<typeof fakeServer>[0] = {}) {
+function open(answers: Parameters<typeof fakeServer>[0] = {}, path = '/tra-cuu') {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   const server = fakeServer({ 'GET /store': { body: store }, ...answers })
   render(
-    <MemoryRouter initialEntries={['/tra-cuu']}>
+    <MemoryRouter initialEntries={[path]}>
       <StoreProvider>
         <App />
         <Address />
@@ -42,7 +42,7 @@ function open(answers: Parameters<typeof fakeServer>[0] = {}) {
 
 async function lookUp() {
   await userEvent.type(await screen.findByLabelText('Mã đơn hàng'), order.code)
-  await userEvent.type(screen.getByLabelText('Số điện thoại'), '0900 000 123')
+  await userEvent.type(screen.getByLabelText(/^Số điện thoại/), '0900 000 123')
   await userEvent.click(screen.getByRole('button', { name: 'Tra cứu' }))
 }
 
@@ -113,7 +113,7 @@ test('keeps the entered values when nothing matches', async () => {
   await lookUp()
   expect(await screen.findByRole('alert')).toHaveTextContent('Không tìm thấy đơn hàng khớp với thông tin này.')
   expect(screen.getByLabelText('Mã đơn hàng')).toHaveValue(order.code)
-  expect(screen.getByLabelText('Số điện thoại')).toHaveValue('0900 000 123')
+  expect(screen.getByLabelText(/^Số điện thoại/)).toHaveValue('0900 000 123')
   expect(screen.getByText(/Mất mã đơn hàng/)).toHaveTextContent('0900 000 000')
 })
 
@@ -122,15 +122,41 @@ test('stops after too many attempts', async () => {
   await lookUp()
   expect(await screen.findByRole('alert')).toHaveTextContent('Bạn đã thử quá nhiều lần.')
   expect(screen.getByLabelText('Mã đơn hàng')).toBeDisabled()
-  expect(screen.getByLabelText('Số điện thoại')).toBeDisabled()
+  expect(screen.getByLabelText(/^Số điện thoại/)).toBeDisabled()
   expect(screen.getByRole('button', { name: 'Tra cứu' })).toBeDisabled()
 })
 
 test('marks a missing value', async () => {
-  open({ 'POST /orders/lookup': failure(400, 'INVALID_INPUT', [{ field: 'phone', code: 'REQUIRED' }]) })
+  open({ 'POST /orders/lookup': failure(400, 'INVALID_INPUT', [{ field: 'code', code: 'REQUIRED' }]) })
   await userEvent.click(await screen.findByRole('button', { name: 'Tra cứu' }))
   expect(await screen.findByText('Mục này không được để trống.')).toBeInTheDocument()
-  expect(screen.getByLabelText('Số điện thoại')).toHaveFocus()
+  expect(screen.getByLabelText('Mã đơn hàng')).toHaveFocus()
+})
+
+const { recipientName: _name, phone: _phone, address: _address, ...withoutRecipient } = order
+
+test('opens the order of a link directly, without the recipient', async () => {
+  const lookup = vi.fn(() => ({ body: withoutRecipient }))
+  open({ 'POST /orders/lookup': lookup }, `/tra-cuu#${order.code}`)
+  expect(await screen.findByRole('heading', { name: order.code })).toHaveFocus()
+  expect(lookup).toHaveBeenCalledExactlyOnceWith({ code: order.code })
+  expect(screen.getByText('Nhà giả kim')).toBeInTheDocument()
+  expect(screen.getByText('Thông tin người nhận được ẩn để bảo vệ bạn.')).toBeInTheDocument()
+  expect(screen.queryByText('Người nhận')).not.toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('link', { name: 'Tra cứu đơn' }))
+  expect(await screen.findByLabelText('Mã đơn hàng')).toHaveValue('')
+})
+
+test('lets the customer correct a link that does not work', async () => {
+  const server = open({ 'POST /orders/lookup': failure(404, 'NOT_FOUND') }, '/tra-cuu#7KQ4M9X')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Không tìm thấy đơn hàng khớp với thông tin này.')
+  expect(screen.getByLabelText('Mã đơn hàng')).toHaveValue('7KQ4M9X')
+
+  server['POST /orders/lookup'] = { body: withoutRecipient }
+  await userEvent.type(screen.getByLabelText('Mã đơn hàng'), 'T')
+  await userEvent.click(screen.getByRole('button', { name: 'Tra cứu' }))
+  expect(await screen.findByRole('heading', { name: order.code })).toBeInTheDocument()
 })
 
 test('starts again from the menu', async () => {

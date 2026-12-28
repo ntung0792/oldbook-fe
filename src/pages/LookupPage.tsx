@@ -9,36 +9,57 @@ import { formatPhone } from '../lib/format.ts'
 import { useSubmit } from '../lib/forms.ts'
 import { errorMessage, fieldMessage } from '../lib/messages.ts'
 import { useStore } from '../lib/store.ts'
+import { useApi } from '../lib/useApi.ts'
 
 type FoundOrder = components['schemas']['FoundOrder']
 
-/** The form and the result share one address, so the order code and phone number never appear in it. */
+/**
+ * Emails link to /tra-cuu#CODE, which opens the order directly. Browsers do not send the part after # to the server,
+ * so the code never appears in its logs.
+ */
 export function LookupPage() {
+  const { key, hash } = useLocation()
+  const code = hash.slice(1)
   // Choosing "Tra cứu đơn" in the menu while an order is shown starts again with an empty form.
-  const { key } = useLocation()
-  return <Lookup key={key} />
+  return code ? <LinkedOrder key={key + code} code={code} /> : <Lookup key={key} />
 }
 
-function Lookup() {
+function LinkedOrder({ code }: { code: string }) {
+  const { data: order, error } = useApi<FoundOrder>('/orders/lookup', { code })
+  if (order) return <Result order={order} />
+  // The customer can correct the code or try again.
+  if (error !== undefined) return <Lookup code={code} linkError={error} />
+  return null
+}
+
+type LookupProps = {
+  /** The code and the problem of a link that did not work. */
+  code?: string
+  linkError?: unknown
+}
+
+function Lookup(link: LookupProps) {
   const [order, setOrder] = useState<FoundOrder>()
-  return order ? <Result order={order} /> : <LookupForm onFound={setOrder} />
+  return order ? <Result order={order} /> : <LookupForm {...link} onFound={setOrder} />
 }
 
-function LookupForm({ onFound }: { onFound: (order: FoundOrder) => void }) {
+function LookupForm({ code, linkError, onFound }: LookupProps & { onFound: (order: FoundOrder) => void }) {
   const { phone } = useStore()
-  const { onSubmit, error } = useSubmit(async (values) => {
+  const form = useSubmit(async (values) => {
     onFound(await api<FoundOrder>('POST', '/orders/lookup', Object.fromEntries(values)))
   })
+  const error = form.error ?? linkError
   const blocked = error instanceof ApiError && error.code === 'TOO_MANY_ATTEMPTS'
 
   return (
-    <form className="narrow stack lookup" onSubmit={onSubmit}>
+    <form className="narrow stack lookup" onSubmit={form.onSubmit}>
       <h1>Tra cứu đơn hàng</h1>
-      <p>Nhập cả mã đơn hàng và số điện thoại đã dùng khi đặt.</p>
+      <p>Nhập mã đơn hàng để xem tình trạng đơn.</p>
       <LookupProblem error={error} />
       <TextField
         label="Mã đơn hàng"
         name="code"
+        defaultValue={code}
         placeholder="Ví dụ: 7KQ4M9XT"
         maxLength={100}
         autoComplete="off"
@@ -50,6 +71,8 @@ function LookupForm({ onFound }: { onFound: (order: FoundOrder) => void }) {
       <TextField
         label="Số điện thoại"
         name="phone"
+        optional
+        hint="Nhập số đã dùng khi đặt nếu bạn muốn xem cả thông tin nhận hàng."
         type="tel"
         placeholder="Ví dụ: 0900 000 123"
         maxLength={100}
@@ -86,7 +109,7 @@ function LookupProblem({ error }: { error: unknown }) {
       <Message kind="error">
         <strong>Không tìm thấy đơn hàng khớp với thông tin này.</strong>
         <br />
-        Hãy kiểm tra lại mã đơn hàng và số điện thoại.
+        Hãy kiểm tra lại mã đơn hàng, và số điện thoại nếu bạn đã nhập.
       </Message>
     )
   }

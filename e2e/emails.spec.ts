@@ -46,9 +46,12 @@ test('a guest hears about every step of the order, once', async ({ page: owner, 
   // The page shows by itself that the last one was sent.
   await expect(owner.getByText(/^Đã gửi \d/)).toHaveCount(3)
 
-  // The link in the email leads to order lookup.
-  await customer.goto(/href="([^"]+)"/.exec(shipped.HTML)![1])
-  await expect(customer.getByRole('heading', { name: 'Tra cứu đơn hàng' })).toBeVisible()
+  // The link in the email opens the order, also in a browser that knows nothing about it.
+  const stranger = await (await browser.newContext()).newPage()
+  await stranger.goto(/href="([^"]+)"/.exec(shipped.HTML)![1])
+  await expect(stranger.getByRole('heading', { name: code })).toBeVisible()
+  await expect(stranger.getByText(title)).toBeVisible()
+  await expect(stranger.getByText('Người nhận', { exact: true })).toHaveCount(0)
 })
 
 test('a customer with Google hears that the order was cancelled', async ({ page: owner, browser }) => {

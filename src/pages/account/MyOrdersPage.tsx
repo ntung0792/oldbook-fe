@@ -41,7 +41,7 @@ export function MyOrdersPage() {
       <Pages total={data.pages} />
       <p className="muted small orders-note">
         Chỉ có các đơn bạn đặt khi đã đăng nhập. Đơn khác:{' '}
-        <Link to="/tra-cuu">tra cứu bằng mã đơn và số điện thoại</Link>.
+        <Link to="/tra-cuu">tra cứu bằng mã đơn</Link>.
       </p>
     </>
   )
@@ -59,7 +59,7 @@ function NoOrders() {
       <h2>Bạn chưa có đơn nào</h2>
       <p>
         Các đơn bạn đặt khi đã đăng nhập sẽ hiện ở đây. Đơn đặt trước khi có tài khoản:{' '}
-        <Link to="/tra-cuu">tra cứu bằng mã đơn và số điện thoại</Link>.
+        <Link to="/tra-cuu">tra cứu bằng mã đơn</Link>.
       </p>
       <Link className="button" to="/">
         Xem sách đang bán

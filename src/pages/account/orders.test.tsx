@@ -105,7 +105,7 @@ test('lists the orders and opens the next page', async () => {
   expect(screen.getByRole('listitem')).toHaveTextContent(
     `${code}27/12/2026 09:14Nhà giả kim và 2 cuốn khác209.000 ₫Chờ xác nhậnChưa thanh toán`,
   )
-  expect(screen.getByRole('link', { name: 'tra cứu bằng mã đơn và số điện thoại' })).toHaveAttribute('href', '/tra-cuu')
+  expect(screen.getByRole('link', { name: 'tra cứu bằng mã đơn' })).toHaveAttribute('href', '/tra-cuu')
   await click('link', 'Trang sau')
   expect(await screen.findByRole('link', { name: 'OLD' })).toBeInTheDocument()
   expect(screen.getByText('Nhà giả kim')).toBeInTheDocument()
