@@ -95,6 +95,23 @@ test('offers to clear the search and filters when nothing matches', async () => 
   expect(screen.getByRole('checkbox', { name: /Khoa học/ })).not.toBeChecked()
 })
 
+test('"Bỏ lọc" removes all filters and the search', async () => {
+  open('/?q=anh&danh-muc=8&gia-den=50000', {
+    'GET /books?q=anh&category=8&maxPrice=50000&page=1': list(5),
+    'GET /books?page=1': list(34, 3),
+  })
+  expect(await screen.findByRole('checkbox', { name: /Khoa học/ })).toBeChecked()
+  await userEvent.click(screen.getByRole('button', { name: 'Bỏ lọc' }))
+  expect(await screen.findByText('34 tựa sách, mới đăng trước')).toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: /Khoa học/ })).not.toBeChecked()
+  expect(screen.getByLabelText('Đến')).toHaveValue('')
+
+  // It also empties choices that were not applied yet.
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Khá' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Bỏ lọc' }))
+  expect(screen.getByRole('checkbox', { name: 'Khá' })).not.toBeChecked()
+})
+
 test('ignores filters in the address that make no sense', async () => {
   open('/?danh-muc=abc&tinh-trang=NEW&gia-tu=-5&trang=x', { 'GET /books?page=1': list(1) })
   expect(await screen.findByRole('link', { name: /Mắt biếc/ })).toBeInTheDocument()

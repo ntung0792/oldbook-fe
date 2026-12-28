@@ -18,6 +18,7 @@ type Book = components['schemas']['BookCard']
 export function CataloguePage() {
   const [params, setParams] = useSearchParams()
   const [filterPanel, setFilterPanel] = useState(false)
+  const [timesCleared, setTimesCleared] = useState(0)
   const filters = readFilters(params)
   const query = serverParams(filters)
   query.set('page', String(usePage()))
@@ -45,9 +46,21 @@ export function CataloguePage() {
     setFilterPanel(false)
     setParams(pageParams(next))
   }
-  // A new key shows the right choices after the Back button or after clearing the filters.
+  function clear() {
+    setFilterPanel(false)
+    setTimesCleared(timesCleared + 1)
+    if (params.size > 0) setParams({})
+  }
+  // A new key shows the right choices after the Back button or after clearing the filters. The count also empties
+  // choices that were not applied yet.
   const filterForm = (
-    <FilterForm key={params.toString()} categories={categories} filters={filters} onApply={apply} />
+    <FilterForm
+      key={`${timesCleared} ${params}`}
+      categories={categories}
+      filters={filters}
+      onApply={apply}
+      onClear={clear}
+    />
   )
 
   return (
