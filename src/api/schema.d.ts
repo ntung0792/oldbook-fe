@@ -793,7 +793,7 @@ export interface components {
         };
         OrderEmail: {
             /** @enum {string} */
-            kind: "PLACED" | "CONFIRMED" | "SHIPPED" | "CANCELLED" | "NEW_ORDER";
+            kind: "PLACED" | "CONFIRMED" | "SHIPPED" | "COMPLETED" | "CANCELLED" | "NEW_ORDER";
             /** @enum {string} */
             state: "WAITING" | "RETRYING" | "SENT" | "FAILED";
             /** Format: date-time */

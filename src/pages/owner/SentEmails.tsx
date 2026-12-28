@@ -8,6 +8,7 @@ const names: Record<OrderEmail['kind'], string> = {
   PLACED: 'Đã nhận đơn',
   CONFIRMED: 'Đã xác nhận đơn',
   SHIPPED: 'Đang giao',
+  COMPLETED: 'Đã hoàn thành',
   CANCELLED: 'Đã hủy đơn',
   NEW_ORDER: 'Đơn mới',
 }

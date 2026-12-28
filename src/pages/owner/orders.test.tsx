@@ -241,6 +241,7 @@ test('shows what happened to each email for the customer', async () => {
   await openOrder({
     email: 'mau@example.com',
     emails: [
+      { kind: 'COMPLETED', state: 'WAITING' },
       { kind: 'SHIPPED', state: 'RETRYING' },
       { kind: 'CONFIRMED', state: 'FAILED' },
       { kind: 'NEW_ORDER', state: 'SENT', sentAt: '2026-12-27T02:14:06Z' },
@@ -249,6 +250,7 @@ test('shows what happened to each email for the customer', async () => {
   })
   const box = screen.getByRole('heading', { name: 'Email cho khách' }).closest('section')!
   expect(within(box).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+    'Đã hoàn thànhĐang chờ gửi',
     'Đang giaoChưa gửi được. Tiệm đang thử lại.',
     'Đã xác nhận đơnKhông gửi được. Hãy gọi cho khách.',
     'Đã nhận đơnĐã gửi 27/12/2026 09:14',
