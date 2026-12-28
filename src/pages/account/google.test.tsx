@@ -215,18 +215,3 @@ test('an account without a password has no password forms, and is deleted with G
   expect(await screen.findByRole('heading', { name: 'Đã xóa tài khoản' })).toBeInTheDocument()
   expect(remove).toHaveBeenLastCalledWith({ credential: 'the customer' })
 })
-
-test('the owner finds a Google account by email, without a temporary password', async () => {
-  const search = vi.fn((_sent: unknown) => ({
-    body: { id: 8, name: 'Trần Văn Mẫu', googleEmail: 'mau@example.com', registeredAt: '2026-12-20T03:00:00Z', disabled: false },
-  }))
-  open('/quan-ly/cai-dat/khach-quen-mat-khau', {
-    'GET /admin/session': { body: { username: 'chutiem' } },
-    'POST /admin/customers/search': search,
-  })
-  await userEvent.type(await screen.findByLabelText('Số điện thoại hoặc email của khách'), ' mau@example.com {Enter}')
-  expect(await screen.findByText('Trần Văn Mẫu')).toBeInTheDocument()
-  expect(search).toHaveBeenCalledWith({ email: 'mau@example.com' })
-  expect(screen.queryByRole('button', { name: 'Tạo mật khẩu tạm' })).not.toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Khóa tài khoản' })).toBeInTheDocument()
-})

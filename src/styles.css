@@ -122,11 +122,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .confirmation { gap: 24px; }
 .confirmation h1 { margin-bottom: 6px; }
 .help-steps { margin: 0; padding-left: 22px; }
-.password-help { max-width: 620px; }
-.password-help .box:focus, .password-help h2:focus, .account-form h1:focus { outline: none; }
-.find-customer { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start; }
-/* Next to the field, below its label. */
-.find-customer .button { margin-top: 29px; }
+.customer-page h2:focus, .account-form h1:focus { outline: none; }
 .box.important { border: 2px solid var(--blue); }
 .box:not(.stack) .row { margin-bottom: 10px; }
 .box:not(.stack) .row h2 { margin-bottom: 0; }
@@ -179,6 +175,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .order-page { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
 .order-main, .order-side { display: grid; gap: 16px; }
 .order-main { grid-area: 1 / 1; }
+.find-customer { margin: 20px 0 12px; }
+.customer-page { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; margin-top: 20px; }
+.customer-page > .stack:last-child > * { padding: 20px; }
+.customer-page li:last-child { padding-bottom: 0; border: 0; }
 .change-books { margin-top: 10px; }
 .order-actions { gap: 12px; padding: 20px; }
 .order-actions h2:focus { outline: none; }
@@ -334,8 +334,11 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
   .owner-header { position: relative; padding: 10px 12px 0; }
   .sign-out { position: absolute; top: 0; right: 4px; width: auto; min-height: 44px; margin: 0; font-size: 14px; }
   .owner-header .logo { padding: 0 4px 8px; }
-  .owner-header nav { display: flex; gap: 2px; }
-  .owner-header a { gap: 5px; min-height: 44px; padding: 0 9px; border-radius: 6px 6px 0 0; font-size: 14px; white-space: nowrap; }
+  /* Five items fit next to each other from 360 pixels, also with a two-digit number of new orders. */
+  .owner-header nav { display: flex; margin-inline: -8px; }
+  .owner-header .wide-only { display: none; }
+  .owner-header .badge { padding: 0 6px; font-size: 13px; }
+  .owner-header a { flex: none; gap: 4px; min-height: 44px; padding: 0 clamp(5px, 1.6vw, 9px); border-radius: 6px 6px 0 0; font-size: clamp(13px, 3.7vw, 14px); white-space: nowrap; }
   .owner-main { padding: 22px 16px 40px; }
   .order-filters { grid-template-columns: 1fr 1fr; }
   .order-filters .field:first-child { grid-column: 1 / -1; }
@@ -344,6 +347,8 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
   .my-orders.loading li > i { width: 74px; }
   .table .customer { text-align: right; }
   .table .highlight { margin-inline: -16px; padding-inline: 16px; background: #fff8dc; }
+  .customer-page { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .customer-page .box { padding: 18px; }
   /* The next step comes first, then the details, then the note and history. */
   .order-page { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .order-main, .order-side { display: contents; }

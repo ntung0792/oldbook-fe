@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
@@ -21,13 +20,6 @@ export function SettingsPage({ onSignedOut }: { onSignedOut: () => void }) {
       <div className="settings stack">
         {error !== undefined && <Message kind="error">{errorMessage(error)}</Message>}
         {data && <StoreForm loaded={data} />}
-        <section className="box stack">
-          <h2>Tài khoản của khách</h2>
-          <p>Tạo mật khẩu tạm khi khách quên mật khẩu, hoặc khóa tài khoản.</p>
-          <Link className="button outline" to="khach-quen-mat-khau" aria-label="Mở: Tài khoản của khách">
-            Mở
-          </Link>
-        </section>
         <PasswordForm />
         <SignOutEverywhere area="/admin" onSignedOut={onSignedOut} />
       </div>
