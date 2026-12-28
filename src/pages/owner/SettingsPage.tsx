@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
+import { SignOutEverywhere } from '../../components/SignOutEverywhere.tsx'
 import { api } from '../../lib/api.ts'
 import { formatNumber } from '../../lib/format.ts'
 import { invalidField, readAmount, useSubmit } from '../../lib/forms.ts'
@@ -12,7 +13,7 @@ import { useApi } from '../../lib/useApi.ts'
 
 type Settings = components['schemas']['OwnerSettings']
 
-export function SettingsPage() {
+export function SettingsPage({ onSignedOut }: { onSignedOut: () => void }) {
   const { data, error } = useApi<Settings>('/admin/settings')
   return (
     <>
@@ -21,13 +22,14 @@ export function SettingsPage() {
         {error !== undefined && <Message kind="error">{errorMessage(error)}</Message>}
         {data && <StoreForm loaded={data} />}
         <section className="box stack">
-          <h2>Khách quên mật khẩu</h2>
-          <p>Tạo mật khẩu tạm cho khách có tài khoản.</p>
-          <Link className="button outline" to="khach-quen-mat-khau" aria-label="Mở: Khách quên mật khẩu">
+          <h2>Tài khoản của khách</h2>
+          <p>Tạo mật khẩu tạm khi khách quên mật khẩu, hoặc khóa tài khoản.</p>
+          <Link className="button outline" to="khach-quen-mat-khau" aria-label="Mở: Tài khoản của khách">
             Mở
           </Link>
         </section>
         <PasswordForm />
+        <SignOutEverywhere area="/admin" onSignedOut={onSignedOut} />
       </div>
     </>
   )

@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { useLocation } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { SelectField, TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
 import { NewPasswordFields } from '../../components/NewPasswordFields.tsx'
 import { OtherProblem } from '../../components/OtherProblem.tsx'
+import { SignOutEverywhere } from '../../components/SignOutEverywhere.tsx'
 import { api, ApiError, type FieldError } from '../../lib/api.ts'
-import { isPhone, normalizePhone, provinces, readText } from '../../lib/checkout.ts'
+import { isPhone, normalizePhone, provinces, readText, useDelivery } from '../../lib/checkout.ts'
+import { useCustomer } from '../../lib/customer.ts'
 import { formatPhone } from '../../lib/format.ts'
 import { useSubmit } from '../../lib/forms.ts'
 import { errorMessage, fieldMessage } from '../../lib/messages.ts'
@@ -20,6 +22,9 @@ type Account = components['schemas']['Account']
 /** The tab "Thông tin tài khoản". Each part is saved on its own. */
 export function AccountPage() {
   const { data, error, reload } = useApi<Account>('/customer/account')
+  const { setSignedIn } = useCustomer()
+  const { setDelivery } = useDelivery()
+  const navigate = useNavigate()
   const state = useLocation().state as { registered?: boolean } | null
   const [notice, setNotice] = useState(state?.registered ? 'registered' : undefined)
 
@@ -60,6 +65,15 @@ export function AccountPage() {
       />
       <PhoneForm phone={data.phone} />
       <PasswordForm />
+      <SignOutEverywhere
+        area="/customer"
+        onSignedOut={async () => {
+          // The next person at this device must not see the address at checkout.
+          setDelivery(undefined)
+          await navigate('/')
+          setSignedIn(false)
+        }}
+      />
       <DeleteAccount />
     </div>
   )

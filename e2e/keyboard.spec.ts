@@ -127,7 +127,7 @@ test('a customer uses an account without a mouse', async ({ page, browser }) => 
 
   // The owner creates a temporary password, which signs the customer out.
   await press(owner, owner.getByRole('link', { name: 'Cài đặt' }))
-  await press(owner, owner.getByRole('link', { name: 'Mở: Khách quên mật khẩu' }))
+  await press(owner, owner.getByRole('link', { name: 'Mở: Tài khoản của khách' }))
   await type(owner, owner.getByLabel('Số điện thoại của khách'), phone)
   await owner.keyboard.press('Enter')
   await press(owner, owner.getByRole('button', { name: 'Tạo mật khẩu tạm' }))

@@ -14,8 +14,11 @@ import { fieldMessage } from '../../lib/messages.ts'
 type Customer = components['schemas']['FoundCustomer']
 type TemporaryPassword = components['schemas']['NewTemporaryPassword']
 
-/** The owner creates a temporary password for a customer. It exists only on this page, and is never saved. */
-export function PasswordHelpPage() {
+/**
+ * The owner finds the account of a customer, creates a temporary password for it, or disables it. The password exists
+ * only on this page, and is never saved.
+ */
+export function CustomerHelpPage() {
   const [customer, setCustomer] = useState<Customer>()
   const [password, setPassword] = useState<TemporaryPassword>()
 
@@ -41,7 +44,7 @@ export function PasswordHelpPage() {
       <p className="small">
         <Link to="/quan-ly/cai-dat">‹ Cài đặt</Link>
       </p>
-      <h1>Khách quên mật khẩu</h1>
+      <h1>Tài khoản của khách</h1>
       <p>Nhập số điện thoại của tài khoản khách cần giúp.</p>
       <form className="find-customer" onSubmit={onSubmit}>
         <TextField
@@ -59,26 +62,24 @@ export function PasswordHelpPage() {
         <button className="button">Tìm</button>
       </form>
       <OtherProblem error={error} />
-      {customer && !password && <FoundCustomer customer={customer} onCreated={setPassword} />}
+      {customer && !password && (
+        <FoundCustomer customer={customer} onChanged={setCustomer} onCreated={setPassword} />
+      )}
       {customer && password && <NewPassword customer={customer} password={password} />}
     </div>
   )
 }
 
-type FoundCustomerProps = { customer: Customer; onCreated: (password: TemporaryPassword) => void }
+type FoundCustomerProps = {
+  customer: Customer
+  onChanged: (customer: Customer) => void
+  onCreated: (password: TemporaryPassword) => void
+}
 
-function FoundCustomer({ customer, onCreated }: FoundCustomerProps) {
-  const [asking, setAsking] = useState(false)
+function FoundCustomer({ customer, onChanged, onCreated }: FoundCustomerProps) {
   const box = useRef<HTMLElement>(null)
   // Screen readers continue with the account that was found.
   useEffect(() => box.current?.focus(), [])
-  const { onSubmit, error, pending } = useSubmit(async () => {
-    onCreated(await api<TemporaryPassword>('POST', `/admin/customers/${customer.id}/temporary-password`))
-  })
-  const close = () => {
-    // Otherwise nobody would see whether the old password still works.
-    if (!pending) setAsking(false)
-  }
 
   return (
     <section className="box stack" aria-label="Tài khoản tìm thấy" ref={box} tabIndex={-1}>
@@ -93,9 +94,31 @@ function FoundCustomer({ customer, onCreated }: FoundCustomerProps) {
         </dd>
         <dt>Tạo tài khoản</dt>
         <dd>{formatDate(customer.registeredAt)}</dd>
+        <dt>Trạng thái</dt>
+        <dd>
+          <strong>{customer.disabled ? 'Đã khóa' : 'Đang hoạt động'}</strong>
+        </dd>
       </dl>
+      {!customer.disabled && <CreatePassword customer={customer} onCreated={onCreated} />}
+      <ChangeStatus customer={customer} onChanged={onChanged} />
+    </section>
+  )
+}
+
+function CreatePassword({ customer, onCreated }: Omit<FoundCustomerProps, 'onChanged'>) {
+  const [asking, setAsking] = useState(false)
+  const { onSubmit, error, pending } = useSubmit(async () => {
+    onCreated(await api<TemporaryPassword>('POST', `/admin/customers/${customer.id}/temporary-password`))
+  })
+  const close = () => {
+    // Otherwise nobody would see whether the old password still works.
+    if (!pending) setAsking(false)
+  }
+
+  return (
+    <>
       <Message kind="warning">
-        <strong>Gọi lại số {formatPhone(customer.phone)} trước khi tiếp tục.</strong>
+        <strong>Gọi lại số {formatPhone(customer.phone)} trước khi tạo mật khẩu tạm.</strong>
         <br />
         Chỉ cấp mật khẩu cho người nghe máy ở số này. Đừng gửi qua tin nhắn từ số khác.
       </Message>
@@ -120,7 +143,57 @@ function FoundCustomer({ customer, onCreated }: FoundCustomerProps) {
           </form>
         </Dialog>
       )}
-    </section>
+    </>
+  )
+}
+
+/** Disables the account, or enables it again. */
+function ChangeStatus({ customer, onChanged }: Omit<FoundCustomerProps, 'onCreated'>) {
+  const [asking, setAsking] = useState(false)
+  const { disabled } = customer
+  const action = disabled ? 'Mở khóa tài khoản' : 'Khóa tài khoản'
+  const { onSubmit, error, pending, done } = useSubmit(async () => {
+    await api('PUT', `/admin/customers/${customer.id}/status`, { disabled: !disabled })
+    setAsking(false)
+    onChanged({ ...customer, disabled: !disabled })
+  })
+  const close = () => {
+    // Otherwise nobody would see whether the account is open.
+    if (!pending) setAsking(false)
+  }
+
+  return (
+    <>
+      {done && (
+        <Message kind="success" announce>
+          <strong>{disabled ? 'Đã khóa tài khoản.' : 'Đã mở khóa tài khoản.'}</strong>
+        </Message>
+      )}
+      <button className={`button outline ${disabled ? '' : 'danger'}`} onClick={() => setAsking(true)}>
+        {action}
+      </button>
+      {asking && (
+        <Dialog title={`${action}?`} onClose={close}>
+          <form className="stack" onSubmit={onSubmit}>
+            <p>
+              {disabled
+                ? `${customer.name} có thể đăng nhập lại bằng mật khẩu cũ.`
+                : `${customer.name} bị đăng xuất ngay khỏi mọi thiết bị và không thể đăng nhập nữa.`}
+            </p>
+            {!disabled && <p>Các đơn đã đặt vẫn giữ nguyên. Khách vẫn có thể đặt hàng không cần tài khoản.</p>}
+            <OtherProblem error={error} />
+            <div className="row">
+              <button className={`button ${disabled ? '' : 'danger'}`} aria-disabled={pending}>
+                {action}
+              </button>
+              <button type="button" className="button outline" onClick={close}>
+                Quay lại
+              </button>
+            </div>
+          </form>
+        </Dialog>
+      )}
+    </>
   )
 }
 

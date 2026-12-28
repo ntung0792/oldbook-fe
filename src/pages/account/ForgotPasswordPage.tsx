@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { Message } from '../../components/Message.tsx'
+import { StoreContact } from '../../components/StoreContact.tsx'
 import { useReturnState } from '../../lib/customer.ts'
-import { formatPhone } from '../../lib/format.ts'
 import { useStore } from '../../lib/store.ts'
 
 /** The store sends no messages, so the owner helps by phone. */
@@ -14,7 +14,7 @@ export function ForgotPasswordPage() {
       <p>Tiệm sẽ giúp bạn đặt lại mật khẩu qua điện thoại:</p>
       <ol className="stack help-steps">
         <li>
-          <Contact /> và cho biết số điện thoại của tài khoản.
+          <StoreContact /> và cho biết số điện thoại của tài khoản.
         </li>
         <li>Tiệm gọi lại vào đúng số đó để chắc chắn là bạn.</li>
         <li>Bạn nhận mật khẩu tạm, dùng được trong 24 giờ.</li>
@@ -35,24 +35,4 @@ export function ForgotPasswordPage() {
       </Link>
     </div>
   )
-}
-
-/** The owner can leave the phone number and the email address empty. */
-function Contact() {
-  const { phone, email } = useStore()
-  if (phone) {
-    return (
-      <>
-        Gọi tiệm theo số <strong>{formatPhone(phone)}</strong>
-      </>
-    )
-  }
-  if (email) {
-    return (
-      <>
-        Viết cho tiệm theo địa chỉ <strong>{email}</strong>
-      </>
-    )
-  }
-  return 'Liên hệ tiệm'
 }
