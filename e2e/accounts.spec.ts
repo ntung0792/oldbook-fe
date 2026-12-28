@@ -106,7 +106,7 @@ test('the owner helps a customer who forgot the password', async ({ page, browse
   await expect(heading(page, 'Thông tin nhận hàng')).toBeVisible()
 
   await owner.reload()
-  await expect(owner.getByLabel('Số điện thoại của khách')).toBeVisible()
+  await expect(owner.getByLabel('Số điện thoại hoặc email của khách')).toBeVisible()
   await expect(owner.getByText(temporary)).toBeHidden()
 })
 

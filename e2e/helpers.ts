@@ -81,7 +81,7 @@ export async function customerSignIn(page: Page, phone: string, password: string
 /** The owner finds the account and creates a password that works once. */
 export async function createTemporaryPassword(owner: Page, phone: string) {
   await owner.goto('/quan-ly/cai-dat/khach-quen-mat-khau')
-  await owner.getByLabel('Số điện thoại của khách').fill(phone)
+  await owner.getByLabel('Số điện thoại hoặc email của khách').fill(phone)
   await owner.keyboard.press('Enter')
   await changeStatus(owner, 'Tạo mật khẩu tạm')
   return owner.getByText(/^\w{4}-\w{4}-\w{4}$/).innerText()

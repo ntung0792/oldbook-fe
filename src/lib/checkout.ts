@@ -59,7 +59,7 @@ export function fillIn(delivery: Delivery | undefined, { name, phone, address }:
   const { province, ward, street } = (entered ? delivery : address) ?? { province: '', ward: '', street: '' }
   return {
     recipientName: delivery?.recipientName || name,
-    phone: delivery?.phone || formatPhone(phone),
+    phone: delivery?.phone || formatPhone(phone ?? ''),
     province,
     ward,
     street,
