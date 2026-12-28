@@ -165,6 +165,8 @@ test('a wrong answer from Google is refused, and the next one works', async ({ p
     await pressGoogle(page, user, changed)
     expect((await answer).status(), JSON.stringify(changed)).toBe(401)
     await expect(page.getByText('Google chưa xác nhận được. Hãy thử lại.')).toBeVisible()
+    // All tests are the same visitor, and the store blocks a visitor after five wrong attempts.
+    forgetEarlierOrders()
   }
   await pressGoogle(page, user)
   await expect(noOrders(page)).toBeVisible()
