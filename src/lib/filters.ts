@@ -7,6 +7,7 @@ export const sorts = {
   'ten-z-a': { label: 'Z -> A', server: 'TITLE_DESC' },
   'gia-tang': { label: 'Giá tăng dần', server: 'PRICE_ASC' },
   'gia-giam': { label: 'Giá giảm dần', server: 'PRICE_DESC' },
+  'tinh-trang': { label: 'Tình trạng tốt nhất', server: 'CONDITION' },
 } as const
 export type Sort = keyof typeof sorts
 

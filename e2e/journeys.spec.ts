@@ -191,6 +191,13 @@ test('a customer sorts the books', async ({ page }) => {
   await expect.poll(ends).toBe('ĂDĐ')
   await expect(choice).toHaveValue('ten-a-z')
 
+  // Of the sample books in this category, only some are like new. They come first.
+  await page.goto('/?danh-muc=6')
+  await choice.selectOption('Tình trạng tốt nhất')
+  await expect(page).toHaveURL(/sap-xep=tinh-trang/)
+  await expect(page.locator('.book-card').first()).toContainText('Như mới')
+  await expect(page.locator('.book-card').last()).not.toContainText('Như mới')
+
   // Without the search. The real prices are compared, because other tests add books too.
   await page.goto('/')
   await choice.selectOption('Giá tăng dần')

@@ -129,6 +129,7 @@ test('sorts the books, and keeps the order with filters and pages', async () => 
     'Z -> A',
     'Giá tăng dần',
     'Giá giảm dần',
+    'Tình trạng tốt nhất',
   ])
   await userEvent.selectOptions(choice, 'Giá tăng dần')
   // The first page opens, and the list keeps the focus for the next choice.
