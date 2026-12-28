@@ -150,7 +150,7 @@ test('fills in the account at checkout and saves the order in it', async () => {
   await review({ 'POST /orders': place })
   expect(screen.getByText('0900 000 123')).toBeInTheDocument()
   await click('button', 'Đặt hàng')
-  expect(await screen.findByText(/Đơn này cũng có trong/)).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Đã đặt hàng' })).toBeInTheDocument()
   expect(place.mock.calls[0][0]).toMatchObject({ ...address, phone: '0900000123', forAccount: true })
 })
 
@@ -194,7 +194,6 @@ test('never turns an order into a guest order by itself', async () => {
   await waitFor(() => expect(place).toHaveBeenCalled())
   expect(place.mock.calls[0][0]).toMatchObject({ forAccount: false })
   expect(await screen.findByRole('heading', { name: 'Đã đặt hàng' })).toBeInTheDocument()
-  expect(screen.queryByText(/Đơn này cũng có trong/)).not.toBeInTheDocument()
 })
 
 test('returns to the review after signing in again', async () => {

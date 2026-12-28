@@ -171,6 +171,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .settings { max-width: 680px; margin-top: 20px; gap: 22px; }
 .settings form { gap: 22px; }
 .order-filters { display: grid; grid-template-columns: minmax(0, 1.6fr) 1fr 1fr; gap: 12px; margin: 20px 0 12px; }
+/* In line with the fields beside it, below their labels. */
+.order-filters .row { align-self: start; margin-top: 29px; }
 .order-link { font-weight: 600; }
 .table .highlight td { background: #fff8dc; }
 .outdated { margin-bottom: 16px; }
@@ -221,6 +223,10 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
 .choice small { display: block; font-size: 14px; color: var(--muted); }
 .back { margin-bottom: 12px; }
 .book-search { max-width: 480px; margin: 18px 0 8px; }
+.select-books { min-height: 44px; margin-top: 12px; }
+.select-books .choice { align-items: center; }
+.table .select { width: 24px; padding-right: 0; }
+.table .select input { display: block; width: 24px; height: 24px; margin: 0; accent-color: var(--blue); }
 .new-category { margin: 20px 0; }
 .first-steps { margin-top: 22px; }
 .optional { font-weight: 400; color: var(--muted); }
@@ -313,10 +319,10 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
   .table tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
   .table td { padding: 0; border: 0; }
   .table .full { grid-column: 1 / -1; }
-  .table.books tr { grid-template-columns: 52px 1fr auto; }
-  .table.books .cover { grid-row: 1 / 5; }
-  .table.books .title, .table.books .state { grid-column: 2 / -1; }
-  .table.books .price, .table.books .shown { grid-column: 2; }
+  .table.books tr { grid-template-columns: 24px 52px 1fr auto; }
+  .table.books .select, .table.books .cover { grid-row: 1 / 5; }
+  .table.books .title, .table.books .state { grid-column: 3 / -1; }
+  .table.books .price, .table.books .shown { grid-column: 3; }
   .table.books .price { text-align: left; }
   .table .photo { width: 52px; }
   .dialog { padding: 20px; }
@@ -343,7 +349,8 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
   .owner-header a { flex: none; gap: 4px; min-height: 44px; padding: 0 clamp(5px, 1.6vw, 9px); border-radius: 6px 6px 0 0; font-size: clamp(13px, 3.7vw, 14px); white-space: nowrap; }
   .owner-main { padding: 22px 16px 40px; }
   .order-filters { grid-template-columns: 1fr 1fr; }
-  .order-filters .field:first-child { grid-column: 1 / -1; }
+  .order-filters .field:first-child, .order-filters .row { grid-column: 1 / -1; }
+  .order-filters .row { margin-top: 0; }
   .my-orders li { grid-template-columns: minmax(0, 1fr) auto; }
   .my-orders .states { flex-direction: row; grid-column: 1 / -1; gap: 12px; align-items: center; }
   .my-orders.loading li > i { width: 74px; }

@@ -68,7 +68,7 @@ function Review({ cart, delivery, lines, firstOffer }: ReviewProps) {
         deliveryFee: offer.deliveryFee,
         forAccount: signedIn,
       })
-      await navigate(`/don-hang/${order.code}`, { replace: true, state: { forAccount: signedIn } })
+      await navigate(`/don-hang/${order.code}`, { replace: true })
       removeFromCart(...cart.map((entry) => entry.bookId))
       setDelivery(undefined)
     } catch (e) {

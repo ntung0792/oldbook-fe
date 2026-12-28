@@ -19,7 +19,7 @@ test.beforeEach(forgetEarlierOrders)
 async function tabTo(page: Page, element: Locator) {
   await expect(element).toBeVisible()
   for (const key of ['Tab', 'Shift+Tab']) {
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 120; i++) {
       if (await element.evaluate((e) => e === document.activeElement)) return
       await page.keyboard.press(key)
     }
