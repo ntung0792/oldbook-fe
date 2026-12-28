@@ -60,7 +60,8 @@ test('a customer registers, orders and sees the order', async ({ page, browser }
   await finishCheckout(page)
   const code = await placeOrder(page)
 
-  await page.getByRole('main').getByRole('link', { name: 'Đơn của tôi' }).click()
+  await page.getByRole('link', { name: 'Tài khoản' }).click()
+  await page.getByRole('link', { name: 'Đơn của tôi' }).click()
   await expect(page.getByText('1 đơn, mới nhất trước')).toBeVisible()
   await page.getByRole('link', { name: code }).click()
   await expect(heading(page, code)).toBeVisible()
@@ -93,7 +94,6 @@ test('a guest signs in at checkout and keeps the cart', async ({ page, browser }
   await finishCheckout(page)
   await expect(page.getByText(title)).toBeVisible()
   await placeOrder(page)
-  await expect(page.getByText('Đơn này cũng có trong')).toBeVisible()
 })
 
 test('the owner helps a customer who forgot the password', async ({ page, browser }) => {

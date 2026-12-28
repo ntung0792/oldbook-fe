@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router'
 import { beforeAll, expect, test, vi } from 'vitest'
@@ -99,6 +99,38 @@ test('searches and filters, but keeps the phone number out of the address', asyn
   await waitFor(() => expect(search).toHaveBeenLastCalledWith({ ...filters, page: 2 }))
   expect(screen.getByTestId('address')).not.toHaveTextContent('0900')
   expect(screen.getByLabelText('Tìm đơn')).toHaveValue('0900 000 123')
+})
+
+test('searches by date, and refuses a first day after the last one', async () => {
+  const search = vi.fn(() => ({ body: { orders: [row], total: 1, pages: 1 } }))
+  open('/quan-ly/don-hang', { 'POST /admin/orders/search': search })
+  fireEvent.change(await screen.findByLabelText('Từ ngày'), { target: { value: '2026-12-20' } })
+  fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '2026-12-19' } })
+  await userEvent.click(screen.getByRole('button', { name: 'Tìm' }))
+  expect(screen.getByLabelText('Đến ngày')).toHaveAccessibleDescription('“Đến ngày” không được trước “Từ ngày”.')
+  expect(screen.getByLabelText('Đến ngày')).toHaveFocus()
+  expect(search).toHaveBeenCalledOnce()
+
+  // The same day is fine.
+  fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '2026-12-20' } })
+  await userEvent.click(screen.getByRole('button', { name: 'Tìm' }))
+  const day = { from: '2026-12-20', to: '2026-12-20' }
+  await waitFor(() => expect(search).toHaveBeenLastCalledWith({ q: '', ...day, page: 1 }))
+  expect(screen.getByLabelText('Đến ngày')).toBeValid()
+  // The other filters keep the days.
+  await userEvent.selectOptions(screen.getByLabelText('Trạng thái đơn'), 'Đang giao')
+  await waitFor(() => expect(search).toHaveBeenLastCalledWith({ q: '', status: 'SHIPPED', ...day, page: 1 }))
+
+  await userEvent.click(screen.getByRole('link', { name: 'Bỏ lọc' }))
+  await waitFor(() => expect(search).toHaveBeenLastCalledWith({ q: '', page: 1 }))
+  expect(screen.getByLabelText('Từ ngày')).toHaveValue('')
+  expect(screen.queryByRole('link', { name: 'Bỏ lọc' })).not.toBeInTheDocument()
+})
+
+test('ignores days in the address that are not days', async () => {
+  const search = vi.fn(() => ({ body: { orders: [row], total: 1, pages: 1 } }))
+  open('/quan-ly/don-hang?tu-ngay=x&den-ngay=2026-12-20', { 'POST /admin/orders/search': search })
+  await waitFor(() => expect(search).toHaveBeenCalledWith({ q: '', to: '2026-12-20', page: 1 }))
 })
 
 test('says when there are no orders, or none that match', async () => {

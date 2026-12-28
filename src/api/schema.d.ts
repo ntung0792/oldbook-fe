@@ -564,6 +564,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/books/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["delete_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/store": {
         parameters: {
             query?: never;
@@ -1111,6 +1127,10 @@ export interface components {
             status?: "NEW" | "CONFIRMED" | "SHIPPED" | "COMPLETED" | "CANCELLED";
             /** @enum {string} */
             paymentStatus?: "UNPAID" | "PAID";
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
             /** Format: int64 */
             customerId?: number;
             /** Format: int32 */
@@ -1191,6 +1211,10 @@ export interface components {
             /** Format: int64 */
             id: number;
         };
+        BookDeletion: {
+            ids?: number[];
+            allFound?: string;
+        };
         PublicStore: {
             name: string;
             phone?: string;
@@ -1214,6 +1238,8 @@ export interface components {
             total: number;
             /** @enum {string} */
             paymentMethod: "CASH_ON_DELIVERY" | "BANK_TRANSFER";
+            /** @enum {string} */
+            paymentStatus: "UNPAID" | "PAID";
             bank?: components["schemas"]["BankDetails"];
         };
         CustomerOrderList: {
@@ -2505,6 +2531,28 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["NewBook"];
                 };
+            };
+        };
+    };
+    delete_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookDeletion"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

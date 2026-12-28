@@ -1,10 +1,20 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../../App.tsx'
 import { StoreProvider } from '../../components/StoreProvider.tsx'
 import { failure, fakeServer } from '../../test-server.ts'
+
+beforeEach(() => {
+  // jsdom does not open dialogs.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false
+  }
+})
 
 const row = {
   id: 1,
@@ -86,6 +96,65 @@ test('keeps the search when going to the next page', async () => {
   await userEvent.click(await screen.findByRole('link', { name: 'Trang sau' }))
   expect(await screen.findByText('Kim Vân Kiều')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: '2' })).toHaveAttribute('aria-current', 'page')
+})
+
+// Deleting
+
+const DELETION = 'POST /admin/books/deletion'
+const second = { ...row, id: 2, title: 'Số đỏ' }
+
+test('deletes one book after asking', async () => {
+  const post = vi.fn(() => ({ status: 204 }))
+  const server = open('sach', { [LIST]: list(row, second), [DELETION]: post })
+  await userEvent.click(await screen.findByRole('button', { name: 'Xóa Số đỏ' }))
+  const dialog = within(screen.getByRole('dialog', { name: 'Xóa “Số đỏ”?' }))
+  expect(dialog.getByText(/không thể khôi phục/)).toBeInTheDocument()
+  await userEvent.click(dialog.getByRole('button', { name: 'Không xóa' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(post).not.toHaveBeenCalled()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Xóa Số đỏ' }))
+  server[LIST] = list(row)
+  await userEvent.click(screen.getByRole('button', { name: 'Xóa sách' }))
+  expect(await screen.findByText('Đã xóa 1 tựa sách.')).toBeInTheDocument()
+  expect(post).toHaveBeenCalledExactlyOnceWith({ ids: [2] })
+  await waitFor(() => expect(screen.queryByText('Số đỏ')).not.toBeInTheDocument())
+  expect(screen.getByRole('heading', { name: 'Sách' })).toHaveFocus()
+})
+
+test('deletes the selected books, or all books on every page', async () => {
+  const post = vi.fn(() => ({ status: 204 }))
+  const page = (number: number) => `GET /admin/books?q=kim&page=${number}`
+  const server = open('sach?q=kim&trang=2', { [page(2)]: { body: { books: [row, second], total: 22, pages: 2 } }, [DELETION]: post })
+  const all = await screen.findByRole('checkbox', { name: 'Chọn tất cả 22 tựa sách' })
+  expect(screen.queryByRole('button', { name: /đã chọn/ })).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Chọn Nhà giả kim' }))
+  expect(screen.getByRole('button', { name: 'Xóa 1 tựa sách đã chọn' })).toBeInTheDocument()
+
+  // Without one book, only the others on this page are left. The other pages cannot be seen here.
+  await userEvent.click(all)
+  expect(screen.getByRole('checkbox', { name: 'Chọn Số đỏ' })).toBeChecked()
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Chọn Số đỏ' }))
+  expect(all).not.toBeChecked()
+  await userEvent.click(screen.getByRole('button', { name: 'Xóa 1 tựa sách đã chọn' }))
+  server[page(2)] = { body: { books: [second], total: 21, pages: 2 } }
+  await userEvent.click(screen.getByRole('button', { name: 'Xóa sách' }))
+  await waitFor(() => expect(post).toHaveBeenLastCalledWith({ ids: [1] }))
+
+  // This page is empty afterwards, so the first one opens.
+  server[page(1)] = list()
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Chọn tất cả 21 tựa sách' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Xóa 21 tựa sách đã chọn' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Xóa 21 tựa sách' }))
+  expect(await screen.findByText(/Không tìm thấy sách phù hợp/)).toBeInTheDocument()
+  expect(post).toHaveBeenLastCalledWith({ allFound: 'kim' })
+})
+
+test('keeps the dialog open when deleting fails', async () => {
+  open('sach', { [DELETION]: failure(500, 'INTERNAL_ERROR') })
+  await userEvent.click(await screen.findByRole('button', { name: 'Xóa Nhà giả kim' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Xóa sách' }))
+  expect(await within(screen.getByRole('dialog')).findByRole('alert')).toBeInTheDocument()
 })
 
 test('guides a new store to its first steps', async () => {
