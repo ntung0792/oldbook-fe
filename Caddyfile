@@ -4,8 +4,11 @@
 	encode
 
 	header {
-		Content-Security-Policy "default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
-		Referrer-Policy same-origin
+		# The addresses at accounts.google.com are for the button "Sign in with Google", and used only on pages that show it.
+		# Its script also writes styles and a small image into the page. Scripts inside the page stay forbidden.
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		# Google checks which site shows its button. Other sites see only the address of the store, not the page.
+		Referrer-Policy strict-origin-when-cross-origin
 		Strict-Transport-Security max-age=31536000
 		X-Content-Type-Options nosniff
 		-Server

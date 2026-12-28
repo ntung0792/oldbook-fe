@@ -19,6 +19,8 @@ export function fakeServer(answers: Answers): Answers {
   const all: Answers = {
     'GET /store': { body: demoStore },
     'GET /customer/session': { body: { signedIn: false } },
+    // Google sign-in is off, unless a test says so.
+    'GET /customer/google': { body: {} },
     'GET /admin/orders/new-count': { body: { count: 0 } },
     // Access cannot be renewed, unless a test says so.
     'POST /customer/session/refresh': failure(401, 'SIGN_IN_REQUIRED'),

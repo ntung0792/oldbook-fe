@@ -129,7 +129,7 @@ test('lets the owner create a temporary password, which is shown once', async ()
     'POST /admin/customers/search': search,
     'POST /admin/customers/7/temporary-password': create,
   })
-  await userEvent.type(await screen.findByLabelText('Số điện thoại của khách'), '0900 000 123{Enter}')
+  await userEvent.type(await screen.findByLabelText('Số điện thoại hoặc email của khách'), '0900 000 123{Enter}')
   expect(await screen.findByText('20/12/2026')).toBeInTheDocument()
   expect(search).toHaveBeenCalledWith({ phone: '0900 000 123' })
   expect(screen.getByText('Gọi lại số 0900 000 123 trước khi tạo mật khẩu tạm.')).toBeInTheDocument()
@@ -153,12 +153,12 @@ test('lets the owner create a temporary password, which is shown once', async ()
 
 test('says at the field that no account uses the number, and removes the earlier result', async () => {
   const server = open('/quan-ly/cai-dat/khach-quen-mat-khau', { 'POST /admin/customers/search': { body: customer } })
-  const phone = await screen.findByLabelText('Số điện thoại của khách')
+  const phone = await screen.findByLabelText('Số điện thoại hoặc email của khách')
   await userEvent.type(phone, '0900000123{Enter}')
   await screen.findByText(customer.name)
   server['POST /admin/customers/search'] = failure(404, 'NOT_FOUND')
   await userEvent.type(phone, '9{Enter}')
-  expect(await screen.findByText('Không có tài khoản nào dùng số này.')).toBeInTheDocument()
+  expect(await screen.findByText('Không tìm thấy tài khoản nào.')).toBeInTheDocument()
   expect(phone).toHaveFocus()
   expect(screen.queryByText(customer.name)).not.toBeInTheDocument()
 })
@@ -169,7 +169,7 @@ test('lets the owner disable an account and enable it again', async () => {
     'POST /admin/customers/search': { body: customer },
     'PUT /admin/customers/7/status': change,
   })
-  await userEvent.type(await screen.findByLabelText('Số điện thoại của khách'), '0900000123{Enter}')
+  await userEvent.type(await screen.findByLabelText('Số điện thoại hoặc email của khách'), '0900000123{Enter}')
   expect(await screen.findByText('Đang hoạt động')).toBeInTheDocument()
 
   await click('Khóa tài khoản')
@@ -196,7 +196,7 @@ test('keeps the dialog open when disabling fails', async () => {
     'POST /admin/customers/search': { body: customer },
     'PUT /admin/customers/7/status': failure(500, 'INTERNAL_ERROR'),
   })
-  await userEvent.type(await screen.findByLabelText('Số điện thoại của khách'), '0900000123{Enter}')
+  await userEvent.type(await screen.findByLabelText('Số điện thoại hoặc email của khách'), '0900000123{Enter}')
   await click('Khóa tài khoản')
   const dialog = within(screen.getByRole('dialog'))
   await userEvent.click(dialog.getByRole('button', { name: 'Khóa tài khoản' }))

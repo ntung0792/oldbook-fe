@@ -16,6 +16,7 @@ import { checkNewPassword } from '../../lib/password.ts'
 import { useApi } from '../../lib/useApi.ts'
 import { CurrentPassword } from './CurrentPassword.tsx'
 import { DeleteAccount } from './DeleteAccount.tsx'
+import { GoogleLink } from './GoogleLink.tsx'
 
 type Account = components['schemas']['Account']
 
@@ -63,8 +64,10 @@ export function AccountPage() {
           window.scrollTo(0, 0)
         }}
       />
-      <PhoneForm phone={data.phone} />
-      <PasswordForm />
+      {/* An account that was created with Google has no phone number and no password. */}
+      {data.phone && <PhoneForm phone={data.phone} />}
+      {data.phone && <PasswordForm />}
+      <GoogleLink account={data} onChanged={reload} />
       <SignOutEverywhere
         area="/customer"
         onSignedOut={async () => {
@@ -74,7 +77,7 @@ export function AccountPage() {
           setSignedIn(false)
         }}
       />
-      <DeleteAccount />
+      <DeleteAccount account={data} />
     </div>
   )
 }

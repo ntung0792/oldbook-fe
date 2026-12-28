@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/customer/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["button"];
+        put: operations["link"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/customer/account": {
         parameters: {
             query?: never;
@@ -276,6 +292,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/customer/google/unlinking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["unlink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/customer/google/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["signIn_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/customer/account/deletion": {
         parameters: {
             query?: never;
@@ -317,7 +365,7 @@ export interface paths {
         };
         get: operations["current_1"];
         put?: never;
-        post: operations["signIn_1"];
+        post: operations["signIn_2"];
         delete: operations["signOut_1"];
         options?: never;
         head?: never;
@@ -624,6 +672,10 @@ export interface components {
             currentPassword?: string;
             newPassword: string;
         };
+        GoogleLinkInput: {
+            credential: string;
+            currentPassword: string;
+        };
         AccountInput: {
             name: string;
             address?: components["schemas"]["AddressInput"];
@@ -636,13 +688,17 @@ export interface components {
         };
         Account: {
             name: string;
-            phone: string;
+            phone?: string;
             address?: components["schemas"]["Address"];
+            google?: components["schemas"]["GoogleLink"];
         };
         Address: {
             province: string;
             ward: string;
             street: string;
+        };
+        GoogleLink: {
+            email?: string;
         };
         BankDetails: {
             bankName?: string;
@@ -837,13 +893,20 @@ export interface components {
             signedIn: boolean;
             newPasswordRequired: boolean;
         };
+        GoogleUnlinkInput: {
+            currentPassword: string;
+        };
+        GoogleSignIn: {
+            credential: string;
+        };
         Registration: {
             name: string;
             phone: string;
             password: string;
         };
         AccountDeletion: {
-            currentPassword: string;
+            currentPassword?: string;
+            credential?: string;
         };
         CartInput: {
             items: components["schemas"]["CartItemInput"][];
@@ -934,13 +997,15 @@ export interface components {
             validUntil: string;
         };
         CustomerSearch: {
-            phone: string;
+            phone?: string;
+            email?: string;
         };
         FoundCustomer: {
             /** Format: int64 */
             id: number;
             name: string;
-            phone: string;
+            phone?: string;
+            googleEmail?: string;
             /** Format: date-time */
             registeredAt: string;
             disabled: boolean;
@@ -1019,6 +1084,10 @@ export interface components {
             street: string;
             deliveryNote?: string;
             bank?: components["schemas"]["BankDetails"];
+        };
+        GoogleButton: {
+            clientId?: string;
+            nonce?: string;
         };
         CategoryWithCount: {
             /** Format: int64 */
@@ -1149,6 +1218,48 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CustomerPasswordChange"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    button: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GoogleButton"];
+                };
+            };
+        };
+    };
+    link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleLinkInput"];
             };
         };
         responses: {
@@ -1667,6 +1778,52 @@ export interface operations {
             };
         };
     };
+    unlink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleUnlinkInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    signIn_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleSignIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerSession"];
+                };
+            };
+        };
+    };
     delete_1: {
         parameters: {
             query?: never;
@@ -1733,7 +1890,7 @@ export interface operations {
             };
         };
     };
-    signIn_1: {
+    signIn_2: {
         parameters: {
             query?: never;
             header?: never;

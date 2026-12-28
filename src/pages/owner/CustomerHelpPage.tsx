@@ -7,6 +7,7 @@ import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
 import { OtherProblem } from '../../components/OtherProblem.tsx'
 import { api, ApiError } from '../../lib/api.ts'
+import { readText } from '../../lib/checkout.ts'
 import { formatDate, formatDateTime, formatPhone } from '../../lib/format.ts'
 import { invalidField, useSubmit } from '../../lib/forms.ts'
 import { fieldMessage } from '../../lib/messages.ts'
@@ -25,10 +26,13 @@ export function CustomerHelpPage() {
   const { onSubmit, error } = useSubmit(async (values) => {
     setCustomer(undefined)
     setPassword(undefined)
+    const entered = readText(values, 'customer')
+    if (!entered) throw invalidField('customer', 'REQUIRED')
     try {
-      setCustomer(await api<Customer>('POST', '/admin/customers/search', { phone: values.get('phone') }))
+      const search = entered.includes('@') ? { email: entered } : { phone: entered }
+      setCustomer(await api<Customer>('POST', '/admin/customers/search', search))
     } catch (e) {
-      throw e instanceof ApiError && e.code === 'NOT_FOUND' ? invalidField('phone', 'NOT_FOUND') : e
+      throw e instanceof ApiError && e.code === 'NOT_FOUND' ? invalidField('customer', 'NOT_FOUND') : e
     }
   })
 
@@ -45,18 +49,17 @@ export function CustomerHelpPage() {
         <Link to="/quan-ly/cai-dat">‹ Cài đặt</Link>
       </p>
       <h1>Tài khoản của khách</h1>
-      <p>Nhập số điện thoại của tài khoản khách cần giúp.</p>
+      <p>Nhập số điện thoại của khách, hoặc email nếu khách đăng nhập bằng Google.</p>
       <form className="find-customer" onSubmit={onSubmit}>
         <TextField
-          label="Số điện thoại của khách"
-          name="phone"
-          type="tel"
+          label="Số điện thoại hoặc email của khách"
+          name="customer"
           autoComplete="off"
-          maxLength={100}
+          maxLength={320}
           placeholder="Ví dụ: 0900 000 123"
-          error={fieldMessage(error, 'phone', {
-            REQUIRED: 'Nhập số điện thoại.',
-            NOT_FOUND: 'Không có tài khoản nào dùng số này.',
+          error={fieldMessage(error, 'customer', {
+            REQUIRED: 'Nhập số điện thoại hoặc email.',
+            NOT_FOUND: 'Không tìm thấy tài khoản nào.',
           })}
         />
         <button className="button">Tìm</button>
@@ -90,8 +93,16 @@ function FoundCustomer({ customer, onChanged, onCreated }: FoundCustomerProps) {
         </dd>
         <dt>Điện thoại</dt>
         <dd>
-          <strong>{formatPhone(customer.phone)}</strong>
+          <strong>{customer.phone ? formatPhone(customer.phone) : 'Không có'}</strong>
         </dd>
+        {customer.googleEmail && (
+          <>
+            <dt>Google</dt>
+            <dd>
+              <strong>{customer.googleEmail}</strong>
+            </dd>
+          </>
+        )}
         <dt>Tạo tài khoản</dt>
         <dd>{formatDate(customer.registeredAt)}</dd>
         <dt>Trạng thái</dt>
@@ -99,13 +110,18 @@ function FoundCustomer({ customer, onChanged, onCreated }: FoundCustomerProps) {
           <strong>{customer.disabled ? 'Đã khóa' : 'Đang hoạt động'}</strong>
         </dd>
       </dl>
-      {!customer.disabled && <CreatePassword customer={customer} onCreated={onCreated} />}
+      {customer.phone && !customer.disabled && (
+        <CreatePassword customer={customer} phone={customer.phone} onCreated={onCreated} />
+      )}
+      {!customer.phone && <Message>Khách này đăng nhập bằng Google, nên không có mật khẩu để đặt lại.</Message>}
       <ChangeStatus customer={customer} onChanged={onChanged} />
     </section>
   )
 }
 
-function CreatePassword({ customer, onCreated }: Omit<FoundCustomerProps, 'onChanged'>) {
+type CreatePasswordProps = Omit<FoundCustomerProps, 'onChanged'> & { phone: string }
+
+function CreatePassword({ customer, phone, onCreated }: CreatePasswordProps) {
   const [asking, setAsking] = useState(false)
   const { onSubmit, error, pending } = useSubmit(async () => {
     onCreated(await api<TemporaryPassword>('POST', `/admin/customers/${customer.id}/temporary-password`))
@@ -118,7 +134,7 @@ function CreatePassword({ customer, onCreated }: Omit<FoundCustomerProps, 'onCha
   return (
     <>
       <Message kind="warning">
-        <strong>Gọi lại số {formatPhone(customer.phone)} trước khi tạo mật khẩu tạm.</strong>
+        <strong>Gọi lại số {formatPhone(phone)} trước khi tạo mật khẩu tạm.</strong>
         <br />
         Chỉ cấp mật khẩu cho người nghe máy ở số này. Đừng gửi qua tin nhắn từ số khác.
       </Message>
@@ -177,7 +193,7 @@ function ChangeStatus({ customer, onChanged }: Omit<FoundCustomerProps, 'onCreat
           <form className="stack" onSubmit={onSubmit}>
             <p>
               {disabled
-                ? `${customer.name} có thể đăng nhập lại bằng mật khẩu cũ.`
+                ? `${customer.name} có thể đăng nhập lại như trước.`
                 : `${customer.name} bị đăng xuất ngay khỏi mọi thiết bị và không thể đăng nhập nữa.`}
             </p>
             {!disabled && <p>Các đơn đã đặt vẫn giữ nguyên. Khách vẫn có thể đặt hàng không cần tài khoản.</p>}
