@@ -30,7 +30,7 @@ function open(path: string, answers: Parameters<typeof fakeServer>[0] = {}, stor
 const click = async (name: string) => userEvent.click(await screen.findByRole('button', { name }))
 
 async function signIn() {
-  await userEvent.type(await screen.findByLabelText('Số điện thoại'), '0900 000 123')
+  await userEvent.type(await screen.findByLabelText('Số điện thoại / Email / Nick name'), '0900 000 123')
   await userEvent.type(screen.getByLabelText('Mật khẩu'), 'k7qm4xtr9whd')
   await click('Đăng nhập')
 }

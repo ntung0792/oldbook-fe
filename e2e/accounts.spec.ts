@@ -10,6 +10,7 @@ import {
   lookUp,
   newPhone,
   newTitle,
+  OWNER,
   placeOrder,
   register,
   setNewPassword,
@@ -20,6 +21,11 @@ import { test } from './test.ts'
 test.beforeEach(forgetEarlierOrders)
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { name, exact: true })
+
+async function signOut(page: Page) {
+  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Đăng nhập' })).toBeVisible()
+}
 
 /** Fills in what the account does not know, and goes to the last step. */
 async function finishCheckout(page: Page) {
@@ -198,7 +204,7 @@ test('a customer sees nothing of another customer or of the owner', async ({ pag
   await expect(heading(page, 'Không tìm thấy đơn hàng')).toBeVisible()
   await expect(page.getByText(title)).toBeHidden()
 
-  await page.getByRole('contentinfo').getByRole('link', { name: 'Dành cho chủ tiệm' }).click()
+  await page.goto('/quan-ly')
   await expect(heading(page, 'Đăng nhập quản lý')).toBeVisible()
   await page.goto(`/quan-ly/don-hang/${code}`)
   await expect(heading(page, 'Đăng nhập quản lý')).toBeVisible()
@@ -207,4 +213,48 @@ test('a customer sees nothing of another customer or of the owner', async ({ pag
   for (const address of [`orders/${code}`, 'settings', 'books']) {
     expect((await page.request.get(`/api/admin/${address}`)).status(), address).toBe(401)
   }
+})
+
+test('a customer signs in with a phone number, an email address and a nickname', async ({ page }) => {
+  const phone = newPhone()
+  const name = `mot.${phone}`
+  await page.goto('/dang-ky')
+  await page.getByLabel('Họ tên').fill('Nguyễn Thị Mẫu')
+  await page.getByLabel('Số điện thoại').fill(phone)
+  await page.getByLabel('Email').fill(`${name}@example.com`)
+  await page.getByLabel('Nick name').fill(name)
+  await page.getByLabel('Mật khẩu', { exact: true }).fill(CUSTOMER_PASSWORD)
+  await page.getByLabel('Nhập lại mật khẩu').fill(CUSTOMER_PASSWORD)
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Đã tạo tài khoản.')).toBeVisible()
+  for (const entered of [phone, `${name}@EXAMPLE.com`, name.toUpperCase()]) {
+    await signOut(page)
+    await page.goto('/dang-nhap')
+    await customerSignIn(page, entered, CUSTOMER_PASSWORD)
+    await expect(heading(page, 'Tài khoản')).toBeVisible()
+  }
+
+  await page.goto('/tai-khoan')
+  const names = page.locator('form').filter({ hasText: 'Email và nick name' })
+  await names.getByLabel('Nick name').fill(`${name}-moi`)
+  await names.getByLabel('Mật khẩu hiện tại').fill(CUSTOMER_PASSWORD)
+  await names.getByRole('button', { name: 'Lưu email và nick name' }).click()
+  await expect(page.getByText('Đã lưu email và nick name.')).toBeVisible()
+  await signOut(page)
+  await page.goto('/dang-nhap')
+  await customerSignIn(page, name, CUSTOMER_PASSWORD)
+  await expect(page.getByText('Thông tin đăng nhập không đúng.')).toBeVisible()
+  await customerSignIn(page, `${name}-moi`, CUSTOMER_PASSWORD)
+  await expect(heading(page, 'Tài khoản')).toBeVisible()
+})
+
+test('the owner signs in on the same page with "Vào trang admin"', async ({ page }) => {
+  await page.goto('/dang-nhap')
+  await expect(page.getByRole('contentinfo').getByRole('link')).toHaveCount(0)
+  await page.getByLabel('Vào trang admin').check()
+  await page.getByLabel('Tên đăng nhập').fill(OWNER.username)
+  await page.getByLabel('Mật khẩu').fill(OWNER.password)
+  await page.getByRole('button', { name: 'Đăng nhập' }).click()
+  await expect(heading(page, 'Đơn hàng')).toBeVisible()
+  await expect(page).toHaveURL(/\/quan-ly\/don-hang$/)
 })

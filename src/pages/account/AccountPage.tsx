@@ -5,6 +5,7 @@ import { SelectField, TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
 import { NewPasswordFields } from '../../components/NewPasswordFields.tsx'
 import { OtherProblem } from '../../components/OtherProblem.tsx'
+import { checkSignInNames, SignInNameFields } from '../../components/SignInNameFields.tsx'
 import { SignOutEverywhere } from '../../components/SignOutEverywhere.tsx'
 import { api, ApiError, type FieldError } from '../../lib/api.ts'
 import { isPhone, normalizePhone, provinces, readText, useDelivery } from '../../lib/checkout.ts'
@@ -14,6 +15,7 @@ import { useSubmit } from '../../lib/forms.ts'
 import { errorMessage, fieldMessage } from '../../lib/messages.ts'
 import { checkNewPassword } from '../../lib/password.ts'
 import { useApi } from '../../lib/useApi.ts'
+import { CreatePassword } from './CreatePassword.tsx'
 import { CurrentPassword } from './CurrentPassword.tsx'
 import { DeleteAccount } from './DeleteAccount.tsx'
 import { GoogleLink } from './GoogleLink.tsx'
@@ -50,6 +52,11 @@ export function AccountPage() {
           <strong>Đã lưu thông tin.</strong>
         </Message>
       )}
+      {notice === 'password' && (
+        <Message kind="success" announce>
+          <strong>Đã tạo mật khẩu.</strong> Từ nay bạn đăng nhập được bằng Google hoặc bằng mật khẩu.
+        </Message>
+      )}
       {notice === 'registered' && !data.address && (
         <Message kind="success" announce>
           <strong>Đã tạo tài khoản.</strong> Thêm địa chỉ để lần sau đặt hàng nhanh hơn.
@@ -65,8 +72,22 @@ export function AccountPage() {
         }}
       />
       {/* An account that was created with Google has no phone number to sign in with, and no password. */}
-      {data.phone && <PhoneForm phone={data.phone} />}
-      {data.phone && <PasswordForm />}
+      {data.phone ? (
+        <>
+          <PhoneForm phone={data.phone} />
+          <NamesForm account={data} />
+          <PasswordForm />
+        </>
+      ) : (
+        <CreatePassword
+          account={data}
+          onCreated={() => {
+            setNotice('password')
+            reload()
+            window.scrollTo(0, 0)
+          }}
+        />
+      )}
       <GoogleLink account={data} onChanged={reload} />
       <SignOutEverywhere
         area="/customer"
@@ -224,6 +245,42 @@ function PhoneForm({ phone }: { phone: string }) {
       )}
       <button className="button outline" aria-disabled={pending}>
         Đổi số điện thoại
+      </button>
+    </form>
+  )
+}
+
+function NamesForm({ account }: { account: Account }) {
+  const { onSubmit, error, pending, done } = useSubmit(async (values, form) => {
+    const email = readText(values, 'email')
+    const nickname = readText(values, 'nickname')
+    const currentPassword = values.get('currentPassword')
+    const errors = checkSignInNames(email, nickname)
+    if (!currentPassword) errors.push({ field: 'currentPassword', code: 'REQUIRED' })
+    if (errors.length > 0) throw new ApiError(400, 'INVALID_INPUT', errors)
+    await api('PUT', '/customer/names', {
+      email: email || undefined,
+      nickname: nickname || undefined,
+      currentPassword,
+    })
+    // The new names stay in their fields.
+    form.querySelector<HTMLInputElement>('[name=currentPassword]')!.value = ''
+  })
+
+  return (
+    <form className="box stack" onSubmit={onSubmit}>
+      <h2>Email và nick name</h2>
+      <p>Bạn có thể đăng nhập bằng số điện thoại, email hoặc nick name, với cùng một mật khẩu.</p>
+      <SignInNameFields email={account.email} nickname={account.nickname} error={error} />
+      <CurrentPassword error={error} />
+      <OtherProblem error={error} />
+      {done && (
+        <Message kind="success" announce>
+          <strong>Đã lưu email và nick name.</strong>
+        </Message>
+      )}
+      <button className="button outline" aria-disabled={pending}>
+        Lưu email và nick name
       </button>
     </form>
   )

@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router'
 import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
 import { NewPasswordFields } from '../../components/NewPasswordFields.tsx'
+import { checkSignInNames, SignInNameFields } from '../../components/SignInNameFields.tsx'
 import { api, ApiError, type FieldError } from '../../lib/api.ts'
 import { isPhone, normalizePhone, readText } from '../../lib/checkout.ts'
 import { useCustomer, useReturnPage, useReturnState } from '../../lib/customer.ts'
@@ -28,14 +29,18 @@ function RegisterForm({ onRegistered }: { onRegistered: () => void }) {
   const { onSubmit, error, pending } = useSubmit(async (values) => {
     const name = readText(values, 'name')
     const phone = normalizePhone(readText(values, 'phone'))
+    const email = readText(values, 'email')
+    const nickname = readText(values, 'nickname')
     const password = String(values.get('newPassword'))
     const errors: FieldError[] = []
     if (name.length < 2 || name.length > 100) errors.push({ field: 'name', code: 'LENGTH' })
     if (!isPhone(phone)) errors.push({ field: 'phone', code: 'INVALID' })
+    errors.push(...checkSignInNames(email, nickname))
     errors.push(...checkNewPassword(password, String(values.get('repeated'))))
     if (errors.length > 0) throw new ApiError(400, 'INVALID_INPUT', errors)
 
-    await api('POST', '/customer/account', { name, phone, password }).catch((e: unknown) => {
+    const account = { name, phone, email: email || undefined, nickname: nickname || undefined, password }
+    await api('POST', '/customer/account', account).catch((e: unknown) => {
       throw withNewPassword(e)
     })
     onRegistered()
@@ -72,10 +77,11 @@ function RegisterForm({ onRegistered }: { onRegistered: () => void }) {
           })}
           {...state}
         />
+        <SignInNameFields error={error} {...state} />
         <NewPasswordFields label="Mật khẩu" error={error} {...state} />
         <p className="muted small">
-          Tiệm lưu họ tên, số điện thoại và địa chỉ bạn nhập để bạn đăng nhập và đặt hàng. Bạn có thể xóa tài khoản bất
-          cứ lúc nào.
+          Tiệm lưu họ tên, số điện thoại, email, nick name và địa chỉ bạn nhập để bạn đăng nhập và đặt hàng. Bạn có thể
+          xóa tài khoản bất cứ lúc nào.
         </p>
         <button className="button wide" disabled={blocked} aria-disabled={pending}>
           {pending ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}

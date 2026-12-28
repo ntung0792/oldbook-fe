@@ -53,7 +53,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .search button { display: grid; place-items: center; border: 0; border-radius: 0 6px 6px 0; padding: 0 16px; background: var(--yellow); cursor: pointer; }
 .site-footer { background: var(--deep-blue); color: #fff; font-size: 15px; }
 .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 48px; padding-block: 28px; }
-.site-footer .owner-link { margin-left: auto; color: #fff; }
 
 /* Catalogue */
 .catalogue { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 40px; }
@@ -137,6 +136,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
 /* Google's button is 40 pixels high. The space is kept while it loads. */
 .google-button { min-height: 44px; }
+.google-sign-in [inert] { opacity: 0.4; }
 .google-sign-in .google-button { display: grid; justify-items: center; }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 14px 0 26px; border-bottom: 1.5px solid var(--line); }
 .tabs a { display: inline-flex; align-items: center; min-height: 46px; margin-bottom: -1.5px; border-bottom: 3px solid transparent; color: var(--ink); text-decoration: none; }
@@ -325,7 +325,6 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
   .site-header .icon-link { justify-content: center; min-width: 44px; }
   .icon-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .tabs { column-gap: 18px; }
-  .site-footer .owner-link { margin-left: 0; }
   .search { max-width: none; }
   .logo { overflow: hidden; font-size: 18px; text-overflow: ellipsis; }
   .confirmation .box, .found-order .box { padding: 18px; }

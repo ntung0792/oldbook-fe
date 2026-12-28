@@ -78,7 +78,7 @@ const click = async (role: 'button' | 'link', name: string) =>
   userEvent.click(await screen.findByRole(role, { name }))
 
 async function signIn() {
-  await userEvent.type(await screen.findByLabelText('Số điện thoại'), '0900000123')
+  await userEvent.type(await screen.findByLabelText('Số điện thoại / Email / Nick name'), '0900000123')
   await userEvent.type(screen.getByLabelText('Mật khẩu'), 'mat khau cua mau')
   await userEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }))
 }

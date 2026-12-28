@@ -127,7 +127,7 @@ test('an account from Google is deleted only by the same Google account', async 
   const user = newGoogleUser()
   await page.goto('/dang-ky')
   await pressGoogle(page, user)
-  await expect(page.getByText('tài khoản này không có mật khẩu')).toBeVisible()
+  await expect(page.getByText('Tài khoản này chưa có mật khẩu')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Đổi mật khẩu' })).toBeHidden()
 
   await page.getByRole('button', { name: 'Xóa tài khoản' }).click()
@@ -202,4 +202,33 @@ test('phone sign-in works when Google cannot be reached, or is switched off', as
   await customerSignIn(page, phone, CUSTOMER_PASSWORD)
   await expect(noOrders(page)).toBeVisible()
   expect(new Set(requests)).toEqual(new Set(['localhost']))
+})
+
+test('Google and a password open the same account', async ({ page, browser }) => {
+  const other = await (await browser.newContext()).newPage()
+  const user = newGoogleUser()
+  const phone = newPhone()
+  await page.goto('/dang-ky')
+  await pressGoogle(page, user)
+  await page.getByRole('button', { name: 'Tạo mật khẩu' }).click()
+  const dialog = page.getByRole('dialog')
+  await pressGoogle(page, user)
+  await expect(dialog.getByText('Google đã xác nhận.')).toBeVisible()
+  await dialog.getByLabel('Số điện thoại đăng nhập').fill(phone)
+  await dialog.getByLabel('Mật khẩu', { exact: true }).fill(CUSTOMER_PASSWORD)
+  await dialog.getByLabel('Nhập lại mật khẩu').fill(CUSTOMER_PASSWORD)
+  await dialog.getByRole('button', { name: 'Lưu mật khẩu' }).click()
+  await expect(page.getByText('Đã tạo mật khẩu.')).toBeVisible()
+
+  for (const name of [phone, user.email]) {
+    await other.goto('/dang-nhap')
+    await customerSignIn(other, name, CUSTOMER_PASSWORD)
+    await expect(noOrders(other)).toBeVisible()
+    await other.goto('/tai-khoan')
+    await expect(other.getByText(user.email)).toBeVisible()
+    await signOut(other)
+  }
+  await other.goto('/dang-nhap')
+  await pressGoogle(other, user)
+  await expect(noOrders(other)).toBeVisible()
 })

@@ -1,4 +1,5 @@
-import { Link, Navigate } from 'react-router'
+import { useState } from 'react'
+import { Link, Navigate, useNavigate } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
@@ -25,11 +26,23 @@ export function SignInForm() {
 function PasswordForm() {
   const { ended, setSession } = useCustomer()
   const returnState = useReturnState()
-  const { onSubmit, error, pending } = useSubmit(async (values) => {
-    setSession(
-      await api<components['schemas']['CustomerSession']>('POST', '/customer/session', Object.fromEntries(values)),
-    )
+  const navigate = useNavigate()
+  const [admin, setAdmin] = useState(false)
+  const [sentAsAdmin, setSentAsAdmin] = useState(false)
+  const submit = useSubmit(async (values) => {
+    const login = values.get('login')
+    const password = values.get('password')
+    setSentAsAdmin(admin)
+    if (admin) {
+      await api('POST', '/admin/session', { username: login, password })
+      await navigate('/quan-ly')
+    } else {
+      setSession(await api<components['schemas']['CustomerSession']>('POST', '/customer/session', { login, password }))
+    }
   })
+  const { onSubmit, pending } = submit
+  // A problem of one kind of sign-in says nothing about the other.
+  const error = sentAsAdmin === admin ? submit.error : undefined
   const blocked = error instanceof ApiError && error.code === 'TOO_MANY_ATTEMPTS'
   const state = { disabled: blocked, readOnly: pending }
 
@@ -46,12 +59,17 @@ function PasswordForm() {
         )}
         <SignInProblem error={error} />
         <TextField
-          label="Số điện thoại"
-          name="phone"
-          type="tel"
+          label={admin ? 'Tên đăng nhập' : 'Số điện thoại / Email / Nick name'}
+          name="login"
           autoComplete="username"
-          maxLength={100}
-          error={fieldMessage(error, 'phone', { REQUIRED: 'Nhập số điện thoại.' })}
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={254}
+          error={
+            admin
+              ? fieldMessage(error, 'username', { REQUIRED: 'Nhập tên đăng nhập.' })
+              : fieldMessage(error, 'login', { REQUIRED: 'Nhập số điện thoại, email hoặc nick name.' })
+          }
           {...state}
         />
         <TextField
@@ -63,22 +81,37 @@ function PasswordForm() {
           error={fieldMessage(error, 'password', { REQUIRED: 'Nhập mật khẩu.' })}
           {...state}
         />
+        <label className="choice">
+          <input
+            type="checkbox"
+            checked={admin}
+            // Changing it while a request is running would mix up the answer.
+            disabled={pending}
+            onChange={(event) => setAdmin(event.target.checked)}
+          />
+          Vào trang admin
+        </label>
         <button className="button wide" disabled={blocked} aria-disabled={pending}>
           {pending ? 'Đang đăng nhập…' : 'Đăng nhập'}
         </button>
       </form>
-      <GoogleSignIn text="signin_with" />
-      <p>
-        <Link to="/quen-mat-khau" state={returnState}>
-          Quên mật khẩu?
-        </Link>
-      </p>
-      <p>
-        Chưa có tài khoản?{' '}
-        <Link to="/dang-ky" state={returnState}>
-          Tạo tài khoản
-        </Link>
-      </p>
+      <GoogleSignIn text="signin_with" disabled={admin} />
+      {/* These are for customers. */}
+      {!admin && (
+        <>
+          <p>
+            <Link to="/quen-mat-khau" state={returnState}>
+              Quên mật khẩu?
+            </Link>
+          </p>
+          <p>
+            Chưa có tài khoản?{' '}
+            <Link to="/dang-ky" state={returnState}>
+              Tạo tài khoản
+            </Link>
+          </p>
+        </>
+      )}
     </div>
   )
 }

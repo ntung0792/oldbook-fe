@@ -59,6 +59,10 @@ function CustomerView({ loaded }: { loaded: Customer }) {
             <dl className="details">
               <dt>Điện thoại</dt>
               <dd>{phone ? formatPhone(phone) : 'Không có'}</dd>
+              <dt>Email</dt>
+              <dd>{customer.email ?? 'Chưa lưu'}</dd>
+              <dt>Nick name</dt>
+              <dd>{customer.nickname ?? 'Chưa đặt'}</dd>
               <dt>Google</dt>
               <dd>{customer.googleLinked ? (customer.googleEmail ?? 'Đã liên kết') : 'Chưa liên kết'}</dd>
               <dt>Địa chỉ</dt>

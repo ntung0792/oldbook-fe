@@ -12,7 +12,7 @@ export type Recipient = {
   phone: string
   /**
    * Optional. Empty when a signed-in customer wants no emails. Undefined when a guest left it empty, so signing in can
-   * still fill it in, or when the page did not ask. The server then uses the address of the Google account.
+   * still fill it in, or when the page did not ask. The server then uses the address of the account or of Google.
    */
   email?: string
   province: string
@@ -61,7 +61,7 @@ export const readDelivery = (values: FormData): Delivery => ({
 
 /** Fills in what the customer has not entered yet. The address is one whole, so it is never mixed from two places. */
 export function fillIn(delivery: Delivery | undefined, account: Account): Delivery {
-  const { name, address, google } = account
+  const { name, address } = account
   const phone = account.phone ?? account.contactPhone ?? ''
   const entered = delivery?.province || delivery?.ward || delivery?.street
   const { province, ward, street } = (entered ? delivery : address) ?? { province: '', ward: '', street: '' }
@@ -69,7 +69,7 @@ export function fillIn(delivery: Delivery | undefined, account: Account): Delive
     recipientName: delivery?.recipientName || name,
     phone: delivery?.phone || formatPhone(phone),
     // A signed-in customer who removed the address does not get it back.
-    email: delivery?.email ?? google?.email ?? '',
+    email: delivery?.email ?? account.email ?? account.google?.email ?? '',
     province,
     ward,
     street,
@@ -85,7 +85,7 @@ export const normalizePhone = (phone: string) => phone.replace(/[\s.]/g, '').rep
 export const isPhone = (phone: string) => /^0[35789]\d{8}$/.test(phone)
 
 /** Whether the text looks like an email address. The server checks the same. */
-const isEmail = (email: string) =>
+export const isEmail = (email: string) =>
   email.length <= 254 && /^[\w%+'-]+(\.[\w%+'-]+)*@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/.test(email)
 
 /** Checks the same rules as the server, so mistakes are shown before the second step. */

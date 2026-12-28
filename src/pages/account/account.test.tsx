@@ -44,7 +44,7 @@ const button = (name: string) => screen.getByRole('button', { name })
 const address = () => screen.getByTestId('address').textContent
 
 async function signIn() {
-  await userEvent.type(await screen.findByLabelText('Số điện thoại'), '0900 000 123')
+  await userEvent.type(await screen.findByLabelText('Số điện thoại / Email / Nick name'), '0900 000 123')
   await userEvent.type(screen.getByLabelText('Mật khẩu'), 'sách cũ hay')
   await userEvent.click(button('Đăng nhập'))
 }
@@ -78,7 +78,7 @@ test('returns to the page the customer came from after signing in', async () => 
   await userEvent.click(screen.getAllByRole('link', { name: 'Đăng nhập' })[1])
   await signIn()
   await waitFor(() => expect(address()).toBe('/?q=abc'))
-  expect(answer).toHaveBeenCalledWith({ phone: '0900 000 123', password: 'sách cũ hay' })
+  expect(answer).toHaveBeenCalledWith({ login: '0900 000 123', password: 'sách cũ hay' })
   expect(screen.getByRole('link', { name: 'Tài khoản' })).toBeInTheDocument()
 })
 
@@ -98,7 +98,7 @@ test('explains a failed sign-in and keeps the phone number', async () => {
   open('/dang-nhap', { 'POST /customer/session': failure(401, 'SIGN_IN_FAILED') })
   await signIn()
   expect(await screen.findByRole('alert')).toHaveTextContent('Thông tin đăng nhập không đúng.')
-  expect(screen.getByLabelText('Số điện thoại')).toHaveValue('0900 000 123')
+  expect(screen.getByLabelText('Số điện thoại / Email / Nick name')).toHaveValue('0900 000 123')
 })
 
 test('blocks the sign-in form after too many failures', async () => {
@@ -132,6 +132,8 @@ test('names every mistake before sending anything', async () => {
 
 test.each([
   ['phone', 'PHONE_TAKEN', 'Số điện thoại', /Số này đã có tài khoản/],
+  ['email', 'EMAIL_TAKEN', 'Email (không bắt buộc)', /Email này đã có tài khoản/],
+  ['nickname', 'NICKNAME_TAKEN', 'Nick name (không bắt buộc)', /Nick name này đã có người dùng/],
   ['password', 'TOO_COMMON', 'Mật khẩu', /quá dễ đoán/],
 ])('explains at the field when the server refuses the %s', async (field, code, label, message) => {
   open('/dang-ky', { 'POST /customer/account': failure(400, 'INVALID_INPUT', [{ field, code }]) })
@@ -193,4 +195,62 @@ test('forgets the delivery details but not the cart when the customer signs out'
   await userEvent.click(screen.getByRole('link', { name: 'Giỏ hàng 1' }))
   await userEvent.click(await screen.findByRole('link', { name: 'Tiến hành đặt hàng' }))
   expect(await screen.findByLabelText('Họ tên người nhận')).toHaveValue('')
+})
+
+test('registers with an email address and a nickname, and checks both first', async () => {
+  const answer = vi.fn(() => signedIn)
+  open('/dang-ky', { 'POST /customer/account': answer })
+  const email = await screen.findByLabelText('Email (không bắt buộc)')
+  const nickname = screen.getByLabelText('Nick name (không bắt buộc)')
+  await userEvent.type(email, 'mau@example')
+  await userEvent.type(nickname, 'mọt sách')
+  await register()
+  expect(email).toHaveAccessibleDescription(/Email chưa đúng/)
+  expect(nickname).toHaveAccessibleDescription(/Từ 3 đến 30 ký tự/)
+  expect(answer).not.toHaveBeenCalled()
+
+  await userEvent.clear(email)
+  await userEvent.type(email, 'mau@example.com')
+  await userEvent.clear(nickname)
+  await userEvent.type(nickname, 'mot.sach')
+  await userEvent.click(button('Tạo tài khoản'))
+  await waitFor(() => expect(address()).toBe('/tai-khoan'))
+  expect(answer).toHaveBeenCalledExactlyOnceWith({
+    name: 'Nguyễn Thị Mẫu',
+    phone: '0900000123',
+    email: 'mau@example.com',
+    nickname: 'mot.sach',
+    password: 'sách cũ hay',
+  })
+})
+
+test('signs the owner in with "Vào trang admin"', async () => {
+  const owner = vi.fn(() => ({ status: 204 }))
+  const customer = vi.fn(() => signedIn)
+  open('/dang-nhap', {
+    'POST /admin/session': owner,
+    'POST /customer/session': customer,
+    'GET /admin/session': { body: { username: 'chutiem' } },
+  })
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Vào trang admin' }))
+  expect(screen.queryByRole('link', { name: 'Quên mật khẩu?' })).not.toBeInTheDocument()
+  await userEvent.type(screen.getByLabelText('Tên đăng nhập'), 'chutiem')
+  await userEvent.type(screen.getByLabelText('Mật khẩu'), 'mật khẩu của tiệm')
+  await userEvent.click(button('Đăng nhập'))
+  await waitFor(() => expect(address()).toMatch(/^\/quan-ly/))
+  expect(owner).toHaveBeenCalledExactlyOnceWith({ username: 'chutiem', password: 'mật khẩu của tiệm' })
+  expect(customer).not.toHaveBeenCalled()
+})
+
+test('keeps the problems of customers and the owner apart', async () => {
+  open('/dang-nhap', { 'POST /admin/session': failure(429, 'TOO_MANY_ATTEMPTS') })
+  const admin = await screen.findByRole('checkbox', { name: 'Vào trang admin' })
+  await userEvent.click(admin)
+  await userEvent.type(screen.getByLabelText('Tên đăng nhập'), 'chutiem')
+  await userEvent.type(screen.getByLabelText('Mật khẩu'), 'sai')
+  await userEvent.click(button('Đăng nhập'))
+  await waitFor(() => expect(button('Đăng nhập')).toBeDisabled())
+  await userEvent.click(admin)
+  expect(button('Đăng nhập')).toBeEnabled()
+  expect(screen.queryByText('Đăng nhập sai quá nhiều lần.')).not.toBeInTheDocument()
 })
