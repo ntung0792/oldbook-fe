@@ -9,9 +9,14 @@ import { TextField } from './Field.tsx'
 
 export type Category = components['schemas']['CategoryWithCount']
 
-type FilterFormProps = { categories: Category[]; filters: Filters; onApply: (filters: Filters) => void }
+type FilterFormProps = {
+  categories: Category[]
+  filters: Filters
+  onApply: (filters: Filters) => void
+  onClear: () => void
+}
 
-export function FilterForm({ categories, filters, onApply }: FilterFormProps) {
+export function FilterForm({ categories, filters, onApply, onClear }: FilterFormProps) {
   const { onSubmit, error } = useSubmit(async (values) => {
     onApply({
       search: filters.search,
@@ -75,7 +80,12 @@ export function FilterForm({ categories, filters, onApply }: FilterFormProps) {
           />
         </div>
       </fieldset>
-      <button className="button wide">Áp dụng bộ lọc</button>
+      <div className="filter-buttons">
+        <button className="button small">Áp dụng bộ lọc</button>
+        <button type="button" className="button outline small" onClick={onClear}>
+          Bỏ lọc
+        </button>
+      </div>
     </form>
   )
 }

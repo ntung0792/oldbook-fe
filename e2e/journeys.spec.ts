@@ -89,3 +89,19 @@ test('only one customer gets the last copy', async ({ page: owner, browser }) =>
   await expect(second.getByRole('heading', { name: 'Chưa đặt được đơn hàng' })).toBeVisible()
   await expect(second.getByText(`“${title}” vừa được người khác mua.`)).toBeVisible()
 })
+
+test('a customer removes all filters', async ({ page }) => {
+  const title = newTitle()
+  await signIn(page)
+  await addBook(page, title, 1)
+  await page.goto(`/?q=${encodeURIComponent(title)}&gia-tu=1000`)
+  await expect(page.getByText(/^1 tựa sách/)).toBeVisible()
+  // Phones show the filters in a panel.
+  const panel = page.getByRole('button', { name: 'Bộ lọc (1)' })
+  if (await panel.isVisible()) await panel.click()
+  await expect(page.getByRole('textbox', { name: 'Từ', exact: true })).toHaveValue(/1\.000/)
+  await page.getByRole('button', { name: 'Bỏ lọc' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('mới đăng trước')).toBeVisible()
+  await expect(page).toHaveURL(/\/$/)
+})
