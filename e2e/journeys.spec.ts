@@ -214,3 +214,23 @@ test('the logo opens the home page', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Sách đang bán' })).toBeVisible()
   await expect(page).toHaveURL(/\/$/)
 })
+
+test('a button goes back to the top', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.book-card').last()).toBeVisible()
+  const button = page.getByRole('button', { name: 'Lên đầu trang' })
+  await expect(button).toBeHidden()
+
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight)
+  const before = await height()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(button).toBeInViewport({ ratio: 1 })
+  expect(await height()).toBe(before)
+  // Above the footer, not over it.
+  const [place, footer] = [await button.boundingBox(), await page.getByRole('contentinfo').boundingBox()]
+  expect(place!.y + place!.height).toBeLessThanOrEqual(footer!.y)
+
+  await button.click()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+  await expect(button).toBeHidden()
+})
