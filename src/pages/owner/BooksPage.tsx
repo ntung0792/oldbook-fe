@@ -57,7 +57,7 @@ export function BooksPage() {
         <h1 ref={heading} tabIndex={-1}>
           Sách
         </h1>
-        <Link className="button small" to="/quan-ly/sach/them">
+        <Link className="button manage small" to="/quan-ly/sach/them">
           Thêm sách
         </Link>
       </div>
@@ -116,7 +116,7 @@ function FirstSteps() {
         tiên.
       </p>
       <div className="row">
-        <Link className="button small" to="/quan-ly/cai-dat">
+        <Link className="button manage small" to="/quan-ly/cai-dat">
           Mở Cài đặt
         </Link>
         <Link className="button outline small" to="/quan-ly/danh-muc">
