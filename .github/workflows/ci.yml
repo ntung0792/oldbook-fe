@@ -48,6 +48,9 @@ jobs:
       # On its own, because it signs out the owner of the other tests.
       - if: matrix.browser == 'chromium'
         run: npm run e2e -- --project=owner-everywhere
+      # On its own, because it switches off the mailbox of the other tests.
+      - if: matrix.browser == 'chromium'
+        run: npm run e2e -- --project=mail-away
       # On its own, because the other tests would slow it down.
       - if: matrix.browser == 'chromium'
         run: npm run e2e -- --project=speed

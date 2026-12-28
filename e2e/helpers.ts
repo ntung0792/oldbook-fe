@@ -22,8 +22,11 @@ export const newTitle = () => `Sách thử ${crypto.randomUUID().slice(0, 8)}`
 export const newPhone = () => `09000${String(Math.floor(Math.random() * 100_000)).padStart(5, '0')}`
 
 /** The store limits orders and new accounts for each visitor. All tests are the same visitor, so this starts the count again. */
-export function forgetEarlierOrders() {
-  const psql = ['psql', '-U', 'oldbook', '-qc', 'DELETE FROM attempt', 'oldbook']
+export const forgetEarlierOrders = () => sql('DELETE FROM attempt')
+
+/** Changes the database of the test store. */
+export function sql(command: string) {
+  const psql = ['psql', '-U', 'oldbook', '-qc', command, 'oldbook']
   execFileSync('docker', ['exec', 'oldbook-e2e-db-1', ...psql])
 }
 
