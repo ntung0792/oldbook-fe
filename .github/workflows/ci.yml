@@ -24,6 +24,8 @@ jobs:
 
   browsers:
     runs-on: ubuntu-latest
+    # Normally 4 to 8 minutes. Without a limit, a job that hangs runs for 6 hours.
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -42,7 +44,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Normally less than a minute. Sometimes a download server is very slow, and a new run gets another machine.
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+        timeout-minutes: 5
       - run: sh e2e/start.sh oldbook-be
       - run: npm run e2e -- ${{ matrix.projects }}
       # On its own, because it signs out the owner of the other tests.
