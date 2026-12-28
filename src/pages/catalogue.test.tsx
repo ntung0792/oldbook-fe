@@ -112,8 +112,40 @@ test('"Bỏ lọc" removes all filters and the search', async () => {
   expect(screen.getByRole('checkbox', { name: 'Khá' })).not.toBeChecked()
 })
 
+test('sorts the books, and keeps the order with filters and pages', async () => {
+  const sorted = 'maxPrice=50000&sort=PRICE_ASC'
+  open('/?gia-den=50000&trang=2', {
+    'GET /books?maxPrice=50000&page=2': list(20, 2),
+    [`GET /books?${sorted}&page=1`]: list(20, 2),
+    [`GET /books?${sorted}&page=2`]: list(20, 2),
+    'GET /books?sort=PRICE_ASC&page=1': list(34, 3),
+    'GET /books?page=1': list(34, 3),
+  })
+  const choice = await screen.findByRole('combobox', { name: 'Sắp xếp theo:' })
+  expect(choice).toHaveValue('')
+  expect(within(choice).getAllByRole('option').map((option) => option.textContent)).toEqual([
+    'Mặc định',
+    'A -> Z',
+    'Z -> A',
+    'Giá tăng dần',
+    'Giá giảm dần',
+  ])
+  await userEvent.selectOptions(choice, 'Giá tăng dần')
+  // The first page opens, and the list keeps the focus for the next choice.
+  expect(await screen.findByRole('link', { name: '1' })).toHaveAttribute('aria-current', 'page')
+  expect(choice).toHaveFocus()
+  await userEvent.click(screen.getByRole('link', { name: 'Trang sau' }))
+  expect(await screen.findByRole('link', { name: '2' })).toHaveAttribute('aria-current', 'page')
+
+  await userEvent.click(screen.getByRole('button', { name: 'Bỏ lọc' }))
+  expect(await screen.findByText('34 tựa sách')).toBeInTheDocument()
+  expect(choice).toHaveValue('gia-tang')
+  await userEvent.selectOptions(choice, 'Mặc định')
+  expect(await screen.findByText('34 tựa sách, mới đăng trước')).toBeInTheDocument()
+})
+
 test('ignores filters in the address that make no sense', async () => {
-  open('/?danh-muc=abc&tinh-trang=NEW&gia-tu=-5&trang=x', { 'GET /books?page=1': list(1) })
+  open('/?danh-muc=abc&tinh-trang=NEW&gia-tu=-5&sap-xep=x&trang=x', { 'GET /books?page=1': list(1) })
   expect(await screen.findByRole('link', { name: /Mắt biếc/ })).toBeInTheDocument()
 })
 
@@ -135,7 +167,7 @@ test('returns from a book to the same results and position', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: '‹ Quay lại kết quả' }))
   expect(await screen.findByRole('heading', { name: 'Kết quả cho “anh”' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: '2' })).toHaveAttribute('aria-current', 'page')
+  expect(await screen.findByRole('link', { name: '2' })).toHaveAttribute('aria-current', 'page')
   expect(scrollTo).toHaveBeenLastCalledWith(0, 640)
 })
 

@@ -43,6 +43,7 @@ test('customer pages', async ({ page, browser }) => {
 
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Sách đang bán' })).toBeVisible()
+  await expect(page.getByText('mới đăng trước')).toBeVisible()
   await expectAccessible(page, 'catalogue')
   // By searching, because the books of other tests can move this one to a later page.
   await openBook(page, 'Nhà giả kim')
