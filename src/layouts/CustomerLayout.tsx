@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, Outlet, useNavigate, useSearchParams } from 'react-router'
+import logo from '../assets/logo.webp'
 import { Icon } from '../components/Icon.tsx'
 import { countCopies, useCart } from '../lib/cart.ts'
 import type { Delivery, DeliveryState } from '../lib/checkout.ts'
@@ -18,7 +19,7 @@ export function CustomerLayout() {
       <header className="site-header">
         <div className="wrap">
           <Link className="logo" to="/">
-            {store.name}
+            <Logo />
           </Link>
           <SearchForm />
           <nav aria-label="Chính">
@@ -36,13 +37,18 @@ export function CustomerLayout() {
       </main>
       <footer className="site-footer">
         <div className="wrap">
-          <strong>{store.name}</strong>
+          <Logo />
           {store.phone && <span>Liên hệ: {formatPhone(store.phone)}</span>}
           {store.email && <span>{store.email}</span>}
         </div>
       </footer>
     </>
   )
+}
+
+/** The size reserves the space before the picture arrives. The styles make it smaller. */
+function Logo() {
+  return <img className="store-logo" src={logo} alt={useStore().name} width={633} height={405} />
 }
 
 function AccountLink() {

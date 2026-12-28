@@ -206,3 +206,11 @@ test('a customer sorts the books', async ({ page }) => {
   const prices = (await page.locator('.card-price').allInnerTexts()).map((text) => Number(text.replace(/\D/g, '')))
   expect(prices).toEqual(prices.toSorted((a, b) => a - b))
 })
+
+test('the logo opens the home page', async ({ page }) => {
+  await page.goto('/?q=kim&trang=1')
+  await expect(page.getByRole('heading', { name: 'Kết quả cho “kim”' })).toBeVisible()
+  await page.getByRole('banner').getByRole('img').click()
+  await expect(page.getByRole('heading', { name: 'Sách đang bán' })).toBeVisible()
+  await expect(page).toHaveURL(/\/$/)
+})
