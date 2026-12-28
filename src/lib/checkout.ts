@@ -10,6 +10,8 @@ type Province = components['schemas']['OrderInput']['province']
 export type Recipient = {
   recipientName: string
   phone: string
+  /** Optional. Undefined when a guest left it empty, so signing in can still fill it in. */
+  email?: string
   province: string
   ward: string
   street: string
@@ -41,6 +43,7 @@ export function readRecipient(values: FormData): Recipient {
   return {
     recipientName: text('recipientName'),
     phone: text('phone'),
+    email: text('email'),
     province: text('province'),
     ward: text('ward'),
     street: text('street'),
@@ -54,12 +57,14 @@ export const readDelivery = (values: FormData): Delivery => ({
 })
 
 /** Fills in what the customer has not entered yet. The address is one whole, so it is never mixed from two places. */
-export function fillIn(delivery: Delivery | undefined, { name, phone, address }: Account): Delivery {
+export function fillIn(delivery: Delivery | undefined, { name, phone, address, google }: Account): Delivery {
   const entered = delivery?.province || delivery?.ward || delivery?.street
   const { province, ward, street } = (entered ? delivery : address) ?? { province: '', ward: '', street: '' }
   return {
     recipientName: delivery?.recipientName || name,
     phone: delivery?.phone || formatPhone(phone ?? ''),
+    // A signed-in customer who removed the address does not get it back.
+    email: delivery?.email ?? google?.email ?? '',
     province,
     ward,
     street,
@@ -74,6 +79,10 @@ export const normalizePhone = (phone: string) => phone.replace(/[\s.]/g, '').rep
 /** Whether a normalized number is a Vietnamese mobile number. */
 export const isPhone = (phone: string) => /^0[35789]\d{8}$/.test(phone)
 
+/** Whether the text looks like an email address. The server checks the same. */
+const isEmail = (email: string) =>
+  email.length <= 254 && /^[\w%+'-]+(\.[\w%+'-]+)*@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/.test(email)
+
 /** Checks the same rules as the server, so mistakes are shown before the second step. */
 export function checkDelivery(delivery: Delivery): FieldError[] {
   const errors = checkRecipient(delivery)
@@ -83,13 +92,14 @@ export function checkDelivery(delivery: Delivery): FieldError[] {
 
 export function checkRecipient(recipient: Recipient): FieldError[] {
   const errors: FieldError[] = []
-  const checkLength = (field: keyof Recipient, min: number, max: number) => {
+  const checkLength = (field: Exclude<keyof Recipient, 'email'>, min: number, max: number) => {
     const { length } = recipient[field]
     if (length === 0 && min > 0) errors.push({ field, code: 'REQUIRED' })
     else if (length < min || length > max) errors.push({ field, code: 'LENGTH' })
   }
   checkLength('recipientName', 2, 100)
   if (!isPhone(normalizePhone(recipient.phone))) errors.push({ field: 'phone', code: 'INVALID' })
+  if (recipient.email && !isEmail(recipient.email)) errors.push({ field: 'email', code: 'INVALID' })
   if (!provinces.includes(recipient.province)) errors.push({ field: 'province', code: 'REQUIRED' })
   checkLength('ward', 1, 100)
   checkLength('street', 5, 200)

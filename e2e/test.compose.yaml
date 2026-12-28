@@ -1,0 +1,24 @@
+# Added to the store by start.sh, so the browser tests never reach a real service.
+services:
+  api:
+    environment:
+      # The server reads the keys of the tests here, and never asks Google.
+      GOOGLE_CLIENT_ID: client-of-the-browser-tests
+      GOOGLE_KEYSURL: http://google-keys:8080/
+      # Emails go to a mailbox on this computer. Open it at http://localhost:8089
+      MAIL_HOST: mailbox
+      MAIL_PORT: 1025
+      MAIL_ENCRYPTED: "false"
+      MAIL_FROM: tiem@example.com
+      MAIL_OWNER: chutiem@example.com
+      STORE_URL: https://localhost:8443
+
+  google-keys:
+    image: oldbook-fe:e2e
+    command: ["caddy", "respond", "--listen", ":8080", "--header", "Content-Type: application/json", "${GOOGLE_TEST_KEYS}"]
+    mem_limit: 64m
+
+  mailbox:
+    image: axllent/mailpit:v1.35.1
+    ports: ["127.0.0.1:8089:8025"]
+    mem_limit: 64m

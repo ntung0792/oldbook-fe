@@ -8,6 +8,7 @@ import {
   newTitle,
   openBook,
   placeOrder,
+  ship,
   signIn,
 } from './helpers.ts'
 import { test } from './test.ts'
@@ -21,7 +22,8 @@ test('the owner sells a book', async ({ page: owner, browser }) => {
   await signIn(owner)
   await addBook(owner, title, 2)
 
-  const phone = await goToReview(customer, title)
+  const phone = await goToReview(customer, title, 'mau@example.com')
+  await expect(customer.getByText('mau@example.com')).toBeVisible()
   const code = await placeOrder(customer)
   expect(code).toMatch(/^[A-Z2-9]{8}$/)
   await expect(customer.getByText('45.000').first()).toBeVisible()
@@ -35,7 +37,16 @@ test('the owner sells a book', async ({ page: owner, browser }) => {
   await expect(owner.getByText('Nguyễn Thị Mẫu')).toBeVisible()
   await owner.getByRole('button', { name: 'Đánh dấu đã thanh toán' }).click()
   await changeStatus(owner, 'Xác nhận đơn')
-  await changeStatus(owner, 'Chuyển sang Đang giao')
+  await ship(owner, 'GHN8K2M4T7')
+  await lookUp(customer, code, phone)
+  await expect(customer.getByText('GHN8K2M4T7')).toBeVisible()
+  // The owner notices a mistake in the code.
+  await owner.getByRole('button', { name: 'Sửa mã vận đơn' }).click()
+  await owner.getByRole('dialog').getByLabel('Mã vận đơn').fill('GHN9')
+  await owner.getByRole('dialog').getByRole('button', { name: 'Lưu và gửi email' }).click()
+  await expect(owner.getByRole('dialog')).toBeHidden()
+  await lookUp(customer, code, phone)
+  await expect(customer.getByText('GHN9')).toBeVisible()
   await changeStatus(owner, 'Hoàn thành đơn')
   await expect(owner.getByRole('heading', { name: 'Đơn đã hoàn thành' })).toBeVisible()
 

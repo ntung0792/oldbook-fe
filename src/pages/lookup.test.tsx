@@ -80,6 +80,25 @@ test.each([
   expect(screen.queryByText('Ngân hàng Mẫu')).not.toBeInTheDocument()
 })
 
+test('shows how to follow a parcel, only while it is on its way', async () => {
+  const shipped = { ...order, status: 'SHIPPED', shippingCode: 'GHN8K2M4T7', carrier: 'Giao Hàng Nhanh', bank: undefined }
+  const server = open({ 'POST /orders/lookup': { body: shipped } })
+  await lookUp()
+  expect(await screen.findByRole('heading', { name: 'Đơn đang được giao' })).toBeInTheDocument()
+  expect(screen.getByText('GHN8K2M4T7')).toBeInTheDocument()
+  expect(screen.getByText('Giao Hàng Nhanh')).toBeInTheDocument()
+  // Only this way there is a clipboard in the test.
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Sao chép mã vận đơn' }))
+  expect(await navigator.clipboard.readText()).toBe('GHN8K2M4T7')
+
+  server['POST /orders/lookup'] = { body: { ...shipped, status: 'COMPLETED' } }
+  await userEvent.click(screen.getByRole('link', { name: 'Tra cứu đơn' }))
+  await screen.findByLabelText('Mã đơn hàng')
+  await lookUp()
+  await screen.findByRole('heading', { name: order.code })
+  expect(screen.queryByText('GHN8K2M4T7')).not.toBeInTheDocument()
+})
+
 test('shows a cancelled order without steps', async () => {
   open({ 'POST /orders/lookup': { body: { ...order, status: 'CANCELLED', bank: undefined } } })
   await lookUp()

@@ -5,7 +5,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../App.tsx'
 import { StoreProvider } from '../components/StoreProvider.tsx'
 import { removeFromCart, setQuantity } from '../lib/cart.ts'
-import { normalizePhone } from '../lib/checkout.ts'
+import { fillIn as prefill, normalizePhone } from '../lib/checkout.ts'
 import { testStore, failure, fakeServer } from '../test-server.ts'
 
 const books = {
@@ -185,6 +185,47 @@ test('orders exactly what was reviewed, then empties the cart', async () => {
   expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toMatch(/Mẫu|0900/)
 })
 
+test('asks for an email address only when the store sends emails', async () => {
+  setQuantity(1, 'Nhà giả kim', 1)
+  open('/dat-hang')
+  await screen.findByLabelText('Họ tên người nhận')
+  expect(screen.queryByLabelText(/Email/)).not.toBeInTheDocument()
+  expect(screen.getByText(/Tiệm chỉ dùng/)).toHaveTextContent('tên, số điện thoại và địa chỉ')
+})
+
+test('checks the optional email address and sends it with the order', async () => {
+  store = { ...store, emailsOn: true }
+  setQuantity(1, 'Nhà giả kim', 1)
+  const place = vi.fn((_sent: unknown) => failure(500, 'INTERNAL_ERROR'))
+  open('/dat-hang', { 'POST /orders': place })
+  const email = await screen.findByLabelText('Email (không bắt buộc)')
+  expect(email).toHaveAccessibleDescription(/báo khi đơn được xác nhận, được giao hoặc bị hủy/)
+  await userEvent.type(email, 'mau@example')
+  await fillIn()
+  expect(email).toHaveAccessibleDescription('Email chưa đúng. Hãy sửa hoặc để trống.')
+  expect(email).toHaveFocus()
+  await userEvent.type(email, '.com{Enter}')
+  expect(await screen.findByText('mau@example.com')).toBeInTheDocument()
+  await userEvent.click(button('Đặt hàng'))
+  await waitFor(() => expect(place).toHaveBeenCalled())
+  expect(place.mock.calls[0]).toMatchObject([{ email: 'mau@example.com' }])
+})
+
+test('fills in the email address of Google, but not again after the customer removed it', async () => {
+  store = { ...store, emailsOn: true }
+  setQuantity(1, 'Nhà giả kim', 1)
+  open('/dat-hang', {
+    'GET /customer/session': { body: { signedIn: true } },
+    'GET /customer/account': { body: { name: 'Nguyễn Thị Mẫu', google: { email: 'mau@example.com' } } },
+  })
+  const email = await screen.findByLabelText(/Email/)
+  expect(email).toHaveValue('mau@example.com')
+  await userEvent.clear(email)
+  await userEvent.click(screen.getByRole('link', { name: /Giỏ hàng/ }))
+  await userEvent.click(await screen.findByRole('link', { name: 'Tiến hành đặt hàng' }))
+  expect(await screen.findByLabelText(/Email/)).toHaveValue('')
+})
+
 test('asks to review a changed price and fee before ordering again', async () => {
   const server = await review({
     'POST /orders': {
@@ -255,6 +296,13 @@ test('returns to the first step without delivery details, and to the cart withou
 test('sends another browser to order lookup', async () => {
   open('/don-hang/7KQ4M9XT', { 'GET /orders/7KQ4M9XT/confirmation': failure(404, 'NOT_FOUND') })
   expect(await screen.findByRole('link', { name: 'Tra cứu đơn hàng' })).toHaveAttribute('href', '/tra-cuu')
+})
+
+test('fills in the email address of Google after a guest signed in', () => {
+  const account = { name: 'Nguyễn Thị Mẫu', google: { email: 'mau@example.com' } }
+  const asGuest = { recipientName: '', phone: '', province: '', ward: '', street: '', deliveryNote: '', paymentMethod: '' }
+  expect(prefill(asGuest, account).email).toBe('mau@example.com')
+  expect(prefill({ ...asGuest, email: 'khac@example.com' }, account).email).toBe('khac@example.com')
 })
 
 test('understands every phone format', () => {

@@ -116,6 +116,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/orders/{code}/shipping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["correctShipping"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/orders/{code}/payment": {
         parameters: {
             query?: never;
@@ -452,6 +468,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/customers/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["list"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/categories": {
         parameters: {
             query?: never;
@@ -459,7 +491,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["list_1"];
         put?: never;
         post: operations["add"];
         delete?: never;
@@ -475,7 +507,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         post: operations["add_1"];
         delete?: never;
@@ -523,7 +555,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -620,6 +652,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["newCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/customers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -732,6 +780,8 @@ export interface components {
             /** @enum {string} */
             status: "NEW" | "CONFIRMED" | "SHIPPED" | "COMPLETED" | "CANCELLED";
             returnToStock?: boolean;
+            shippingCode?: string;
+            carrier?: string;
         };
         Event: {
             /** @enum {string} */
@@ -775,7 +825,16 @@ export interface components {
             street: string;
             deliveryNote?: string;
             ownerNote?: string;
+            email?: string;
+            shippingCode?: string;
+            carrier?: string;
             events: components["schemas"]["Event"][];
+        };
+        ShippingInput: {
+            /** Format: int32 */
+            version: number;
+            shippingCode: string;
+            carrier?: string;
         };
         PaymentChange: {
             /** Format: int32 */
@@ -793,6 +852,7 @@ export interface components {
             version: number;
             recipientName: string;
             phone: string;
+            email?: string;
             /** @enum {string} */
             province: "An Giang" | "Bắc Ninh" | "Cà Mau" | "Cần Thơ" | "Cao Bằng" | "Đà Nẵng" | "Đắk Lắk" | "Điện Biên" | "Đồng Nai" | "Đồng Tháp" | "Gia Lai" | "Hà Nội" | "Hà Tĩnh" | "Hải Phòng" | "Huế" | "Hưng Yên" | "Khánh Hòa" | "Lai Châu" | "Lâm Đồng" | "Lạng Sơn" | "Lào Cai" | "Nghệ An" | "Ninh Bình" | "Phú Thọ" | "Quảng Ngãi" | "Quảng Ninh" | "Quảng Trị" | "Sơn La" | "Tây Ninh" | "Thái Nguyên" | "Thanh Hóa" | "Thành phố Hồ Chí Minh" | "Tuyên Quang" | "Vĩnh Long";
             ward: string;
@@ -845,6 +905,7 @@ export interface components {
             deliveryFee: number;
             recipientName: string;
             phone: string;
+            email?: string;
             /** @enum {string} */
             province: "An Giang" | "Bắc Ninh" | "Cà Mau" | "Cần Thơ" | "Cao Bằng" | "Đà Nẵng" | "Đắk Lắk" | "Điện Biên" | "Đồng Nai" | "Đồng Tháp" | "Gia Lai" | "Hà Nội" | "Hà Tĩnh" | "Hải Phòng" | "Huế" | "Hưng Yên" | "Khánh Hòa" | "Lai Châu" | "Lâm Đồng" | "Lạng Sơn" | "Lào Cai" | "Nghệ An" | "Ninh Bình" | "Phú Thọ" | "Quảng Ngãi" | "Quảng Ninh" | "Quảng Trị" | "Sơn La" | "Tây Ninh" | "Thái Nguyên" | "Thanh Hóa" | "Thành phố Hồ Chí Minh" | "Tuyên Quang" | "Vĩnh Long";
             ward: string;
@@ -882,6 +943,8 @@ export interface components {
             phone: string;
             address: string;
             bank?: components["schemas"]["BankDetails"];
+            shippingCode?: string;
+            carrier?: string;
         };
         CustomerSignIn: {
             phone: string;
@@ -963,6 +1026,8 @@ export interface components {
             status?: "NEW" | "CONFIRMED" | "SHIPPED" | "COMPLETED" | "CANCELLED";
             /** @enum {string} */
             paymentStatus?: "UNPAID" | "PAID";
+            /** Format: int64 */
+            customerId?: number;
             /** Format: int32 */
             page: number;
         };
@@ -1008,6 +1073,31 @@ export interface components {
             registeredAt: string;
             disabled: boolean;
         };
+        CustomerFilter: {
+            q?: string;
+            /** Format: int32 */
+            page: number;
+        };
+        CustomerList: {
+            customers: components["schemas"]["CustomerRow"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            pages: number;
+        };
+        CustomerRow: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            phone?: string;
+            googleLinked: boolean;
+            googleEmail?: string;
+            /** Format: date-time */
+            registeredAt: string;
+            /** Format: int32 */
+            orders: number;
+            disabled: boolean;
+        };
         NewBook: {
             /** Format: int64 */
             id: number;
@@ -1020,6 +1110,7 @@ export interface components {
             deliveryFee?: number;
             checkoutOpen: boolean;
             paymentMethods: ("CASH_ON_DELIVERY" | "BANK_TRANSFER")[];
+            emailsOn: boolean;
         };
         Confirmation: {
             code: string;
@@ -1080,6 +1171,8 @@ export interface components {
             street: string;
             deliveryNote?: string;
             bank?: components["schemas"]["BankDetails"];
+            shippingCode?: string;
+            carrier?: string;
         };
         GoogleButton: {
             clientId?: string;
@@ -1125,6 +1218,18 @@ export interface components {
         NewOrders: {
             /** Format: int32 */
             count: number;
+        };
+        CustomerDetails: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            phone?: string;
+            googleLinked: boolean;
+            googleEmail?: string;
+            address?: components["schemas"]["Address"];
+            /** Format: date-time */
+            registeredAt: string;
+            disabled: boolean;
         };
         OwnerBookList: {
             books: components["schemas"]["OwnerBookRow"][];
@@ -1414,6 +1519,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["StatusChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OwnerOrder"];
+                };
+            };
+        };
+    };
+    correctShipping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShippingInput"];
             };
         };
         responses: {
@@ -2050,6 +2181,30 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerFilter"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerList"];
+                };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
         requestBody?: never;
         responses: {
             /** @description OK */
@@ -2085,7 +2240,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: {
                 q?: string;
@@ -2176,7 +2331,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: {
                 page?: number;
@@ -2327,6 +2482,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["NewOrders"];
+                };
+            };
+        };
+    };
+    get_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerDetails"];
                 };
             };
         };

@@ -13,9 +13,11 @@ import { formatDateTime, formatPhone } from '../../lib/format.ts'
 import { useSubmit } from '../../lib/forms.ts'
 import { orderPaymentMethods } from '../../lib/labels.ts'
 import { errorMessage, fieldMessage } from '../../lib/messages.ts'
+import { useStore } from '../../lib/store.ts'
 import { useApi } from '../../lib/useApi.ts'
 import { isOutdated, type OwnerOrder, type SaveOrder } from './order.ts'
 import { OrderActions } from './OrderActions.tsx'
+import { ShippingBox } from './Shipping.tsx'
 
 export function OrderPage() {
   const { code = '' } = useParams()
@@ -83,6 +85,7 @@ function OrderView({ loaded }: { loaded: OwnerOrder }) {
       <div className="order-page">
         <div className="order-side">
           <OrderActions order={order} save={save} />
+          <ShippingBox order={order} save={save} />
           <NoteForm note={order.ownerNote ?? ''} save={save} />
           <History events={order.events} />
         </div>
@@ -143,6 +146,12 @@ function DeliveryBox({ order, correctable, save }: DeliveryBoxProps) {
         <dd>{order.recipientName}</dd>
         <dt>Điện thoại</dt>
         <dd>{formatPhone(order.phone)}</dd>
+        {order.email && (
+          <>
+            <dt>Email</dt>
+            <dd>{order.email}</dd>
+          </>
+        )}
         <dt>Địa chỉ</dt>
         <dd>
           {order.street}, {order.ward}, {order.province}
@@ -163,6 +172,7 @@ function DeliveryBox({ order, correctable, save }: DeliveryBoxProps) {
 type DeliveryFormProps = { order: OwnerOrder; save: SaveOrder; onClose: () => void }
 
 function DeliveryForm({ order, save, onClose }: DeliveryFormProps) {
+  const { emailsOn } = useStore()
   const { onSubmit, error } = useSubmit(async (values) => {
     const recipient = readRecipient(values)
     const errors = checkRecipient(recipient)
@@ -183,6 +193,8 @@ function DeliveryForm({ order, save, onClose }: DeliveryFormProps) {
         values={{ ...order, phone: formatPhone(order.phone), deliveryNote: order.deliveryNote ?? '' }}
         error={error}
         phoneHint="Khách sẽ tra cứu đơn bằng số mới."
+        // Without the field, saving would remove an address that is already there.
+        withEmail={emailsOn || order.email !== undefined}
       />
       <div className="row">
         <button className="button small">Lưu thay đổi</button>
