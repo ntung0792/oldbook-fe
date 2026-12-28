@@ -64,7 +64,7 @@ test('sends a file again after renewing', async () => {
 })
 
 test('uses the customer access for an order', async () => {
-  const { calls } = expiredAccess('customer', { 'POST /orders': { body: { code: 'DEMO-ABCDEFGH' } } })
+  const { calls } = expiredAccess('customer', { 'POST /orders': { body: { code: 'ABCDEFGH' } } })
   await api('POST', '/orders', { forAccount: true })
   expect(calls).toEqual(['POST /orders', 'refresh', 'POST /orders'])
 })

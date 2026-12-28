@@ -4,12 +4,12 @@ import { MemoryRouter, useLocation } from 'react-router'
 import { expect, test, vi } from 'vitest'
 import { App } from '../App.tsx'
 import { StoreProvider } from '../components/StoreProvider.tsx'
-import { demoStore, failure, fakeServer } from '../test-server.ts'
+import { testStore, failure, fakeServer } from '../test-server.ts'
 
-const store = { ...demoStore, phone: '0900000000' }
-const bank = { bankName: 'Ngân hàng Demo', accountNumber: '0000 0000 0000', accountHolder: 'TAI KHOAN GIA' }
+const store = { ...testStore, phone: '0900000000' }
+const bank = { bankName: 'Ngân hàng Mẫu', accountNumber: '0000 0000 0000', accountHolder: 'NGUYEN THI MAU' }
 const order = {
-  code: 'DEMO-7KQ4M9XT',
+  code: '7KQ4M9XT',
   placedAt: '2026-12-27T02:14:00Z',
   status: 'NEW',
   paymentStatus: 'UNPAID',
@@ -77,7 +77,7 @@ test.each([
   expect(steps[reached - 1]).toHaveAttribute('aria-current', 'step')
   expect(steps[reached - 1]).toHaveTextContent(label)
   expect(screen.getByText('Đã thanh toán')).toBeInTheDocument()
-  expect(screen.queryByText('Ngân hàng Demo')).not.toBeInTheDocument()
+  expect(screen.queryByText('Ngân hàng Mẫu')).not.toBeInTheDocument()
 })
 
 test('shows a cancelled order without steps', async () => {

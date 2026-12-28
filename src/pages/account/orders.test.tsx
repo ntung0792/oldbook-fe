@@ -5,9 +5,9 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../../App.tsx'
 import { StoreProvider } from '../../components/StoreProvider.tsx'
 import { removeFromCart, setQuantity } from '../../lib/cart.ts'
-import { demoStore, failure, fakeServer } from '../../test-server.ts'
+import { testStore, failure, fakeServer } from '../../test-server.ts'
 
-const code = 'DEMO-7KQ4M9XT'
+const code = '7KQ4M9XT'
 const book = { title: 'Nhà giả kim', condition: 'GOOD', price: 55000, quantity: 1 }
 const row = {
   code,
@@ -17,7 +17,7 @@ const row = {
   status: 'NEW',
   paymentStatus: 'UNPAID',
 }
-const bank = { bankName: 'Ngân hàng Demo', accountNumber: '0000 0000 0000', accountHolder: 'TAI KHOAN GIA' }
+const bank = { bankName: 'Ngân hàng Mẫu', accountNumber: '0000 0000 0000', accountHolder: 'NGUYEN THI MAU' }
 const order = {
   ...row,
   items: [book],
@@ -43,7 +43,7 @@ const placed: (sent: unknown) => { status: number; body: unknown } = () => ({ st
 
 function open(path: string, answers: Parameters<typeof fakeServer>[0] = {}) {
   const server = fakeServer({
-    'GET /store': { body: { ...demoStore, checkoutOpen: true, deliveryFee: 30000, phone: '0900000000' } },
+    'GET /store': { body: { ...testStore, checkoutOpen: true, deliveryFee: 30000, phone: '0900000000' } },
     'GET /customer/session': signedIn,
     'GET /customer/account': { body: account },
     'POST /cart/check': {
@@ -97,7 +97,7 @@ test('lists the orders and opens the next page', async () => {
   open('/tai-khoan/don-hang', {
     'GET /customer/orders?page=1': { body: { orders: [row], total: 11, pages: 2, unfinished: [code] } },
     'GET /customer/orders?page=2': {
-      body: { orders: [{ ...row, code: 'DEMO-OLD', items: [book] }], total: 11, pages: 2, unfinished: [code] },
+      body: { orders: [{ ...row, code: 'OLD', items: [book] }], total: 11, pages: 2, unfinished: [code] },
     },
   })
   expect(await screen.findByText('11 đơn, mới nhất trước')).toBeInTheDocument()
@@ -107,7 +107,7 @@ test('lists the orders and opens the next page', async () => {
   )
   expect(screen.getByRole('link', { name: 'tra cứu bằng mã đơn và số điện thoại' })).toHaveAttribute('href', '/tra-cuu')
   await click('link', 'Trang sau')
-  expect(await screen.findByRole('link', { name: 'DEMO-OLD' })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'OLD' })).toBeInTheDocument()
   expect(screen.getByText('Nhà giả kim')).toBeInTheDocument()
 })
 
@@ -140,7 +140,7 @@ test('shows one order with all details', async () => {
 })
 
 test('says the same for an unknown order and an order of someone else', async () => {
-  open('/tai-khoan/don-hang/DEMO-OTHER', { 'GET /customer/orders/DEMO-OTHER': failure(404, 'NOT_FOUND') })
+  open('/tai-khoan/don-hang/OTHER', { 'GET /customer/orders/OTHER': failure(404, 'NOT_FOUND') })
   expect(await screen.findByRole('heading', { name: 'Không tìm thấy đơn hàng' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Xem đơn của tôi' })).toBeInTheDocument()
 })

@@ -16,7 +16,7 @@ type Confirmation = components['schemas']['Confirmation']
 
 export function ConfirmationPage() {
   const { code = '' } = useParams()
-  const { mode } = useStore()
+  const store = useStore()
   const { signedIn } = useCustomer()
   // Known only right after ordering, because this page itself works without an account.
   const inAccount = useLocation().state?.forAccount === true && signedIn
@@ -31,7 +31,7 @@ export function ConfirmationPage() {
     <div className="medium stack confirmation">
       <div>
         <h1>Đã đặt hàng</h1>
-        {mode === 'DEMO' && <p>Đơn thử của trang demo: sẽ không có sách nào được bán hay giao.</p>}
+        <p>Cảm ơn bạn đã đặt sách tại {store.name}.</p>
       </div>
       <section className="panel order-code-panel">
         <strong>Mã đơn hàng của bạn</strong>

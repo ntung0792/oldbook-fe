@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import type { components } from '../api/schema.d.ts'
-import { DemoBar } from '../components/DemoBar.tsx'
 import { Message } from '../components/Message.tsx'
 import { api } from '../lib/api.ts'
 import { useSubmit } from '../lib/forms.ts'
@@ -31,7 +30,6 @@ export function OwnerLayout({ onSignedOut }: { onSignedOut: () => void }) {
 
   return (
     <>
-      <DemoBar />
       <div className="owner">
         <header className="owner-header">
           <p className="logo">Quản lý cửa hàng</p>

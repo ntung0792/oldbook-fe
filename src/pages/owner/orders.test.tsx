@@ -7,7 +7,7 @@ import { StoreProvider } from '../../components/StoreProvider.tsx'
 import { failure, fakeServer } from '../../test-server.ts'
 
 const order = {
-  code: 'DEMO-7KQ4M9XT',
+  code: '7KQ4M9XT',
   version: 3,
   placedAt: '2026-12-27T02:14:00Z',
   status: 'NEW',
@@ -76,7 +76,7 @@ test('opens the order list first and marks a late transfer', async () => {
     'GET /admin/orders/new-count': { body: { count: 3 } },
     'POST /admin/orders/search': { body: { orders: [row], total: 1, pages: 1 } },
   })
-  const line = await screen.findByRole('row', { name: /DEMO-7KQ4M9XT/ })
+  const line = await screen.findByRole('row', { name: /7KQ4M9XT/ })
   expect(line).toHaveTextContent('Chờ chuyển khoản quá 48 giờ')
   expect(line).toHaveTextContent('Nguyễn Thị Mẫu0900 000 123')
   expect(line).toHaveTextContent('141.000 ₫')
@@ -256,6 +256,6 @@ test('saves the private note', async () => {
 })
 
 test('says when an order does not exist', async () => {
-  open('/quan-ly/don-hang/DEMO-X', { 'GET /admin/orders/DEMO-X': failure(404, 'NOT_FOUND') })
+  open('/quan-ly/don-hang/X', { 'GET /admin/orders/X': failure(404, 'NOT_FOUND') })
   expect(await screen.findByText('Không tìm thấy đơn hàng này.')).toBeInTheDocument()
 })

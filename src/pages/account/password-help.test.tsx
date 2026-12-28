@@ -6,7 +6,7 @@ import { App } from '../../App.tsx'
 import { StoreProvider } from '../../components/StoreProvider.tsx'
 import { SIGNED_OUT } from '../../lib/api.ts'
 import type { Store } from '../../lib/store.ts'
-import { demoStore, failure, fakeServer } from '../../test-server.ts'
+import { testStore, failure, fakeServer } from '../../test-server.ts'
 
 const customer = { id: 7, name: 'Nguyễn Thị Mẫu', phone: '0900000123', registeredAt: '2026-12-20T03:00:00Z', disabled: false }
 const temporary = { password: 'K7QM-4XTR-9WHD', validUntil: '2026-12-28T03:30:00Z' }
@@ -15,7 +15,7 @@ const forced = { body: { signedIn: true, newPasswordRequired: true } }
 
 function open(path: string, answers: Parameters<typeof fakeServer>[0] = {}, store: Partial<Store> = {}) {
   const server = fakeServer({
-    'GET /store': { body: { ...demoStore, phone: '0900000000', email: 'lienhe@example.com', ...store } },
+    'GET /store': { body: { ...testStore, phone: '0900000000', email: 'lienhe@example.com', ...store } },
     'GET /admin/session': { body: { username: 'chutiem' } },
     'GET /customer/account': { body: account },
     ...answers,
@@ -63,14 +63,7 @@ test.each<[string, Partial<Store>, string]>([
 ])('explains what to do after forgetting the password, with %s', async (_, store, text) => {
   open('/quen-mat-khau', {}, store)
   expect((await screen.findAllByRole('listitem'))[0]).toHaveTextContent(text)
-  expect(screen.getByText('Trang demo không có người trực điện thoại.')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Quay lại đăng nhập' })).toHaveAttribute('href', '/dang-nhap')
-})
-
-test('leaves out the demo warning in real mode', async () => {
-  open('/quen-mat-khau', {}, { mode: 'REAL' })
-  expect(await screen.findAllByRole('listitem')).toHaveLength(4)
-  expect(screen.queryByText(/demo/)).not.toBeInTheDocument()
 })
 
 test('asks for a new password after a temporary one, then opens the page that was asked for', async () => {

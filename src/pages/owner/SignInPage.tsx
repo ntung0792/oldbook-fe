@@ -1,4 +1,3 @@
-import { DemoBar } from '../../components/DemoBar.tsx'
 import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
 import { api, ApiError } from '../../lib/api.ts'
@@ -16,7 +15,6 @@ export function SignInPage({ onSignedIn }: { onSignedIn: () => void }) {
 
   return (
     <>
-      <DemoBar />
       <main className="sign-in">
         <form className="stack" onSubmit={onSubmit}>
           <p className="store-name">{store.name}</p>

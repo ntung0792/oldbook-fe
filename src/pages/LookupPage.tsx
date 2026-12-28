@@ -39,7 +39,7 @@ function LookupForm({ onFound }: { onFound: (order: FoundOrder) => void }) {
       <TextField
         label="Mã đơn hàng"
         name="code"
-        placeholder="Ví dụ: DEMO-7KQ4M9XT"
+        placeholder="Ví dụ: 7KQ4M9XT"
         maxLength={100}
         autoComplete="off"
         autoCapitalize="characters"

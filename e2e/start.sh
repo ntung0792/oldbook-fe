@@ -14,5 +14,8 @@ export GOOGLE_TEST_KEYS
 store() {
 	docker compose --env-file e2e/settings.env -f "$server/deploy/compose.yaml" -f e2e/google.compose.yaml "$@"
 }
+# Starts with an empty store every time. Only the data of earlier browser tests is deleted.
+store down --volumes
 store up -d --wait
-store run --rm -T reset-demo
+store run --rm -T api --command=add-sample-data
+store run --rm -T -e OWNER_PASSWORD=local-only-password api --command=set-owner --username=owner

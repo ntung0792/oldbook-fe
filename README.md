@@ -43,7 +43,7 @@ npm run e2e
 docker compose -p oldbook-e2e down -v    # removes the store and its data
 ```
 
-Run `start.sh` again after changing the website or the server. `npm run e2e` also signs out the owner everywhere, so it does
+Run `start.sh` again after changing the website or the server. It starts with a new, empty store each time. `npm run e2e` also signs out the owner everywhere, so it does
 that in a test of its own, after the others.
 
 ### Page speed

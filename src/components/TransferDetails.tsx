@@ -1,7 +1,5 @@
 import type { components } from '../api/schema.d.ts'
 import { formatPrice } from '../lib/format.ts'
-import { useStore } from '../lib/store.ts'
-import { Message } from './Message.tsx'
 
 type TransferDetailsProps = {
   title: string
@@ -15,11 +13,6 @@ export function TransferDetails({ title, bank, total, code }: TransferDetailsPro
   return (
     <section className="box important stack">
       <h2>{title}</h2>
-      {useStore().mode === 'DEMO' && (
-        <Message kind="error" announce={false}>
-          <strong>Không chuyển tiền.</strong> Đây là tài khoản giả của trang demo.
-        </Message>
-      )}
       <dl className="details">
         <dt>Ngân hàng</dt>
         <dd>{bank.bankName}</dd>

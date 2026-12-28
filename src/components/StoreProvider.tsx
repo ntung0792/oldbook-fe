@@ -3,7 +3,7 @@ import { errorMessage } from '../lib/messages.ts'
 import { StoreContext, type Store } from '../lib/store.ts'
 import { useApi } from '../lib/useApi.ts'
 
-/** Loads the store details before showing any page, so a page never shows the wrong name or demo notice. */
+/** Loads the store details before showing any page, so a page never shows the wrong name. */
 export function StoreProvider({ children }: { children: ReactNode }) {
   const { data: store, error, reload } = useApi<Store>('/store')
 
