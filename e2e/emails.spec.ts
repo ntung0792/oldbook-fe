@@ -68,7 +68,7 @@ test('a customer with Google hears that the order was cancelled', async ({ page:
   await customer.getByLabel('Phường hoặc xã').fill('Phường Mẫu')
   await customer.getByLabel('Số nhà, tên đường').fill('12 Đường Mẫu')
   await customer.getByRole('radio', { name: 'Tiền mặt' }).check()
-  await customer.getByRole('button', { name: 'Xem lại đơn hàng' }).click()
+  await customer.getByRole('button', { name: 'Đặt hàng' }).click()
   const code = await placeOrder(customer)
   await owner.goto(`/quan-ly/don-hang/${code}`)
   await changeStatus(owner, 'Hủy đơn')

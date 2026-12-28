@@ -53,7 +53,7 @@ test('a guest signs in with Google at checkout, orders, and finds the order agai
   await page.getByLabel('Phường hoặc xã').fill('Phường Mẫu')
   await page.getByLabel('Số nhà, tên đường').fill('12 Đường Mẫu')
   await page.getByRole('radio', { name: 'Tiền mặt' }).check()
-  await page.getByRole('button', { name: 'Xem lại đơn hàng' }).click()
+  await page.getByRole('button', { name: 'Đặt hàng' }).click()
   await expect(page.getByText(title)).toBeVisible()
   const code = await placeOrder(page)
   await page.goto('/tai-khoan/don-hang')

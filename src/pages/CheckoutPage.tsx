@@ -127,7 +127,12 @@ function Checkout({ account }: { account?: Account }) {
           <p className="muted small">
             Tiệm chỉ dùng tên, số điện thoại{store.emailsOn && ', email'} và địa chỉ để xử lý và giao đơn hàng này.
           </p>
-          <button className="button phone-wide">Xem lại đơn hàng</button>
+          <div className="row">
+            <button className="button phone-wide">Đặt hàng</button>
+            <Link className="button outline phone-wide" to="/gio-hang">
+              Quay lại
+            </Link>
+          </div>
         </form>
         <div className="panel">
           <h2>Đơn hàng</h2>

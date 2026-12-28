@@ -58,7 +58,7 @@ async function fillIn({ phone = '0900 000 123' } = {}) {
   await userEvent.type(screen.getByLabelText('Phường hoặc xã'), 'Phường Bến Thành')
   await userEvent.type(screen.getByLabelText('Số nhà, tên đường'), '12 Đường Mẫu')
   await userEvent.click(screen.getByLabelText(/Chuyển khoản ngân hàng/))
-  await userEvent.click(button('Xem lại đơn hàng'))
+  await userEvent.click(button('Đặt hàng'))
 }
 
 /** Opens the second step with both books in the cart. */
@@ -130,7 +130,7 @@ test('explains mistakes next to the fields and keeps everything entered', async 
   setQuantity(1, 'Nhà giả kim', 1)
   open('/dat-hang')
   expect(await screen.findByLabelText('Họ tên người nhận')).toBeInTheDocument()
-  await userEvent.click(button('Xem lại đơn hàng'))
+  await userEvent.click(button('Đặt hàng'))
   expect(screen.getByRole('alert')).toHaveTextContent('Có 6 mục cần sửa trước khi tiếp tục.')
   expect(screen.getByLabelText('Họ tên người nhận')).toHaveFocus()
   expect(screen.getByRole('radiogroup')).toHaveAccessibleDescription('Chọn cách thanh toán.')
@@ -224,6 +224,19 @@ test('fills in the email address of Google, but not again after the customer rem
   await userEvent.click(screen.getByRole('link', { name: /Giỏ hàng/ }))
   await userEvent.click(await screen.findByRole('link', { name: 'Tiến hành đặt hàng' }))
   expect(await screen.findByLabelText(/Email/)).toHaveValue('')
+})
+
+test('goes back step by step without losing anything', async () => {
+  await review({})
+  await userEvent.click(screen.getByRole('link', { name: 'Quay lại' }))
+  expect(await screen.findByLabelText('Họ tên người nhận')).toHaveValue('Nguyễn Thị Mẫu')
+  await userEvent.clear(screen.getByLabelText('Số nhà, tên đường'))
+  await userEvent.type(screen.getByLabelText('Số nhà, tên đường'), '34 Đường Khác')
+  await userEvent.click(screen.getByRole('link', { name: 'Quay lại' }))
+  expect(await screen.findByRole('heading', { name: 'Giỏ hàng' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('link', { name: 'Tiến hành đặt hàng' }))
+  expect(await screen.findByLabelText('Số nhà, tên đường')).toHaveValue('34 Đường Khác')
+  expect(screen.getByLabelText(/Chuyển khoản ngân hàng/)).toBeChecked()
 })
 
 test('asks to review a changed price and fee before ordering again', async () => {

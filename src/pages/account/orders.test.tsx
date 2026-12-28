@@ -88,7 +88,7 @@ async function review(answers: Parameters<typeof fakeServer>[0]) {
   setQuantity(1, 'Nhà giả kim', 1)
   const server = open('/dat-hang', answers)
   await userEvent.click(await screen.findByLabelText(/Chuyển khoản ngân hàng/))
-  await click('button', 'Xem lại đơn hàng')
+  await click('button', 'Đặt hàng')
   await screen.findByRole('heading', { name: 'Xem lại và đặt hàng' })
   return server
 }

@@ -24,7 +24,7 @@ const heading = (page: Page, name: string) => page.getByRole('heading', { name, 
 /** Fills in what the account does not know, and goes to the last step. */
 async function finishCheckout(page: Page) {
   await page.getByRole('radio', { name: 'Chuyển khoản' }).check()
-  await page.getByRole('button', { name: 'Xem lại đơn hàng' }).click()
+  await page.getByRole('button', { name: 'Đặt hàng' }).click()
   await expect(heading(page, 'Xem lại và đặt hàng')).toBeVisible()
 }
 
