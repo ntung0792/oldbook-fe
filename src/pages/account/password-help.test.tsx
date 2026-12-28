@@ -124,7 +124,7 @@ test('sends a link for a new password by email', async () => {
   expect(await screen.findByRole('heading', { name: 'Kiểm tra email của bạn' })).toHaveFocus()
   expect(send).toHaveBeenCalledExactlyOnceWith({ login: 'mau@example.com' })
   // The help by phone stays, for accounts without an address.
-  expect(screen.getByRole('heading', { name: 'Tài khoản không có email?' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Chưa có email đã xác nhận?' })).toBeInTheDocument()
   await click('Gửi lại hoặc nhập thông tin khác')
   expect(screen.getByRole('button', { name: 'Gửi liên kết' })).toBeInTheDocument()
 })

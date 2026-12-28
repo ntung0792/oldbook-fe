@@ -13,10 +13,11 @@ import {
   OWNER,
   placeOrder,
   register,
+  enterEmail,
   setNewPassword,
   signIn,
 } from './helpers.ts'
-import { newEmail, passwordLink } from './mailbox.ts'
+import { newEmail, passwordLink, verificationLink } from './mailbox.ts'
 import { test } from './test.ts'
 
 test.beforeEach(forgetEarlierOrders)
@@ -228,6 +229,10 @@ test('a customer signs in with a phone number, an email address and a nickname',
   await page.getByLabel('Nhập lại mật khẩu').fill(CUSTOMER_PASSWORD)
   await page.keyboard.press('Enter')
   await expect(page.getByText('Đã tạo tài khoản.')).toBeVisible()
+  await verifyEmail(page, `${name}@example.com`)
+  await page.getByRole('link', { name: 'Đến tài khoản' }).click()
+  await expect(page.getByLabel('Email')).toHaveValue(`${name}@example.com`)
+  await expect(page.getByRole('heading', { name: 'Xác nhận email' })).toBeHidden()
   for (const entered of [phone, `${name}@EXAMPLE.com`, name.toUpperCase()]) {
     await signOut(page)
     await page.goto('/dang-nhap')
@@ -260,16 +265,46 @@ test('the owner signs in on the same page with "Vào trang admin"', async ({ pag
   await expect(page).toHaveURL(/\/quan-ly\/don-hang$/)
 })
 
+/** The customer opens the link from the email while signed in. */
+async function verifyEmail(page: Page, email: string) {
+  await page.goto(await verificationLink(email))
+  await page.getByRole('button', { name: 'Xác nhận email' }).click()
+  await expect(page.getByText('Đã xác nhận email.')).toBeVisible()
+}
+
+test('a stranger can do nothing with an email that was sent to a mistyped address', async ({ page, browser }) => {
+  const stranger = await (await browser.newContext()).newPage()
+  const phone = newPhone()
+  const email = newEmail()
+  await register(page, phone)
+  await enterEmail(page, email)
+  await expect(page.getByText('chưa được xác nhận')).toBeVisible()
+
+  // Without an account, and with another one.
+  await stranger.goto(await verificationLink(email))
+  await expect(stranger.getByText('Để xác nhận email, hãy đăng nhập')).toBeVisible()
+  await register(stranger, newPhone())
+  await stranger.goto(await verificationLink(email))
+  await stranger.getByRole('button', { name: 'Xác nhận email' }).click()
+  await expect(stranger.getByText('Liên kết này không dùng được.')).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByText('chưa được xác nhận')).toBeVisible()
+  // The customer signs in on another device, and the link still works there.
+  await signOut(page)
+  await page.goto(await verificationLink(email))
+  await customerSignIn(page, phone, CUSTOMER_PASSWORD)
+  await page.getByRole('button', { name: 'Xác nhận email' }).click()
+  await expect(page.getByText('Đã xác nhận email.')).toBeVisible()
+})
+
 test('a customer who forgot the password gets a link by email', async ({ page, browser }) => {
   const other = await (await browser.newContext()).newPage()
   const phone = newPhone()
   const email = newEmail()
   await register(page, phone)
-  const names = page.locator('form').filter({ hasText: 'Email và nick name' })
-  await names.getByLabel('Email').fill(email)
-  await names.getByLabel('Mật khẩu hiện tại').fill(CUSTOMER_PASSWORD)
-  await names.getByRole('button', { name: 'Lưu email và nick name' }).click()
-  await expect(page.getByText('Đã lưu email và nick name.')).toBeVisible()
+  await enterEmail(page, email)
+  await verifyEmail(page, email)
 
   await other.goto('/dang-nhap')
   await other.getByRole('link', { name: 'Quên mật khẩu?' }).click()

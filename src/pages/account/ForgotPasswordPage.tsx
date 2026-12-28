@@ -11,7 +11,7 @@ import { invalidField, useSubmit } from '../../lib/forms.ts'
 import { fieldMessage } from '../../lib/messages.ts'
 import { useStore } from '../../lib/store.ts'
 
-/** The store sends a link by email. Without an email address, the owner helps by phone. */
+/** The store sends a link to a verified email address. Without one, the owner helps by phone. */
 export function ForgotPasswordPage() {
   const { emailsOn } = useStore()
   const returnState = useReturnState()
@@ -24,7 +24,7 @@ export function ForgotPasswordPage() {
       <section className="stack">
         {emailsOn ? (
           <>
-            <h2>Tài khoản không có email?</h2>
+            <h2>Chưa có email đã xác nhận?</h2>
             <p>Tiệm sẽ giúp bạn qua điện thoại:</p>
           </>
         ) : (
@@ -60,7 +60,7 @@ function RequestForm({ onSent }: { onSent: () => void }) {
 
   return (
     <form className="stack" onSubmit={onSubmit}>
-      <p>Tiệm sẽ gửi liên kết đặt mật khẩu mới đến email của tài khoản.</p>
+      <p>Tiệm sẽ gửi liên kết đặt mật khẩu mới đến email đã xác nhận của tài khoản.</p>
       {blocked ? (
         <Message kind="warning" announce>
           <strong>Bạn đã yêu cầu quá nhiều lần.</strong>
@@ -98,8 +98,8 @@ function Sent({ onAgain }: { onAgain: () => void }) {
         Kiểm tra email của bạn
       </h1>
       <p>
-        Nếu tài khoản này có email, tiệm vừa gửi đến đó một liên kết để đặt mật khẩu mới. Liên kết dùng được một lần,
-        trong <strong>30 phút</strong>.
+        Nếu tài khoản này có email đã xác nhận, tiệm vừa gửi đến đó một liên kết để đặt mật khẩu mới. Liên kết dùng được
+        một lần, trong <strong>30 phút</strong>.
       </p>
       <p>Chưa thấy email sau vài phút? Hãy xem cả thư mục thư rác (spam).</p>
       <p>

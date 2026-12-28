@@ -337,14 +337,20 @@ test('sends another browser to order lookup', async () => {
 })
 
 test('fills in the email address of Google after a guest signed in', () => {
-  const account = { name: 'Nguyễn Thị Mẫu', google: { email: 'mau@example.com' } }
+  const account = { name: 'Nguyễn Thị Mẫu', emailVerified: false, google: { email: 'mau@example.com' } }
   const asGuest = { recipientName: '', phone: '', province: '', ward: '', street: '', deliveryNote: '', paymentMethod: '' }
   expect(prefill(asGuest, account).email).toBe('mau@example.com')
   expect(prefill({ ...asGuest, email: 'khac@example.com' }, account).email).toBe('khac@example.com')
 })
 
+test('fills in the verified address first, then the one that waits', () => {
+  const account = { name: 'Mẫu', email: 'cu@example.com', pendingEmail: 'moi@example.com', google: { email: 'g@example.com' } }
+  expect(prefill(undefined, { ...account, emailVerified: true }).email).toBe('cu@example.com')
+  expect(prefill(undefined, { ...account, emailVerified: false }).email).toBe('moi@example.com')
+})
+
 test('fills in the contact number of a Google account', () => {
-  expect(prefill(undefined, { name: 'Mẫu', contactPhone: '0900000123' }).phone).toBe('0900 000 123')
+  expect(prefill(undefined, { name: 'Mẫu', emailVerified: false, contactPhone: '0900000123' }).phone).toBe('0900 000 123')
 })
 
 test('understands every phone format', () => {

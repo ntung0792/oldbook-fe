@@ -62,6 +62,8 @@ export const readDelivery = (values: FormData): Delivery => ({
 /** Fills in what the customer has not entered yet. The address is one whole, so it is never mixed from two places. */
 export function fillIn(delivery: Delivery | undefined, account: Account): Delivery {
   const { name, address } = account
+  // The same order as on the server: a verified address, then what the customer entered last.
+  const saved = account.emailVerified ? account.email : (account.pendingEmail ?? account.email)
   const phone = account.phone ?? account.contactPhone ?? ''
   const entered = delivery?.province || delivery?.ward || delivery?.street
   const { province, ward, street } = (entered ? delivery : address) ?? { province: '', ward: '', street: '' }
@@ -69,7 +71,7 @@ export function fillIn(delivery: Delivery | undefined, account: Account): Delive
     recipientName: delivery?.recipientName || name,
     phone: delivery?.phone || formatPhone(phone),
     // A signed-in customer who removed the address does not get it back.
-    email: delivery?.email ?? account.email ?? account.google?.email ?? '',
+    email: delivery?.email ?? saved ?? account.google?.email ?? '',
     province,
     ward,
     street,

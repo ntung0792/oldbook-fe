@@ -32,11 +32,17 @@ export async function lastEmail(code: string, address: string) {
   return ask<{ Text: string; HTML: string }>(`/message/${email?.ID}`)
 }
 
-/** Waits for the link to set a new password, and returns it. Every test uses its own address. */
-export async function passwordLink(address: string) {
-  const search = `/search?query=${encodeURIComponent(`to:"${address}" subject:"Đặt lại mật khẩu"`)}`
+/** Waits for the link to set a new password, and returns it. */
+export const passwordLink = (address: string) => linkTo(address, 'Đặt lại mật khẩu', 'dat-lai-mat-khau')
+
+/** Waits for the link to verify an address, and returns it. */
+export const verificationLink = (address: string) => linkTo(address, 'Xác nhận địa chỉ email', 'xac-nhan-email')
+
+/** Every test uses its own address, and asks for one link of each kind. */
+async function linkTo(address: string, subject: string, page: string) {
+  const search = `/search?query=${encodeURIComponent(`to:"${address}" subject:"${subject}"`)}`
   const find = async () => (await ask<{ messages: Found[] }>(search)).messages
   await expect.poll(async () => (await find()).length, { timeout: 30_000 }).toBe(1)
   const { HTML } = await ask<{ HTML: string }>(`/message/${(await find())[0].ID}`)
-  return /href="([^"]+dat-lai-mat-khau[^"]+)"/.exec(HTML)![1]
+  return new RegExp(`href="([^"]+${page}[^"]+)"`).exec(HTML)![1]
 }

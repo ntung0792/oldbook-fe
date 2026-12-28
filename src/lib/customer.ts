@@ -30,8 +30,8 @@ const signInPages = ['/dang-nhap', '/dang-ky', '/quen-mat-khau', '/dat-lai-mat-k
  * it afterwards. It is not part of the address, so a link from elsewhere cannot choose that page.
  */
 export function useReturnState(): unknown {
-  const { pathname, search, state } = useLocation()
-  return signInPages.includes(pathname) ? state : { from: pathname + search }
+  const { pathname, search, hash, state } = useLocation()
+  return signInPages.includes(pathname) ? state : { from: pathname + search + hash }
 }
 
 /** The page to open after signing in. */
