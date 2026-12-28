@@ -98,7 +98,7 @@ test('signs in with Google and returns to the page the customer came from', asyn
   expect(google.initialize.mock.lastCall![0]).toMatchObject({ client_id: 'client', nonce: 'nonce-1' })
   // Google never puts a name or email address on a button of this size.
   expect(google.renderButton.mock.lastCall![1]).toMatchObject({ size: 'medium' })
-  expect(screen.getByText(/Lần đầu dùng Google sẽ tạo một tài khoản mới/)).toBeInTheDocument()
+  expect(screen.queryByText(/Lần đầu dùng Google/)).not.toBeInTheDocument()
   await googleAnswers()
   expect(signIn).toHaveBeenCalledWith({ credential: 'token' })
   await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent('/tai-khoan'))
@@ -107,6 +107,7 @@ test('signs in with Google and returns to the page the customer came from', asyn
 test('registers with Google, without claiming that the account is new', async () => {
   open('/dang-ky', { 'POST /customer/google/session': signedIn, 'GET /customer/account': { body: googleAccount } })
   await buttonShown()
+  expect(screen.getByText(/Lần đầu dùng Google sẽ tạo một tài khoản mới/)).toBeInTheDocument()
   await googleAnswers()
   expect(await screen.findByRole('heading', { name: 'Thông tin nhận hàng' })).toBeInTheDocument()
   expect(screen.queryByText(/Đã tạo tài khoản/)).not.toBeInTheDocument()

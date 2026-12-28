@@ -184,11 +184,11 @@ test('the owner and a customer can use the same browser', async ({ page: owner, 
 
   await customer.goto('/dang-nhap')
   await customerSignIn(customer, phone, CUSTOMER_PASSWORD)
-  await expect(heading(customer, 'Bạn chưa có đơn nào')).toBeVisible()
+  await expect(heading(customer, 'Thông tin nhận hàng')).toBeVisible()
   await owner.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
   await expect(heading(owner, 'Đăng nhập quản lý')).toBeVisible()
   await customer.reload()
-  await expect(heading(customer, 'Bạn chưa có đơn nào')).toBeVisible()
+  await expect(heading(customer, 'Thông tin nhận hàng')).toBeVisible()
 })
 
 test('a customer sees nothing of another customer or of the owner', async ({ page, browser }) => {
@@ -308,6 +308,8 @@ test('a customer who forgot the password gets a link by email', async ({ page, b
 
   await other.goto('/dang-nhap')
   await other.getByRole('link', { name: 'Quên mật khẩu?' }).click()
+  // The sign-in page has a field with the same name.
+  await expect(heading(other, 'Quên mật khẩu')).toBeVisible()
   await other.getByLabel('Số điện thoại / Email / Nick name').fill(phone)
   await other.keyboard.press('Enter')
   await expect(heading(other, 'Kiểm tra email của bạn')).toBeVisible()

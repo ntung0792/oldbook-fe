@@ -22,9 +22,14 @@ export function Pages({ total }: { total: number }) {
   return (
     <nav className="pages" aria-label="Trang">
       {page > 1 && (
-        <Link to={address(Math.min(page - 1, total))} state={state}>
-          Trang trước
-        </Link>
+        <>
+          <Link to={address(1)} state={state}>
+            Trang đầu
+          </Link>
+          <Link to={address(Math.min(page - 1, total))} state={state}>
+            Trang trước
+          </Link>
+        </>
       )}
       {numbers.map((n) => (
         <Link key={n} to={address(n)} state={state} aria-current={n === page ? 'page' : undefined}>
@@ -32,9 +37,14 @@ export function Pages({ total }: { total: number }) {
         </Link>
       ))}
       {page < total && (
-        <Link to={address(page + 1)} state={state}>
-          Trang sau
-        </Link>
+        <>
+          <Link to={address(page + 1)} state={state}>
+            Trang sau
+          </Link>
+          <Link to={address(total)} state={state}>
+            Trang cuối
+          </Link>
+        </>
       )}
     </nav>
   )

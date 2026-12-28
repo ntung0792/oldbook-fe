@@ -96,7 +96,7 @@ test('a customer links and unlinks Google', async ({ page, browser }) => {
   // Google opens the same account on another device.
   await other.goto('/dang-nhap')
   await pressGoogle(other, user)
-  await expect(noOrders(other)).toBeVisible()
+  await expect(details(other)).toBeVisible()
   await other.goto('/tai-khoan')
   await expect(other.getByText(phone.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3'))).toBeVisible()
 
@@ -180,7 +180,7 @@ test('a wrong answer from Google is refused, and the next one works', async ({ p
     forgetEarlierOrders()
   }
   await pressGoogle(page, user)
-  await expect(noOrders(page)).toBeVisible()
+  await expect(details(page)).toBeVisible()
 })
 
 test('phone sign-in works when Google cannot be reached, or is switched off', async ({ page }) => {
@@ -191,7 +191,7 @@ test('phone sign-in works when Google cannot be reached, or is switched off', as
   await page.goto('/dang-nhap')
   await expect(page.getByText('Hiện không kết nối được với Google.')).toBeVisible()
   await customerSignIn(page, phone, CUSTOMER_PASSWORD)
-  await expect(noOrders(page)).toBeVisible()
+  await expect(details(page)).toBeVisible()
   await signOut(page)
 
   const requests: string[] = []
@@ -201,7 +201,7 @@ test('phone sign-in works when Google cannot be reached, or is switched off', as
   await page.waitForLoadState('networkidle')
   await expect(page.getByText('Google')).toHaveCount(0)
   await customerSignIn(page, phone, CUSTOMER_PASSWORD)
-  await expect(noOrders(page)).toBeVisible()
+  await expect(details(page)).toBeVisible()
   expect(new Set(requests)).toEqual(new Set(['localhost']))
 })
 
@@ -224,12 +224,12 @@ test('Google and a password open the same account', async ({ page, browser }) =>
   for (const name of [phone, user.email]) {
     await other.goto('/dang-nhap')
     await customerSignIn(other, name, CUSTOMER_PASSWORD)
-    await expect(noOrders(other)).toBeVisible()
+    await expect(details(other)).toBeVisible()
     await other.goto('/tai-khoan')
     await expect(other.getByText(user.email)).toBeVisible()
     await signOut(other)
   }
   await other.goto('/dang-nhap')
   await pressGoogle(other, user)
-  await expect(noOrders(other)).toBeVisible()
+  await expect(details(other)).toBeVisible()
 })

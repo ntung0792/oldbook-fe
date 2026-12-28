@@ -15,6 +15,7 @@ test.beforeEach(forgetEarlierOrders)
 
 const ownerOrders = (page: Page) => page.getByRole('heading', { name: 'Đơn hàng', level: 1 })
 const customerOrders = (page: Page) => page.getByRole('heading', { name: 'Bạn chưa có đơn nào' })
+const details = (page: Page) => page.getByRole('heading', { name: 'Thông tin nhận hàng' })
 
 const cookie = async (context: BrowserContext, name: string) =>
   (await context.cookies()).find((found) => found.name === name)
@@ -91,7 +92,7 @@ test('a customer signs out here, and then everywhere', async ({ page, browser })
   await register(page, phone)
   await other.goto('/dang-nhap')
   await customerSignIn(other, phone, CUSTOMER_PASSWORD)
-  await expect(customerOrders(other)).toBeVisible()
+  await expect(details(other)).toBeVisible()
 
   const old = await page.context().cookies()
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
@@ -101,7 +102,7 @@ test('a customer signs out here, and then everywhere', async ({ page, browser })
   await page.goto('/tai-khoan')
   await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
   await other.reload()
-  await expect(customerOrders(other)).toBeVisible()
+  await expect(details(other)).toBeVisible()
 
   await customerSignIn(page, phone, CUSTOMER_PASSWORD)
   await expect(page.getByRole('heading', { name: 'Đăng xuất mọi thiết bị' })).toBeVisible()
