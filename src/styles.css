@@ -39,7 +39,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Customer pages */
 #root { min-height: 100vh; display: flex; flex-direction: column; }
-.site-main { flex: 1; padding-block: 32px 56px; }
+/* A light sheet over the picture. Mostly white, so that text stays easy to read over dark books. */
+.site-main { width: calc(100% - 48px); min-height: 240px; margin-block: 24px auto; padding-block: 32px 40px; border-radius: 8px; background: #ffffffe0; }
+/* Fixed, so the picture stays in place while the page scrolls. "background-attachment" does not work on iPhones. */
+.site-main::before { content: ''; position: fixed; inset: 0; z-index: -1; background: #b39a80 url('./assets/bookshop.webp') center / cover; }
 .site-header { background: var(--blue); color: #fff; }
 .site-header a { color: #fff; text-decoration: none; }
 .site-header .wrap { display: grid; grid-template-columns: auto 1fr auto; gap: 32px; align-items: center; padding-block: 16px; }
@@ -51,7 +54,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .search { display: flex; max-width: 560px; background: #fff; color: var(--ink); border-radius: 6px; }
 .search input { flex: 1; border: 0; border-radius: 6px 0 0 6px; padding: 11px 14px; }
 .search button { display: grid; place-items: center; border: 0; border-radius: 0 6px 6px 0; padding: 0 16px; background: var(--yellow); cursor: pointer; }
-.site-footer { background: var(--deep-blue); color: #fff; font-size: 15px; }
+.site-footer { margin-top: 24px; background: var(--deep-blue); color: #fff; font-size: 15px; }
 .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 48px; padding-block: 28px; }
 
 /* Catalogue */
@@ -324,7 +327,8 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
   .table.books .price { text-align: left; }
   .table .photo { width: 52px; }
   .dialog { padding: 20px; }
-  .site-main { padding-block: 22px 40px; }
+  .site-main { width: calc(100% - 16px); margin-top: 8px; padding: 18px 12px 28px; }
+  .site-footer { margin-top: 8px; }
   .site-header .wrap { grid-template-columns: 1fr auto; gap: 6px 10px; padding-block: 8px 12px; }
   .site-header search { grid-row: 2; grid-column: 1 / -1; }
   .site-header nav { gap: 6px; font-size: 14px; }
