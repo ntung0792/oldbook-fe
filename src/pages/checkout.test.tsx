@@ -211,6 +211,31 @@ test('checks the optional email address and sends it with the order', async () =
   expect(place.mock.calls[0]).toMatchObject([{ email: 'mau@example.com' }])
 })
 
+test('asks for the email address in a tab that was open before the store sent emails', async () => {
+  setQuantity(1, 'Nhà giả kim', 1)
+  open('/gio-hang', {
+    'GET /store': () => ({ body: store }),
+    'GET /customer/session': { body: { signedIn: true } },
+    'GET /customer/account': { body: { name: 'Nguyễn Thị Mẫu', google: { email: 'mau@example.com' } } },
+  })
+  const checkout = await screen.findByRole('link', { name: 'Tiến hành đặt hàng' })
+  store = { ...store, emailsOn: true }
+  await userEvent.click(checkout)
+  expect(await screen.findByLabelText(/Email/)).toHaveValue('mau@example.com')
+})
+
+test('keeps the page open when the store settings cannot be loaded again', async () => {
+  setQuantity(1, 'Nhà giả kim', 1)
+  const server = open('/gio-hang')
+  const checkout = await screen.findByRole('link', { name: 'Tiến hành đặt hàng' })
+  const failed = vi.fn(() => failure(500, 'INTERNAL_ERROR'))
+  server['GET /store'] = failed
+  await userEvent.click(checkout)
+  await userEvent.type(await screen.findByLabelText('Họ tên người nhận'), 'Mẫu')
+  expect(failed).toHaveBeenCalled()
+  expect(screen.getByLabelText('Họ tên người nhận')).toHaveValue('Mẫu')
+})
+
 test('fills in the email address of Google, but not again after the customer removed it', async () => {
   store = { ...store, emailsOn: true }
   setQuantity(1, 'Nhà giả kim', 1)
