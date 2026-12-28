@@ -22,9 +22,12 @@ test('an order succeeds while the mail service is away, and the email follows la
   await owner.goto(`/quan-ly/don-hang/${code}`)
   await expect(owner.getByText('Chưa gửi được. Tiệm đang thử lại.')).toBeVisible({ timeout: 40_000 })
   mailbox('start')
-  // The store waits a minute before it tries again. The test does not.
-  sql('UPDATE order_email SET next_attempt_at = now()')
+  // The store waits minutes before it tries again. The test does not. The first try can still come too early, while the
+  // mail service is starting, so the waiting emails are made due until one is sent.
+  await expect(async () => {
+    sql("UPDATE order_email SET next_attempt_at = now() WHERE status = 'WAITING'")
+    await owner.reload()
+    await expect(owner.getByText(/^Đã gửi \d/)).toBeVisible({ timeout: 3_000 })
+  }).toPass({ timeout: 60_000 })
   await expectEmails(code, email, [`Tiệm đã nhận đơn ${code}`])
-  await owner.reload()
-  await expect(owner.getByText(/^Đã gửi \d/)).toBeVisible()
 })

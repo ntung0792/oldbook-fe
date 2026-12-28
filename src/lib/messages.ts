@@ -13,6 +13,7 @@ const messages: Record<string, string> = {
   GOOGLE_UNAVAILABLE: 'Hiện không kết nối được với Google. Hãy thử lại sau.',
   GOOGLE_ACCOUNT_TAKEN: 'Tài khoản Google này đã thuộc về một tài khoản khác của tiệm.',
   GOOGLE_ALREADY_LINKED: 'Tài khoản của bạn đã liên kết với một tài khoản Google khác. Hãy tải lại trang.',
+  RESET_LINK_EXPIRED: 'Liên kết này không còn dùng được.',
   PASSWORD_EXISTS: 'Tài khoản này đã có mật khẩu. Hãy tải lại trang.',
   ACCOUNT_DISABLED: 'Tài khoản này đã bị khóa.',
   ORDER_CHANGED: 'Đơn này vừa được thay đổi ở nơi khác. Hãy kiểm tra lại.',

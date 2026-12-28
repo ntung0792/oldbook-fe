@@ -23,7 +23,7 @@ export function useCustomer(): CustomerState {
   return state
 }
 
-const signInPages = ['/dang-nhap', '/dang-ky', '/quen-mat-khau']
+const signInPages = ['/dang-nhap', '/dang-ky', '/quen-mat-khau', '/dat-lai-mat-khau']
 
 /**
  * The state for a link to signing in or registering. It remembers the current page, so the customer can return to

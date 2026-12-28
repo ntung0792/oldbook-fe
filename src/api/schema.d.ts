@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/customer/password-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["use"];
+        post: operations["request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/customer/names": {
         parameters: {
             query?: never;
@@ -736,6 +752,10 @@ export interface components {
             currentPassword?: string;
             newPassword: string;
         };
+        PasswordReset: {
+            token: string;
+            newPassword: string;
+        };
         NamesChange: {
             email?: string;
             nickname?: string;
@@ -992,6 +1012,9 @@ export interface components {
             phone: string;
             newPassword: string;
             credential: string;
+        };
+        ResetRequest: {
+            login: string;
         };
         GoogleUnlinkInput: {
             currentPassword: string;
@@ -1388,6 +1411,50 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["FirstPassword"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    use: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordReset"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetRequest"];
             };
         };
         responses: {

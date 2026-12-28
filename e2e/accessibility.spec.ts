@@ -115,6 +115,10 @@ test('account pages', async ({ page, browser }) => {
   await page.getByRole('link', { name: 'Quên mật khẩu?' }).click()
   await expect(page.getByRole('heading', { name: 'Quên mật khẩu' })).toBeVisible()
   await expectAccessible(page, 'forgotten password')
+  await page.getByLabel('Số điện thoại / Email / Nick name').fill('khong-co-ai')
+  await page.getByRole('button', { name: 'Gửi liên kết' }).click()
+  await expect(page.getByRole('heading', { name: 'Kiểm tra email của bạn' })).toBeVisible()
+  await expectAccessible(page, 'link sent')
   await page.getByRole('link', { name: 'Quay lại đăng nhập' }).click()
   await customerSignIn(page, phone, await createTemporaryPassword(owner, phone))
   await expect(page.getByRole('heading', { name: 'Đặt mật khẩu mới' })).toBeVisible()
@@ -251,4 +255,13 @@ test('owner pages', async ({ page, browser }) => {
     await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible()
     await expectAccessible(page, heading)
   }
+})
+
+test('the page from the email to set a new password', async ({ page }) => {
+  await page.goto('/dat-lai-mat-khau#khong-dung')
+  await expect(page.getByRole('heading', { name: 'Đặt mật khẩu mới' })).toBeVisible()
+  await expectAccessible(page, 'new password with a link')
+  await setNewPassword(page, 'mua thu ha noi')
+  await expect(page.getByText('Liên kết này không còn dùng được.')).toBeVisible()
+  await expectAccessible(page, 'link that no longer works')
 })

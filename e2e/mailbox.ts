@@ -31,3 +31,12 @@ export async function lastEmail(code: string, address: string) {
   const email = (await emailsAbout(code)).filter(({ To }) => To[0].Address === address).at(-1)
   return ask<{ Text: string; HTML: string }>(`/message/${email?.ID}`)
 }
+
+/** Waits for the link to set a new password, and returns it. Every test uses its own address. */
+export async function passwordLink(address: string) {
+  const search = `/search?query=${encodeURIComponent(`to:"${address}" subject:"Đặt lại mật khẩu"`)}`
+  const find = async () => (await ask<{ messages: Found[] }>(search)).messages
+  await expect.poll(async () => (await find()).length, { timeout: 30_000 }).toBe(1)
+  const { HTML } = await ask<{ HTML: string }>(`/message/${(await find())[0].ID}`)
+  return /href="([^"]+dat-lai-mat-khau[^"]+)"/.exec(HTML)![1]
+}

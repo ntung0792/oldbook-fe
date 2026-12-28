@@ -16,6 +16,7 @@ import {
   setNewPassword,
   signIn,
 } from './helpers.ts'
+import { newEmail, passwordLink } from './mailbox.ts'
 import { test } from './test.ts'
 
 test.beforeEach(forgetEarlierOrders)
@@ -257,4 +258,40 @@ test('the owner signs in on the same page with "Vào trang admin"', async ({ pag
   await page.getByRole('button', { name: 'Đăng nhập' }).click()
   await expect(heading(page, 'Đơn hàng')).toBeVisible()
   await expect(page).toHaveURL(/\/quan-ly\/don-hang$/)
+})
+
+test('a customer who forgot the password gets a link by email', async ({ page, browser }) => {
+  const other = await (await browser.newContext()).newPage()
+  const phone = newPhone()
+  const email = newEmail()
+  await register(page, phone)
+  const names = page.locator('form').filter({ hasText: 'Email và nick name' })
+  await names.getByLabel('Email').fill(email)
+  await names.getByLabel('Mật khẩu hiện tại').fill(CUSTOMER_PASSWORD)
+  await names.getByRole('button', { name: 'Lưu email và nick name' }).click()
+  await expect(page.getByText('Đã lưu email và nick name.')).toBeVisible()
+
+  await other.goto('/dang-nhap')
+  await other.getByRole('link', { name: 'Quên mật khẩu?' }).click()
+  await other.getByLabel('Số điện thoại / Email / Nick name').fill(phone)
+  await other.keyboard.press('Enter')
+  await expect(heading(other, 'Kiểm tra email của bạn')).toBeVisible()
+  const link = await passwordLink(email)
+
+  await other.goto(link)
+  await other.getByLabel('Mật khẩu mới', { exact: true }).fill('mùa thu hà nội')
+  await other.getByLabel('Nhập lại mật khẩu mới').fill('mùa thu hà nội')
+  await other.keyboard.press('Enter')
+  await expect(other.getByText('Đã đổi mật khẩu.')).toBeVisible()
+  await customerSignIn(other, email, 'mùa thu hà nội')
+  await expect(heading(other, 'Tài khoản')).toBeVisible()
+
+  // The first browser was signed out, and the link does not work again.
+  await page.reload()
+  await expect(heading(page, 'Đăng nhập')).toBeVisible()
+  await page.goto(link)
+  await page.getByLabel('Mật khẩu mới', { exact: true }).fill('mùa hè hà nội')
+  await page.getByLabel('Nhập lại mật khẩu mới').fill('mùa hè hà nội')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Liên kết này không còn dùng được.')).toBeVisible()
 })

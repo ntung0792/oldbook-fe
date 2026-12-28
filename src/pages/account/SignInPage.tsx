@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
@@ -27,6 +27,7 @@ function PasswordForm() {
   const { ended, setSession } = useCustomer()
   const returnState = useReturnState()
   const navigate = useNavigate()
+  const passwordChanged = (useLocation().state as { passwordChanged?: boolean } | null)?.passwordChanged
   const [admin, setAdmin] = useState(false)
   const [sentAsAdmin, setSentAsAdmin] = useState(false)
   const submit = useSubmit(async (values) => {
@@ -55,6 +56,11 @@ function PasswordForm() {
             <strong>Phiên đăng nhập đã kết thúc.</strong>
             <br />
             Hãy đăng nhập lại để tiếp tục.
+          </Message>
+        )}
+        {passwordChanged && submit.error === undefined && (
+          <Message kind="success" announce>
+            <strong>Đã đổi mật khẩu.</strong> Hãy đăng nhập bằng mật khẩu mới.
           </Message>
         )}
         <SignInProblem error={error} />
