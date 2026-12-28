@@ -226,3 +226,23 @@ test('signs out on all devices after asking', async () => {
   expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toBeInTheDocument()
   expect(signOut).toHaveBeenCalledTimes(1)
 })
+
+test('changes the email address and the nickname with the password', async () => {
+  const answer = vi.fn(() => ({ status: 204 }))
+  open({
+    'GET /customer/account': { body: { ...account, email: 'mau@example.com', nickname: 'mot.sach' } },
+    'PUT /customer/names': answer,
+  })
+  const form = await part('Email và nick name')
+  expect(form.getByLabelText('Email (không bắt buộc)')).toHaveValue('mau@example.com')
+  const nickname = form.getByLabelText('Nick name (không bắt buộc)')
+  await userEvent.clear(form.getByLabelText('Email (không bắt buộc)'))
+  await userEvent.clear(nickname)
+  await userEvent.type(nickname, 'moi')
+  await userEvent.type(form.getByLabelText('Mật khẩu hiện tại'), 'sách cũ hay')
+  await userEvent.click(form.getByRole('button', { name: 'Lưu email và nick name' }))
+  expect(await form.findByText('Đã lưu email và nick name.')).toBeInTheDocument()
+  expect(answer).toHaveBeenCalledWith({ nickname: 'moi', currentPassword: 'sách cũ hay' })
+  expect(nickname).toHaveValue('moi')
+  expect(form.getByLabelText('Mật khẩu hiện tại')).toHaveValue('')
+})

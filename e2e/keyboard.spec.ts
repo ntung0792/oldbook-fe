@@ -156,7 +156,7 @@ test('a customer uses an account without a mouse', async ({ page, browser }) => 
   const temporary = await owner.getByText(/^\w{4}-\w{4}-\w{4}$/).innerText()
 
   await page.reload()
-  await type(page, page.getByLabel('Số điện thoại'), phone)
+  await type(page, page.getByLabel('Số điện thoại / Email / Nick name'), phone)
   await type(page, page.getByLabel('Mật khẩu'), temporary)
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Đặt mật khẩu mới' })).toBeFocused()

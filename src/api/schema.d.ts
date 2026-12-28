@@ -29,6 +29,22 @@ export interface paths {
         };
         get?: never;
         put: operations["changePassword"];
+        post: operations["createPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/customer/names": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeNames"];
         post?: never;
         delete?: never;
         options?: never;
@@ -720,6 +736,11 @@ export interface components {
             currentPassword?: string;
             newPassword: string;
         };
+        NamesChange: {
+            email?: string;
+            nickname?: string;
+            currentPassword: string;
+        };
         GoogleLinkInput: {
             credential: string;
             currentPassword: string;
@@ -738,6 +759,8 @@ export interface components {
         Account: {
             name: string;
             phone?: string;
+            email?: string;
+            nickname?: string;
             contactPhone?: string;
             address?: components["schemas"]["Address"];
             google?: components["schemas"]["GoogleLink"];
@@ -958,12 +981,17 @@ export interface components {
             carrier?: string;
         };
         CustomerSignIn: {
-            phone: string;
+            login: string;
             password: string;
         };
         CustomerSession: {
             signedIn: boolean;
             newPasswordRequired: boolean;
+        };
+        FirstPassword: {
+            phone: string;
+            newPassword: string;
+            credential: string;
         };
         GoogleUnlinkInput: {
             currentPassword: string;
@@ -974,6 +1002,8 @@ export interface components {
         Registration: {
             name: string;
             phone: string;
+            email?: string;
+            nickname?: string;
             password: string;
         };
         AccountDeletion: {
@@ -1101,6 +1131,8 @@ export interface components {
             id: number;
             name: string;
             phone?: string;
+            email?: string;
+            nickname?: string;
             contactPhone?: string;
             googleLinked: boolean;
             googleEmail?: string;
@@ -1236,6 +1268,8 @@ export interface components {
             id: number;
             name: string;
             phone?: string;
+            email?: string;
+            nickname?: string;
             contactPhone?: string;
             googleLinked: boolean;
             googleEmail?: string;
@@ -1332,6 +1366,50 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CustomerPasswordChange"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FirstPassword"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    changeNames: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NamesChange"];
             };
         };
         responses: {

@@ -10,9 +10,9 @@ import { errorMessage } from '../../lib/messages.ts'
 import { useApi } from '../../lib/useApi.ts'
 
 /** How to reach the customer. A Google account has a phone number only when the customer saved one. */
-function contactOf({ phone, contactPhone, googleEmail }: components['schemas']['CustomerRow']) {
+function contactOf({ phone, contactPhone, email, googleEmail }: components['schemas']['CustomerRow']) {
   const number = phone ?? contactPhone
-  return number ? formatPhone(number) : googleEmail
+  return number ? formatPhone(number) : (email ?? googleEmail)
 }
 
 /**
@@ -48,7 +48,7 @@ export function CustomersPage() {
             enterKeyHint="search"
             maxLength={100}
             autoComplete="off"
-            placeholder="Tên, số điện thoại hoặc email"
+            placeholder="Tên, nick name, số điện thoại hoặc email"
             defaultValue={search}
           />
         </form>
@@ -67,6 +67,7 @@ export function CustomersPage() {
                 <div className="muted small own-lines">
                   {contactOf(customer)}
                 </div>
+                {customer.nickname && <div className="muted small own-lines">{customer.nickname}</div>}
                 {customer.googleLinked && <div className="muted small">Google</div>}
               </div>
               <div className="small">

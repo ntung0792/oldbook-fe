@@ -52,11 +52,9 @@ test('shows the "not found" page for an unknown address', () => {
   expect(screen.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeInTheDocument()
 })
 
-test('leads the owner from the footer to the sign-in form', async () => {
-  open('/', {}, { 'GET /admin/session': failure(401, 'SIGN_IN_REQUIRED') })
-  await userEvent.click(screen.getByRole('link', { name: 'Dành cho chủ tiệm' }))
-  expect(await screen.findByLabelText('Mật khẩu')).toBeInTheDocument()
-  expect(screen.getByRole('status')).toHaveTextContent('/quan-ly')
+test('asks the owner to sign in at the address of the owner area', async () => {
+  open('/quan-ly', {}, { 'GET /admin/session': failure(401, 'SIGN_IN_REQUIRED') })
+  expect(await screen.findByLabelText('Tên đăng nhập')).toBeInTheDocument()
 })
 
 test('opens the owner area with its own layout', async () => {

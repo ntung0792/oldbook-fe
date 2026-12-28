@@ -76,7 +76,7 @@ test('keeps the phone sign-in when Google cannot be reached, and tries again on 
   fireEvent.error(script()!)
   expect(await screen.findByText(/Hiện không kết nối được với Google/)).toBeInTheDocument()
   expect(script()).toBeNull()
-  await userEvent.type(screen.getByLabelText('Số điện thoại'), '0900 000 123')
+  await userEvent.type(screen.getByLabelText('Số điện thoại / Email / Nick name'), '0900 000 123')
   await userEvent.type(screen.getByLabelText('Mật khẩu'), 'sách cũ hay')
   await click('Đăng nhập')
   await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent('/tai-khoan/don-hang'))
@@ -196,7 +196,7 @@ test('an account without a password has no password forms, and is deleted with G
     'GET /customer/account': { body: googleAccount },
     'POST /customer/account/deletion': remove,
   })
-  expect(await screen.findByText(/tài khoản này không có mật khẩu/)).toBeInTheDocument()
+  expect(await screen.findByText(/Tài khoản này chưa có mật khẩu/)).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Đổi mật khẩu' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Số điện thoại đăng nhập' })).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Bỏ liên kết' })).not.toBeInTheDocument()
@@ -214,4 +214,50 @@ test('an account without a password has no password forms, and is deleted with G
   await userEvent.click(dialog.getByRole('button', { name: 'Xóa tài khoản' }))
   expect(await screen.findByRole('heading', { name: 'Đã xóa tài khoản' })).toBeInTheDocument()
   expect(remove).toHaveBeenLastCalledWith({ credential: 'the customer' })
+})
+
+test('adds a phone number and a password after Google has confirmed', async () => {
+  let created = false
+  const create = vi.fn()
+  open('/tai-khoan', {
+    'GET /customer/session': signedIn,
+    'GET /customer/account': () => ({
+      body: created ? { ...googleAccount, phone: '0900000123' } : { ...googleAccount, contactPhone: '0900000123' },
+    }),
+    'POST /customer/password': (body) => {
+      create(body)
+      if (create.mock.calls.length === 1) return { status: 400, body: { code: 'INVALID_INPUT', fields: [{ field: 'phone', code: 'PHONE_TAKEN' }] } }
+      created = true
+      return { status: 204 }
+    },
+  })
+  await click('Tạo mật khẩu')
+  const form = within(screen.getByRole('dialog'))
+  await waitFor(() => expect(google.renderButton).toHaveBeenCalled())
+  expect(form.queryByLabelText('Số điện thoại đăng nhập')).not.toBeInTheDocument()
+  await googleAnswers()
+  const phone = form.getByLabelText('Số điện thoại đăng nhập')
+  expect(phone).toHaveValue('0900 000 123')
+  await userEvent.type(form.getByLabelText('Mật khẩu'), 'sách cũ hay')
+  await userEvent.type(form.getByLabelText('Nhập lại mật khẩu'), 'sách cũ hay')
+  await userEvent.click(form.getByRole('button', { name: 'Lưu mật khẩu' }))
+  // Google's confirmation still counts, so only the number has to be corrected.
+  await waitFor(() => expect(phone).toHaveAccessibleDescription(/Số này đã có tài khoản khác/))
+  await userEvent.click(form.getByRole('button', { name: 'Lưu mật khẩu' }))
+  expect(await screen.findByText('Đã tạo mật khẩu.')).toBeInTheDocument()
+  expect(create).toHaveBeenLastCalledWith({ phone: '0900000123', newPassword: 'sách cũ hay', credential: 'token' })
+  expect(await screen.findByRole('heading', { name: 'Đổi mật khẩu' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Bỏ liên kết' })).toBeInTheDocument()
+})
+
+test('does not use Google for the admin pages', async () => {
+  const session = vi.fn(() => signedIn)
+  open('/dang-nhap', { 'POST /customer/google/session': session })
+  await waitFor(() => expect(google.renderButton).toHaveBeenCalled())
+  const box = document.querySelector('.google-button')!.parentElement
+  expect(box).not.toHaveAttribute('inert')
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Vào trang admin' }))
+  expect(box).toHaveAttribute('inert')
+  await googleAnswers()
+  expect(session).not.toHaveBeenCalled()
 })

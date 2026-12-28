@@ -74,9 +74,9 @@ export async function register(page: Page, phone: string) {
 }
 
 /** Fills in the sign-in form of customers. Its page is already open. */
-export async function customerSignIn(page: Page, phone: string, password: string) {
+export async function customerSignIn(page: Page, name: string, password: string) {
   await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
-  await page.getByLabel('Số điện thoại').fill(phone)
+  await page.getByLabel('Số điện thoại / Email / Nick name').fill(name)
   await page.getByLabel('Mật khẩu').fill(password)
   await page.keyboard.press('Enter')
 }
