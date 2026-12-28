@@ -20,6 +20,9 @@ export function fakeServer(answers: Answers): Answers {
     'GET /store': { body: demoStore },
     'GET /customer/session': { body: { signedIn: false } },
     'GET /admin/orders/new-count': { body: { count: 0 } },
+    // Access cannot be renewed, unless a test says so.
+    'POST /customer/session/refresh': failure(401, 'SIGN_IN_REQUIRED'),
+    'POST /admin/session/refresh': failure(401, 'SIGN_IN_REQUIRED'),
     ...answers,
   }
   vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
