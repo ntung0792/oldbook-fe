@@ -34,6 +34,7 @@ function StoreForm({ loaded }: { loaded: Settings }) {
   const { onSubmit, error, done } = useSubmit(async (values) => {
     const saved = await api<Settings>('PUT', '/admin/settings', {
       name: values.get('name'),
+      address: values.get('address'),
       phone: values.get('phone'),
       email: values.get('email'),
       deliveryFee: readAmount(values, 'deliveryFee'),
@@ -53,6 +54,15 @@ function StoreForm({ loaded }: { loaded: Settings }) {
       <section className="box stack">
         <h2>Cửa hàng</h2>
         <TextField label="Tên cửa hàng" name="name" defaultValue={loaded.name} error={fieldMessage(error, 'name')} />
+        <TextField
+          label="Địa chỉ cửa hàng"
+          name="address"
+          optional
+          maxLength={200}
+          hint="Hiện ở cuối mỗi trang của khách, cùng với điện thoại và email."
+          defaultValue={loaded.address}
+          error={fieldMessage(error, 'address')}
+        />
         <div className="two-columns">
           <TextField
             label="Điện thoại liên hệ"

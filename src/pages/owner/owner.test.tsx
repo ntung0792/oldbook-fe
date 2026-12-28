@@ -95,12 +95,14 @@ test('saves the bank details and updates the store name everywhere', async () =>
   expect(fee).toHaveAccessibleDescription(/Khách chưa thể đặt hàng/)
   await userEvent.type(fee, '0')
   await userEvent.type(screen.getByLabelText('Ngân hàng'), 'Ngân hàng A')
+  await userEvent.type(screen.getByLabelText(/Địa chỉ cửa hàng/), '12 Đường Mẫu')
   answers['GET /store'] = { body: { ...testStore, name: 'Tiệm Mới' } }
   await userEvent.click(screen.getByRole('button', { name: 'Lưu cài đặt' }))
 
   await waitFor(() => expect(document.title).toBe('Tiệm Mới'))
   expect(put).toHaveBeenCalledWith(
     expect.objectContaining({
+      address: '12 Đường Mẫu',
       deliveryFee: 0,
       bank: { bankName: 'Ngân hàng A', accountNumber: '', accountHolder: '' },
     }),

@@ -64,6 +64,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .site-footer .store-logo { height: 110px; }
 .site-footer { margin-top: 24px; background: var(--dark-brown); color: #fff; font-size: 15px; }
 .site-footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 48px; padding-block: 28px; }
+.site-footer address { display: grid; gap: 6px; flex: 1 1 260px; font-style: normal; overflow-wrap: anywhere; }
 /* Sticky, so it stops above the footer. The negative margin is its own height, so it needs no space on the page. */
 .to-top { position: sticky; bottom: 20px; z-index: 1; align-self: flex-end; display: grid; place-items: center; flex: none; width: 48px; height: 48px; margin: -48px 20px 0 0; padding: 0; border: 2px solid var(--cream); border-radius: 50%; background: var(--brown); color: #fff; cursor: pointer; }
 .to-top.hidden { visibility: hidden; }
