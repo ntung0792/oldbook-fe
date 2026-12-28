@@ -1,9 +1,13 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { googleButton, newGoogleUser, pressGoogle } from './google.ts'
 import {
   addBook,
+  changeStatus,
   createTemporaryPassword,
+  CUSTOMER_PASSWORD,
   customerSignIn,
+  findCustomer,
   forgetEarlierOrders,
   goToCheckout,
   goToReview,
@@ -16,6 +20,7 @@ import {
   setNewPassword,
   signIn,
 } from './helpers.ts'
+import { test } from './test.ts'
 
 test.beforeEach(forgetEarlierOrders)
 
@@ -122,6 +127,65 @@ test('account pages', async ({ page, browser }) => {
   await page.getByRole('button', { name: 'Xóa tài khoản' }).click()
   await expect(page.getByRole('dialog').getByText(code)).toBeVisible()
   await expectAccessible(page, 'deletion dialog')
+})
+
+test('pages with Google, and signing out everywhere', async ({ page, browser }) => {
+  const owner = await (await browser.newContext()).newPage()
+  const dialog = page.getByRole('dialog')
+  const user = newGoogleUser()
+  await page.goto('/dang-nhap')
+  await expect(googleButton(page)).toBeVisible()
+  await expectAccessible(page, 'sign-in with Google')
+  await pressGoogle(page, user, { aud: 'another-store' })
+  await expect(page.getByText('Google chưa xác nhận được.')).toBeVisible()
+  await expectAccessible(page, 'refused by Google')
+  await page.goto('/dang-ky')
+  await expect(googleButton(page)).toBeVisible()
+  await expectAccessible(page, 'registration with Google')
+
+  await pressGoogle(page, user)
+  await expect(page.getByText('không có số điện thoại và mật khẩu')).toBeVisible()
+  await expectAccessible(page, 'account from Google')
+  await page.getByRole('button', { name: 'Xóa tài khoản' }).click()
+  await expect(googleButton(page)).toBeVisible()
+  await expectAccessible(page, 'deletion with Google')
+  await pressGoogle(page, user)
+  await expect(dialog.getByText('Google đã xác nhận.')).toBeVisible()
+  await expectAccessible(page, 'deletion confirmed by Google')
+  await dialog.getByRole('button', { name: 'Giữ tài khoản' }).click()
+
+  await signIn(owner)
+  await findCustomer(owner, user.email)
+  await expect(owner.getByText('Khách này đăng nhập bằng Google')).toBeVisible()
+  await expectAccessible(owner, 'customer with Google')
+  await owner.getByRole('button', { name: 'Khóa tài khoản' }).click()
+  await expect(owner.getByRole('dialog')).toBeVisible()
+  await expectAccessible(owner, 'dialog to disable an account')
+  await owner.getByRole('dialog').getByRole('button', { name: 'Quay lại' }).click()
+  await changeStatus(owner, 'Khóa tài khoản')
+  await expect(owner.getByText('Đã khóa tài khoản.')).toBeVisible()
+  await expectAccessible(owner, 'disabled account')
+  await page.goto('/dang-nhap')
+  await pressGoogle(page, user)
+  await expect(page.getByText('Tài khoản này đã bị khóa.')).toBeVisible()
+  await expectAccessible(page, 'sign-in to a disabled account')
+
+  await register(page, newPhone())
+  await pressGoogle(page, newGoogleUser())
+  await expect(page.getByText('Google đã xác nhận.')).toBeVisible()
+  await expectAccessible(page, 'linking')
+  const form = page.locator('form').filter({ hasText: 'Google đã xác nhận.' })
+  await form.getByLabel('Mật khẩu hiện tại').fill(CUSTOMER_PASSWORD)
+  await form.getByRole('button', { name: 'Liên kết với Google' }).click()
+  await expect(page.getByText('Đã liên kết với Google.')).toBeVisible()
+  await expectAccessible(page, 'linked')
+  await page.getByRole('button', { name: 'Bỏ liên kết' }).click()
+  await expect(dialog).toBeVisible()
+  await expectAccessible(page, 'dialog to unlink')
+  await dialog.getByRole('button', { name: 'Quay lại' }).click()
+  await page.getByRole('button', { name: 'Đăng xuất mọi thiết bị' }).click()
+  await expect(dialog).toBeVisible()
+  await expectAccessible(page, 'dialog to sign out everywhere')
 })
 
 test('owner pages', async ({ page, browser }) => {
