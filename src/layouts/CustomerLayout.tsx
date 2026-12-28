@@ -50,7 +50,7 @@ function AccountLink() {
   const returnState = useReturnState()
   if (signedIn) {
     return (
-      <Link className="icon-link" to="/tai-khoan/don-hang">
+      <Link className="icon-link" to="/tai-khoan">
         <Icon name="user" filled /> <span className="icon-name">Tài khoản</span>
       </Link>
     )

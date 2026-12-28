@@ -138,7 +138,7 @@ test('explains mistakes next to the fields and keeps everything entered', async 
   await fillIn({ phone: '0900 000' })
   expect(screen.getByRole('alert')).toHaveTextContent('Có 1 mục cần sửa trước khi tiếp tục.')
   expect(screen.getByLabelText('Số điện thoại')).toHaveAccessibleDescription(
-    'Nhập số di động Việt Nam gồm 10 chữ số, ví dụ 0900 000 123.',
+    'Số di động phải có 10 chữ số và bắt đầu bằng 03, 05, 07, 08 hoặc 09.',
   )
   expect(screen.getByLabelText('Phường hoặc xã')).toHaveValue('Phường Bến Thành')
 })

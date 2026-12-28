@@ -135,8 +135,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .account-form { gap: 18px; }
 .or { display: flex; gap: 12px; align-items: center; }
 .or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
-/* Google's button is 40 pixels high. The space is kept while it loads. */
-.google-button { min-height: 44px; }
+/* Google's button is 32 pixels high. The space is kept while it loads. */
+.google-button { min-height: 36px; }
 .google-sign-in [inert] { opacity: 0.4; }
 .google-sign-in .google-button { display: grid; justify-items: center; }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 14px 0 26px; border-bottom: 1.5px solid var(--line); }

@@ -60,7 +60,7 @@ async function register(changed: { name?: string; phone?: string; password?: str
 
 test('names the account link after who is signed in', async () => {
   open('/', { 'GET /customer/session': signedIn })
-  expect(await screen.findByRole('link', { name: 'Tài khoản' })).toHaveAttribute('href', '/tai-khoan/don-hang')
+  expect(await screen.findByRole('link', { name: 'Tài khoản' })).toHaveAttribute('href', '/tai-khoan')
   expect(screen.queryByRole('link', { name: 'Đăng nhập' })).not.toBeInTheDocument()
 })
 
@@ -82,16 +82,16 @@ test('returns to the page the customer came from after signing in', async () => 
   expect(screen.getByRole('link', { name: 'Tài khoản' })).toBeInTheDocument()
 })
 
-test('opens the orders after signing in when no earlier page is known', async () => {
+test('opens the account after signing in when no earlier page is known', async () => {
   open('/dang-nhap?from=https://example.com', { 'POST /customer/session': signedIn })
   await signIn()
-  await waitFor(() => expect(address()).toBe('/tai-khoan/don-hang'))
+  await waitFor(() => expect(address()).toBe('/tai-khoan'))
 })
 
 test('never returns to an address that leads to another website', async () => {
   open({ pathname: '/dang-nhap', state: { from: '//example.com' } }, { 'POST /customer/session': signedIn })
   await signIn()
-  await waitFor(() => expect(address()).toBe('/tai-khoan/don-hang'))
+  await waitFor(() => expect(address()).toBe('/tai-khoan'))
 })
 
 test('explains a failed sign-in and keeps the phone number', async () => {
@@ -121,11 +121,11 @@ test('registers, and then opens the account details', async () => {
 
 test('names every mistake before sending anything', async () => {
   open('/dang-ky')
-  await register({ name: 'N', phone: '0900 000', password: 'short', repeated: 'other' })
+  await register({ name: 'N', phone: '0123789789', password: 'short', repeated: 'other' })
   expect(screen.getByRole('alert')).toHaveTextContent('Có 4 mục cần sửa.')
   expect(screen.getByLabelText('Họ tên')).toHaveFocus()
   expect(screen.getByLabelText('Họ tên')).toHaveAccessibleDescription('Họ tên cần từ 2 đến 100 ký tự.')
-  expect(screen.getByLabelText('Số điện thoại')).toHaveAccessibleDescription(/10 chữ số/)
+  expect(screen.getByLabelText('Số điện thoại')).toHaveAccessibleDescription(/bắt đầu bằng 03, 05, 07, 08 hoặc 09/)
   expect(screen.getByLabelText('Mật khẩu')).toHaveAccessibleDescription('Mật khẩu cần ít nhất 8 ký tự.')
   expect(screen.getByLabelText('Nhập lại mật khẩu')).toHaveAccessibleDescription('Hai mật khẩu không giống nhau.')
 })

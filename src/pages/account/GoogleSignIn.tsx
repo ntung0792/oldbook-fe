@@ -40,9 +40,8 @@ export function GoogleSignIn({ text, disabled = false }: GoogleSignInProps) {
         <GoogleButton google={data} text={text} onCredential={signIn} />
       </div>
       {pending && <output className="muted">Đang đăng nhập…</output>}
-      {disabled ? (
-        <p className="muted small">Trang admin chỉ nhận tên đăng nhập và mật khẩu.</p>
-      ) : (
+      {disabled && <p className="muted small">Trang admin chỉ nhận tên đăng nhập và mật khẩu.</p>}
+      {text === 'signup_with' && (
         <>
           <p className="muted small">
             Lần đầu dùng Google sẽ tạo một tài khoản mới. Nếu bạn đã có tài khoản bằng số điện thoại, hãy đăng nhập bằng

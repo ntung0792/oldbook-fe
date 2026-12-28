@@ -7,7 +7,7 @@ import { Message } from '../../components/Message.tsx'
 import { NewPasswordFields } from '../../components/NewPasswordFields.tsx'
 import { OtherProblem } from '../../components/OtherProblem.tsx'
 import { api, ApiError } from '../../lib/api.ts'
-import { isPhone, normalizePhone, readText } from '../../lib/checkout.ts'
+import { invalidPhone, isPhone, normalizePhone, readText } from '../../lib/checkout.ts'
 import { formatPhone } from '../../lib/format.ts'
 import { useSubmit } from '../../lib/forms.ts'
 import { useGoogle, useGoogleProof } from '../../lib/google.ts'
@@ -74,7 +74,7 @@ function CreatePasswordDialog({ account, onCreated, onClose }: CreatePasswordPro
               autoComplete="username"
               defaultValue={formatPhone(account.contactPhone ?? '')}
               error={fieldMessage(error, 'phone', {
-                INVALID: 'Nhập số di động Việt Nam gồm 10 chữ số, ví dụ 0900 000 123.',
+                INVALID: invalidPhone,
                 PHONE_TAKEN: 'Số này đã có tài khoản khác. Hãy dùng số khác.',
               })}
             />

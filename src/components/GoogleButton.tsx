@@ -25,7 +25,8 @@ export function GoogleButton({ google: { clientId, nonce }, text, onCredential }
         box.current.replaceChildren()
         // Google allows at most 400 pixels.
         const width = Math.min(box.current.clientWidth, 400)
-        google.renderButton(box.current, { text, width, size: 'large', locale: 'vi' })
+        // On a large button, Google shows the name and email address of whoever used it in this browser before.
+        google.renderButton(box.current, { text, width, size: 'medium', locale: 'vi' })
       },
       () => current && setFailed(true),
     )

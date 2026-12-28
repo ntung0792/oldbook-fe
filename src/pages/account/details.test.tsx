@@ -94,7 +94,7 @@ test('saves and removes the phone number of an account that was created with Goo
   await userEvent.clear(phone)
   await userEvent.type(phone, '123')
   await save()
-  expect(phone).toHaveAccessibleDescription(/gồm 10 chữ số/)
+  expect(phone).toHaveAccessibleDescription(/bắt đầu bằng 03/)
   await userEvent.clear(phone)
   await userEvent.type(phone, '+84 900.000.456')
   await save()
