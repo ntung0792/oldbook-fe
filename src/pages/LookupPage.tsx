@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router'
+import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
+import { Navigate, useLocation } from 'react-router'
 import type { components } from '../api/schema.d.ts'
+import { Dialog } from '../components/Dialog.tsx'
 import { TextField } from '../components/Field.tsx'
 import { Message } from '../components/Message.tsx'
 import { OrderDetails } from '../components/OrderDetails.tsx'
 import { api, ApiError } from '../lib/api.ts'
+import { useCustomer } from '../lib/customer.ts'
 import { formatPhone } from '../lib/format.ts'
-import { useSubmit } from '../lib/forms.ts'
+import { invalidField, useSubmit } from '../lib/forms.ts'
 import { errorMessage, fieldMessage } from '../lib/messages.ts'
 import { useStore } from '../lib/store.ts'
 import { useApi } from '../lib/useApi.ts'
@@ -14,75 +16,64 @@ import { useApi } from '../lib/useApi.ts'
 type FoundOrder = components['schemas']['FoundOrder']
 
 /**
- * Emails link to /tra-cuu#CODE, which opens the order directly. Browsers do not send the part after # to the server,
- * so the code never appears in its logs.
+ * Emails link to /tra-cuu#CODE, which works as if the customer had entered the code. Browsers do not send the part
+ * after # to the server, so the code never appears in its logs.
  */
 export function LookupPage() {
   const { key, hash } = useLocation()
-  const code = hash.slice(1)
   // Choosing "Tra cứu đơn" in the menu while an order is shown starts again with an empty form.
-  return code ? <LinkedOrder key={key + code} code={code} /> : <Lookup key={key} />
+  return <Lookup key={key + hash} linkedCode={cleanCode(hash.slice(1))} />
 }
 
-function LinkedOrder({ code }: { code: string }) {
-  const { data: order, error } = useApi<FoundOrder>('/orders/lookup', { code })
-  if (order) return <Result order={order} />
-  // The customer can correct the code or try again.
-  if (error !== undefined) return <Lookup code={code} linkError={error} />
-  return null
-}
+const cleanCode = (entered: string) => entered.trim().toUpperCase()
 
-type LookupProps = {
-  /** The code and the problem of a link that did not work. */
-  code?: string
-  linkError?: unknown
-}
-
-function Lookup(link: LookupProps) {
+function Lookup({ linkedCode }: { linkedCode: string }) {
+  const { signedIn } = useCustomer()
+  // Empty until there is a code to look up.
+  const [code, setCode] = useState(linkedCode)
   const [order, setOrder] = useState<FoundOrder>()
-  return order ? <Result order={order} /> : <LookupForm {...link} onFound={setOrder} />
+  if (order) return <Result order={order} />
+
+  const phoneDialog = <PhoneDialog code={code} onFound={setOrder} onClose={() => setCode('')} />
+  return (
+    <>
+      <CodeForm linkedCode={linkedCode} onCode={setCode} />
+      {code && signedIn === true && <OwnOrder code={code} otherwise={phoneDialog} />}
+      {code && signedIn === false && phoneDialog}
+    </>
+  )
 }
 
-function LookupForm({ code, linkError, onFound }: LookupProps & { onFound: (order: FoundOrder) => void }) {
+function CodeForm({ linkedCode, onCode }: { linkedCode: string; onCode: (code: string) => void }) {
   const { phone } = useStore()
-  const form = useSubmit(async (values) => {
-    onFound(await api<FoundOrder>('POST', '/orders/lookup', Object.fromEntries(values)))
-  })
-  const error = form.error ?? linkError
-  const blocked = error instanceof ApiError && error.code === 'TOO_MANY_ATTEMPTS'
+  const [error, setError] = useState<unknown>()
+  const input = useRef<HTMLInputElement>(null)
+
+  function onSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const code = cleanCode(input.current?.value ?? '')
+    setError(code ? undefined : invalidField('code', 'REQUIRED'))
+    if (code) onCode(code)
+    else input.current?.focus()
+  }
 
   return (
-    <form className="narrow stack lookup" onSubmit={form.onSubmit}>
+    <form className="narrow stack lookup" onSubmit={onSubmit}>
       <h1>Tra cứu đơn hàng</h1>
       <p>Nhập mã đơn hàng để xem tình trạng đơn.</p>
-      <LookupProblem error={error} />
       <TextField
+        ref={input}
         label="Mã đơn hàng"
         name="code"
-        defaultValue={code}
+        defaultValue={linkedCode}
         placeholder="Ví dụ: 7KQ4M9XT"
         maxLength={100}
         autoComplete="off"
         autoCapitalize="characters"
         spellCheck={false}
-        disabled={blocked}
         error={fieldMessage(error, 'code')}
       />
-      <TextField
-        label="Số điện thoại"
-        name="phone"
-        optional
-        hint="Nhập số đã dùng khi đặt nếu bạn muốn xem cả thông tin nhận hàng."
-        type="tel"
-        placeholder="Ví dụ: 0900 000 123"
-        maxLength={100}
-        autoComplete="tel"
-        disabled={blocked}
-        error={fieldMessage(error, 'phone')}
-      />
-      <button className="button phone-wide" disabled={blocked}>
-        Tra cứu
-      </button>
+      <button className="button phone-wide">Tra cứu</button>
       {phone && (
         <p className="muted">
           Mất mã đơn hàng? Gọi tiệm: <strong>{formatPhone(phone)}</strong>
@@ -92,8 +83,62 @@ function LookupForm({ code, linkError, onFound }: LookupProps & { onFound: (orde
   )
 }
 
+/** Opens the order in the account of the signed-in customer. For any other order, it shows `otherwise`. */
+function OwnOrder({ code, otherwise }: { code: string; otherwise: ReactNode }) {
+  const path = encodeURIComponent(code)
+  const { data, error } = useApi(`/customer/orders/${path}`)
+  if (data) return <Navigate to={`/tai-khoan/don-hang/${path}`} replace />
+  return error === undefined ? null : otherwise
+}
+
+type PhoneDialogProps = {
+  code: string
+  onFound: (order: FoundOrder) => void
+  onClose: () => void
+}
+
+/** The phone number shows that the visitor is the customer. The server refuses a code alone. */
+function PhoneDialog({ code, onFound, onClose }: PhoneDialogProps) {
+  const { onSubmit, error } = useSubmit(async (values) => {
+    const phone = String(values.get('phone')).trim()
+    if (!phone) throw invalidField('phone', 'REQUIRED')
+    onFound(await api<FoundOrder>('POST', '/orders/lookup', { code, phone }))
+  })
+  const blocked = error instanceof ApiError && error.code === 'TOO_MANY_ATTEMPTS'
+
+  return (
+    <Dialog title="Nhập số điện thoại" onClose={onClose}>
+      <form className="stack" onSubmit={onSubmit}>
+        <p>
+          Để xem đơn <strong>{code}</strong>, hãy nhập số điện thoại đã dùng khi đặt.
+        </p>
+        <LookupProblem error={error} />
+        <TextField
+          label="Số điện thoại"
+          name="phone"
+          type="tel"
+          placeholder="Ví dụ: 0900 000 123"
+          maxLength={100}
+          autoComplete="tel"
+          disabled={blocked}
+          error={fieldMessage(error, 'phone')}
+        />
+        <div className="row">
+          <button className="button" disabled={blocked}>
+            Xem đơn hàng
+          </button>
+          <button type="button" className="button outline" onClick={onClose}>
+            Quay lại
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  )
+}
+
 function LookupProblem({ error }: { error: unknown }) {
-  if (error === undefined) return null
+  // A missing phone number is explained next to the field.
+  if (error === undefined || (error instanceof ApiError && error.fields.length > 0)) return null
   const code = error instanceof ApiError ? error.code : undefined
   if (code === 'TOO_MANY_ATTEMPTS') {
     return (
@@ -107,9 +152,9 @@ function LookupProblem({ error }: { error: unknown }) {
   if (code === 'NOT_FOUND') {
     return (
       <Message kind="error">
-        <strong>Không tìm thấy đơn hàng khớp với thông tin này.</strong>
+        <strong>Số điện thoại hoặc mã đơn hàng không đúng.</strong>
         <br />
-        Hãy kiểm tra lại mã đơn hàng, và số điện thoại nếu bạn đã nhập.
+        Hãy kiểm tra lại cả hai.
       </Message>
     )
   }

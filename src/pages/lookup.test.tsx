@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router'
-import { expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../App.tsx'
 import { StoreProvider } from '../components/StoreProvider.tsx'
 import { testStore, failure, fakeServer } from '../test-server.ts'
@@ -24,6 +24,16 @@ const order = {
   bank,
 }
 
+beforeEach(() => {
+  // jsdom has no dialogs.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false
+  }
+})
+
 const Address = () => <output data-testid="address">{JSON.stringify(useLocation())}</output>
 
 function open(answers: Parameters<typeof fakeServer>[0] = {}, path = '/tra-cuu') {
@@ -40,10 +50,19 @@ function open(answers: Parameters<typeof fakeServer>[0] = {}, path = '/tra-cuu')
   return server
 }
 
-async function lookUp() {
-  await userEvent.type(await screen.findByLabelText('Mã đơn hàng'), order.code)
-  await userEvent.type(screen.getByLabelText(/^Số điện thoại/), '0900 000 123')
+async function enterCode() {
+  await userEvent.type(await screen.findByLabelText('Mã đơn hàng'), ' 7kq4m9xt ')
   await userEvent.click(screen.getByRole('button', { name: 'Tra cứu' }))
+}
+
+async function enterPhone() {
+  await userEvent.type(await screen.findByLabelText('Số điện thoại'), '0900 000 123')
+  await userEvent.click(screen.getByRole('button', { name: 'Xem đơn hàng' }))
+}
+
+async function lookUp() {
+  await enterCode()
+  await enterPhone()
 }
 
 test('shows an unpaid order without putting its code or phone number in the address', async () => {
@@ -111,52 +130,81 @@ test('shows a cancelled order without steps', async () => {
 test('keeps the entered values when nothing matches', async () => {
   open({ 'POST /orders/lookup': failure(404, 'NOT_FOUND') })
   await lookUp()
-  expect(await screen.findByRole('alert')).toHaveTextContent('Không tìm thấy đơn hàng khớp với thông tin này.')
-  expect(screen.getByLabelText('Mã đơn hàng')).toHaveValue(order.code)
-  expect(screen.getByLabelText(/^Số điện thoại/)).toHaveValue('0900 000 123')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Số điện thoại hoặc mã đơn hàng không đúng.')
+  expect(screen.getByRole('dialog')).toHaveTextContent(order.code)
+  expect(screen.getByLabelText('Số điện thoại')).toHaveValue('0900 000 123')
+
+  await userEvent.click(screen.getByRole('button', { name: 'Quay lại' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByLabelText('Mã đơn hàng')).toHaveValue(' 7kq4m9xt ')
   expect(screen.getByText(/Mất mã đơn hàng/)).toHaveTextContent('0900 000 000')
+  await userEvent.click(screen.getByRole('button', { name: 'Tra cứu' }))
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
 })
 
 test('stops after too many attempts', async () => {
   open({ 'POST /orders/lookup': failure(429, 'TOO_MANY_ATTEMPTS') })
   await lookUp()
   expect(await screen.findByRole('alert')).toHaveTextContent('Bạn đã thử quá nhiều lần.')
-  expect(screen.getByLabelText('Mã đơn hàng')).toBeDisabled()
-  expect(screen.getByLabelText(/^Số điện thoại/)).toBeDisabled()
-  expect(screen.getByRole('button', { name: 'Tra cứu' })).toBeDisabled()
+  expect(screen.getByLabelText('Số điện thoại')).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Xem đơn hàng' })).toBeDisabled()
 })
 
-test('marks a missing value', async () => {
-  open({ 'POST /orders/lookup': failure(400, 'INVALID_INPUT', [{ field: 'code', code: 'REQUIRED' }]) })
+test('needs the code first, and then the phone number', async () => {
+  open()
   await userEvent.click(await screen.findByRole('button', { name: 'Tra cứu' }))
-  expect(await screen.findByText('Mục này không được để trống.')).toBeInTheDocument()
+  expect(screen.getByText('Mục này không được để trống.')).toBeInTheDocument()
   expect(screen.getByLabelText('Mã đơn hàng')).toHaveFocus()
+  expect(screen.queryByLabelText('Số điện thoại')).not.toBeInTheDocument()
+
+  await enterCode()
+  await userEvent.click(await screen.findByRole('button', { name: 'Xem đơn hàng' }))
+  expect(await screen.findByText('Mục này không được để trống.')).toBeInTheDocument()
+  expect(screen.getByLabelText('Số điện thoại')).toHaveFocus()
 })
 
-const { recipientName: _name, phone: _phone, address: _address, ...withoutRecipient } = order
-
-test('opens the order of a link directly, without the recipient', async () => {
-  const lookup = vi.fn(() => ({ body: withoutRecipient }))
+test('a link asks a visitor only for the phone number', async () => {
+  const lookup = vi.fn(() => ({ body: order }))
   open({ 'POST /orders/lookup': lookup }, `/tra-cuu#${order.code}`)
+  expect(await screen.findByRole('dialog', { name: 'Nhập số điện thoại' })).toHaveTextContent(order.code)
+  expect(lookup).not.toHaveBeenCalled()
+  await enterPhone()
   expect(await screen.findByRole('heading', { name: order.code })).toHaveFocus()
-  expect(lookup).toHaveBeenCalledExactlyOnceWith({ code: order.code })
-  expect(screen.getByText('Nhà giả kim')).toBeInTheDocument()
-  expect(screen.getByText('Thông tin người nhận được ẩn để bảo vệ bạn.')).toBeInTheDocument()
-  expect(screen.queryByText('Người nhận')).not.toBeInTheDocument()
-
-  await userEvent.click(screen.getByRole('link', { name: 'Tra cứu đơn' }))
-  expect(await screen.findByLabelText('Mã đơn hàng')).toHaveValue('')
+  expect(lookup).toHaveBeenCalledExactlyOnceWith({ code: order.code, phone: '0900 000 123' })
 })
 
-test('lets the customer correct a link that does not work', async () => {
-  const server = open({ 'POST /orders/lookup': failure(404, 'NOT_FOUND') }, '/tra-cuu#7KQ4M9X')
-  expect(await screen.findByRole('alert')).toHaveTextContent('Không tìm thấy đơn hàng khớp với thông tin này.')
-  expect(screen.getByLabelText('Mã đơn hàng')).toHaveValue('7KQ4M9X')
+const signedIn = { 'GET /customer/session': { body: { signedIn: true } } }
+const ownOrder = {
+  ...order,
+  recipientName: 'Nguyễn Thị Mẫu',
+  phone: '0900000123',
+  province: 'Huế',
+  ward: 'Phường Mẫu',
+  street: '12 Đường Mẫu',
+}
 
-  server['POST /orders/lookup'] = { body: withoutRecipient }
-  await userEvent.type(screen.getByLabelText('Mã đơn hàng'), 'T')
-  await userEvent.click(screen.getByRole('button', { name: 'Tra cứu' }))
+test.each(['form', 'link'])('opens an order of the signed-in customer directly from a %s', async (from) => {
+  open({ ...signedIn, 'GET /customer/orders/7KQ4M9XT': { body: ownOrder } }, from === 'link' ? '/tra-cuu#7KQ4M9XT' : '/tra-cuu')
+  if (from === 'form') await enterCode()
   expect(await screen.findByRole('heading', { name: order.code })).toBeInTheDocument()
+  expect(screen.getByText('Nguyễn Thị Mẫu')).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('asks a signed-in customer for the phone number of any other order', async () => {
+  open({
+    ...signedIn,
+    'GET /customer/orders/7KQ4M9XT': failure(404, 'NOT_FOUND'),
+    'POST /orders/lookup': { body: order },
+  })
+  await lookUp()
+  expect(await screen.findByRole('heading', { name: order.code })).toBeInTheDocument()
+  expect(screen.getByText('N••••• T•• M••')).toBeInTheDocument()
+})
+
+test('asks for the phone number when the sign-in has ended', async () => {
+  open({ ...signedIn, 'GET /customer/orders/7KQ4M9XT': failure(401, 'SIGN_IN_REQUIRED') }, '/tra-cuu#7KQ4M9XT')
+  expect(await screen.findByRole('dialog', { name: 'Nhập số điện thoại' })).toBeInTheDocument()
 })
 
 test('starts again from the menu', async () => {

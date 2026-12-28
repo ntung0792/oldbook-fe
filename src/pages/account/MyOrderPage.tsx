@@ -43,7 +43,7 @@ function OrderNotFound() {
         Xem đơn của tôi
       </Link>
       <p>
-        <Link to="/tra-cuu">Tra cứu bằng mã đơn</Link>
+        <Link to="/tra-cuu">Tra cứu bằng mã đơn và số điện thoại</Link>
       </p>
     </div>
   )

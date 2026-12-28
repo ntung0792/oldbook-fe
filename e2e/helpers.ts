@@ -143,8 +143,14 @@ export async function placeOrder(page: Page) {
 export async function lookUp(page: Page, code: string, phone: string) {
   await page.goto('/tra-cuu')
   await page.getByLabel('Mã đơn hàng').fill(code)
-  await page.getByLabel('Số điện thoại').fill(phone)
   // Not a click, because Firefox sometimes misses one in the test right after a page opens.
+  await page.keyboard.press('Enter')
+  await enterLookupPhone(page, code, phone)
+}
+
+/** For visitors, in the dialog after the code or after a link in an email. */
+export async function enterLookupPhone(page: Page, code: string, phone: string) {
+  await page.getByRole('dialog').getByLabel('Số điện thoại').fill(phone)
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: code })).toBeVisible()
 }

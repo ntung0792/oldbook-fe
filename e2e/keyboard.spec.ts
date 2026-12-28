@@ -84,7 +84,8 @@ test('the owner sells a book without a mouse', async ({ page, browser }) => {
 
   await press(page, page.getByRole('link', { name: 'Tra cứu đơn' }))
   await type(page, page.getByLabel('Mã đơn hàng'), code)
-  await type(page, page.getByLabel('Số điện thoại'), '0900000321')
+  await page.keyboard.press('Enter')
+  await type(page, page.getByRole('dialog').getByLabel('Số điện thoại'), '0900000321')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: code })).toBeFocused()
 

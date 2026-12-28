@@ -129,7 +129,7 @@ function DeleteDialog({ onClose, onDelete, children }: DeleteDialogProps) {
           <Message kind="warning">
             <strong>Bạn có {codes.length} đơn chưa hoàn thành.</strong>
             <br />
-            Đơn vẫn được giao. Hãy lưu mã <strong>{codes.join(', ')}</strong> để tra cứu.
+            Đơn vẫn được giao. Hãy lưu mã <strong>{codes.join(', ')}</strong> để tra cứu cùng số điện thoại.
           </Message>
         )}
         <p className="muted small">Tiệm giữ lại thông tin trong các đơn đã đặt để giao hàng và đối chiếu.</p>
@@ -153,7 +153,7 @@ export function AccountDeletedPage() {
   return (
     <div className="narrow stack">
       <h1>Đã xóa tài khoản</h1>
-      <p>Các đơn đã đặt vẫn được xử lý. Bạn có thể tra cứu từng đơn bằng mã đơn.</p>
+      <p>Các đơn đã đặt vẫn được xử lý. Bạn có thể tra cứu từng đơn bằng mã đơn và số điện thoại.</p>
       <Link className="button" to="/">
         Xem sách đang bán
       </Link>
