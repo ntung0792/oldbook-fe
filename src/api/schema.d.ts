@@ -2672,7 +2672,7 @@ export interface operations {
                 condition?: ("LIKE_NEW" | "GOOD" | "FAIR" | "WORN")[];
                 minPrice?: number;
                 maxPrice?: number;
-                sort?: "NEWEST" | "TITLE_ASC" | "TITLE_DESC" | "PRICE_ASC" | "PRICE_DESC";
+                sort?: "NEWEST" | "TITLE_ASC" | "TITLE_DESC" | "PRICE_ASC" | "PRICE_DESC" | "CONDITION";
                 page?: number;
             };
             header?: never;
