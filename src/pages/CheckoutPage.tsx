@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import type { components } from '../api/schema.d.ts'
 import { DeliveryFields } from '../components/DeliveryFields.tsx'
@@ -13,7 +13,7 @@ import { paymentMethods } from '../lib/labels.ts'
 import { errorMessage, fieldMessage } from '../lib/messages.ts'
 import { orderedBooks, totalOf } from '../lib/offer.ts'
 import { useRestoredScroll } from '../lib/scroll.ts'
-import { useStore } from '../lib/store.ts'
+import { useStore, useStoreState } from '../lib/store.ts'
 import { useApi } from '../lib/useApi.ts'
 import { CheckoutClosed } from './OrderProblems.tsx'
 
@@ -22,6 +22,10 @@ type Account = components['schemas']['Account']
 /** The first step: where to deliver, and how to pay. */
 export function CheckoutPage() {
   const { signedIn } = useCustomer()
+  const { reload } = useStoreState()
+  // The tab may have been open for days. Since then, the owner may have turned on emails or a payment method.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- only once, when the page opens
+  useEffect(reload, [])
   if (signedIn === undefined) return null
   return signedIn ? <CustomerCheckout /> : <Checkout />
 }
@@ -45,7 +49,9 @@ function Checkout({ account }: { account?: Account }) {
 
   const read = (values: FormData) => {
     const entered = readDelivery(values)
-    return account ? entered : { ...entered, email: entered.email || undefined }
+    // Empty means that the customer wants no emails. Without the field, nobody was asked.
+    const asked = account && values.has('email')
+    return asked ? entered : { ...entered, email: entered.email || undefined }
   }
   const { onSubmit, error } = useSubmit(async (values) => {
     const entered = read(values)

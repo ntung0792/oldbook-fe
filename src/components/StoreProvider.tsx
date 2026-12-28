@@ -5,7 +5,8 @@ import { useApi } from '../lib/useApi.ts'
 
 /** Loads the store details before showing any page, so a page never shows the wrong name. */
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const { data: store, error, reload } = useApi<Store>('/store')
+  // The latest answer stays when loading it again fails, so nobody loses the page they are on.
+  const { latest: store, error, reload } = useApi<Store>('/store')
 
   useEffect(() => {
     if (store) document.title = store.name

@@ -10,7 +10,10 @@ type Province = components['schemas']['OrderInput']['province']
 export type Recipient = {
   recipientName: string
   phone: string
-  /** Optional. Undefined when a guest left it empty, so signing in can still fill it in. */
+  /**
+   * Optional. Empty when a signed-in customer wants no emails. Undefined when a guest left it empty, so signing in can
+   * still fill it in, or when the page did not ask. The server then uses the address of the Google account.
+   */
   email?: string
   province: string
   ward: string
