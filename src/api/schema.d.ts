@@ -837,6 +837,7 @@ export interface components {
         };
         SettingsInput: {
             name: string;
+            address?: string;
             phone: string;
             /** Format: email */
             email?: string;
@@ -846,6 +847,7 @@ export interface components {
         };
         OwnerSettings: {
             name: string;
+            address?: string;
             phone?: string;
             email?: string;
             /** Format: int32 */
@@ -1217,6 +1219,7 @@ export interface components {
         };
         PublicStore: {
             name: string;
+            address?: string;
             phone?: string;
             email?: string;
             /** Format: int32 */

@@ -34,10 +34,12 @@ test('shows the name of the store', () => {
 
 test('shows contact details only when they are known', () => {
   const { unmount } = open('/')
-  expect(screen.queryByText(/Liên hệ/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/Địa chỉ|Liên hệ|Email/)).not.toBeInTheDocument()
   unmount()
-  open('/', { phone: '0900000000' })
+  open('/', { address: '12 Đường Mẫu, Hà Nội', phone: '0900000000', email: 'lienhe@example.com' })
+  expect(screen.getByText('Địa chỉ: 12 Đường Mẫu, Hà Nội')).toBeInTheDocument()
   expect(screen.getByText('Liên hệ: 0900 000 000')).toBeInTheDocument()
+  expect(screen.getByText('Email: lienhe@example.com')).toBeInTheDocument()
 })
 
 test('searches from any page', async () => {

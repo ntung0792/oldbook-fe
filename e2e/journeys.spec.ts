@@ -215,6 +215,15 @@ test('the logo opens the home page', async ({ page }) => {
   await expect(page).toHaveURL(/\/$/)
 })
 
+test('the footer shows how to reach the store', async ({ page }) => {
+  await page.goto('/')
+  // From the settings of the sample store.
+  const footer = page.getByRole('contentinfo')
+  for (const line of ['Địa chỉ: 12 Đường Mẫu, Phường Mẫu, Hà Nội', 'Liên hệ: 0900 000 000', 'Email: lienhe@example.com']) {
+    await expect(footer.getByText(line, { exact: true })).toBeVisible()
+  }
+})
+
 test('a button goes back to the top', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.book-card').last()).toBeVisible()

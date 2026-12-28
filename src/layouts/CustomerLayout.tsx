@@ -40,8 +40,11 @@ export function CustomerLayout() {
       <footer className="site-footer">
         <div className="wrap">
           <Logo />
-          {store.phone && <span>Liên hệ: {formatPhone(store.phone)}</span>}
-          {store.email && <span>{store.email}</span>}
+          <address>
+            {store.address && <div>Địa chỉ: {store.address}</div>}
+            {store.phone && <div>Liên hệ: {formatPhone(store.phone)}</div>}
+            {store.email && <div>Email: {store.email}</div>}
+          </address>
         </div>
       </footer>
     </>
