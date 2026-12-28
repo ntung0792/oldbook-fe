@@ -931,7 +931,7 @@ export interface components {
         };
         LookupInput: {
             code: string;
-            phone?: string;
+            phone: string;
         };
         FoundOrder: {
             code: string;
@@ -950,9 +950,9 @@ export interface components {
             deliveryFee: number;
             /** Format: int32 */
             total: number;
-            recipientName?: string;
-            phone?: string;
-            address?: string;
+            recipientName: string;
+            phone: string;
+            address: string;
             bank?: components["schemas"]["BankDetails"];
             shippingCode?: string;
             carrier?: string;

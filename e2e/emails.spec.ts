@@ -3,6 +3,7 @@ import { newGoogleUser, pressGoogle } from './google.ts'
 import {
   addBook,
   changeStatus,
+  enterLookupPhone,
   forgetEarlierOrders,
   goToCheckout,
   goToReview,
@@ -53,12 +54,15 @@ test('a guest hears about every step of the order, once', async ({ page: owner, 
   // The page shows by itself that the last one was sent.
   await expect(owner.getByText(/^Đã gửi \d/)).toHaveCount(4)
 
-  // The link in the email opens the order, also in a browser that knows nothing about it.
+  // In a browser that knows nothing about the order, the link in the email asks for the phone number.
   const stranger = await (await browser.newContext()).newPage()
   await stranger.goto(/href="([^"]+)"/.exec(shipped.HTML)![1])
-  await expect(stranger.getByRole('heading', { name: code })).toBeVisible()
+  await stranger.getByRole('dialog').getByLabel('Số điện thoại').fill('0900000999')
+  await stranger.keyboard.press('Enter')
+  await expect(stranger.getByText('Số điện thoại hoặc mã đơn hàng không đúng.')).toBeVisible()
+  await expect(stranger.getByText(title)).toHaveCount(0)
+  await enterLookupPhone(stranger, code, phone)
   await expect(stranger.getByText(title)).toBeVisible()
-  await expect(stranger.getByText('Người nhận', { exact: true })).toHaveCount(0)
 })
 
 test('a customer with Google hears that the order was cancelled', async ({ page: owner, browser }) => {
@@ -80,6 +84,12 @@ test('a customer with Google hears that the order was cancelled', async ({ page:
   await customer.getByRole('radio', { name: 'Tiền mặt' }).check()
   await customer.getByRole('button', { name: 'Đặt hàng' }).click()
   const code = await placeOrder(customer)
+  await expectEmails(code, user.email, [`Tiệm đã nhận đơn ${code}`])
+  // The customer is signed in, so the link opens the order directly.
+  await customer.goto(/href="([^"]+)"/.exec((await lastEmail(code, user.email)).HTML)![1])
+  await expect(customer.getByRole('heading', { name: code })).toBeVisible()
+  await expect(customer.getByText(user.name)).toBeVisible()
+
   await owner.goto(`/quan-ly/don-hang/${code}`)
   await changeStatus(owner, 'Hủy đơn')
   await expectEmails(code, user.email, [`Tiệm đã nhận đơn ${code}`, `Đơn ${code} đã bị hủy`])

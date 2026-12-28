@@ -18,7 +18,7 @@ export function ForgotPasswordPage() {
         <li>Đăng nhập bằng mật khẩu tạm và đặt mật khẩu mới.</li>
       </ol>
       <p>
-        Chỉ cần xem một đơn hàng? <Link to="/tra-cuu">Tra cứu bằng mã đơn</Link>
+        Chỉ cần xem một đơn hàng? <Link to="/tra-cuu">Tra cứu bằng mã đơn và số điện thoại</Link>
       </p>
       <Link className="button outline phone-wide" to="/dang-nhap" state={returnState}>
         Quay lại đăng nhập
