@@ -62,6 +62,7 @@ test('a guest signs in with Google at checkout, orders, and finds the order agai
   // Google's number decides, not the email address: a changed address opens the same account.
   await page.goto('/dang-nhap')
   await pressGoogle(page, { ...user, email: newGoogleUser().email })
+  await page.getByRole('link', { name: 'Đơn của tôi' }).click()
   await expect(page.getByRole('link', { name: code })).toBeVisible()
   await signOut(page)
 

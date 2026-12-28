@@ -141,6 +141,7 @@ test('a customer uses an account without a mouse', async ({ page, browser }) => 
   await expect(page.getByRole('heading', { name: 'Đã đặt hàng' })).toBeVisible()
   const code = new URL(page.url()).pathname.split('/')[2]
   await press(page, page.getByRole('link', { name: 'Tài khoản' }))
+  await press(page, page.getByRole('link', { name: 'Đơn của tôi' }))
   await press(page, page.getByRole('link', { name: code }))
   await expect(page.getByRole('heading', { name: code })).toBeVisible()
 

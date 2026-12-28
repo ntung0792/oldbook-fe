@@ -5,7 +5,7 @@ import { Message } from '../../components/Message.tsx'
 import { NewPasswordFields } from '../../components/NewPasswordFields.tsx'
 import { checkSignInNames, SignInNameFields } from '../../components/SignInNameFields.tsx'
 import { api, ApiError, type FieldError } from '../../lib/api.ts'
-import { isPhone, normalizePhone, readText } from '../../lib/checkout.ts'
+import { invalidPhone, isPhone, normalizePhone, readText } from '../../lib/checkout.ts'
 import { useCustomer, useReturnPage, useReturnState } from '../../lib/customer.ts'
 import { useSubmit } from '../../lib/forms.ts'
 import { errorMessage, fieldMessage } from '../../lib/messages.ts'
@@ -72,7 +72,7 @@ function RegisterForm({ onRegistered }: { onRegistered: () => void }) {
           autoComplete="username"
           hint="Dùng để đăng nhập."
           error={fieldMessage(error, 'phone', {
-            INVALID: 'Nhập số di động Việt Nam gồm 10 chữ số, ví dụ 0900 000 123.',
+            INVALID: invalidPhone,
             PHONE_TAKEN: 'Số này đã có tài khoản. Hãy đăng nhập, hoặc chọn “Quên mật khẩu?”.',
           })}
           {...state}

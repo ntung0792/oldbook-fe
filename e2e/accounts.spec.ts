@@ -125,7 +125,7 @@ test('changing the password signs out the other devices', async ({ page, browser
   await register(page, phone)
   await other.goto('/dang-nhap')
   await customerSignIn(other, phone, CUSTOMER_PASSWORD)
-  await expect(heading(other, 'Bạn chưa có đơn nào')).toBeVisible()
+  await expect(heading(other, 'Thông tin nhận hàng')).toBeVisible()
 
   await page.goto('/tai-khoan')
   const form = page.locator('form').filter({ has: heading(page, 'Đổi mật khẩu') })

@@ -335,7 +335,7 @@ test('corrects the delivery details', async () => {
   expect(phone).toHaveValue('0900 000 123')
   await userEvent.clear(phone)
   await userEvent.type(phone, '0900{Enter}')
-  await waitFor(() => expect(phone).toHaveAccessibleDescription(/Nhập số di động Việt Nam/))
+  await waitFor(() => expect(phone).toHaveAccessibleDescription(/bắt đầu bằng 03/))
   expect(put).not.toHaveBeenCalled()
   await userEvent.type(phone, ' 000 456{Enter}')
   expect(await screen.findByText('0900 000 456')).toBeInTheDocument()

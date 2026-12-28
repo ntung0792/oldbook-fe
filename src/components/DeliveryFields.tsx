@@ -1,4 +1,4 @@
-import { provinces, type Recipient } from '../lib/checkout.ts'
+import { invalidPhone, provinces, type Recipient } from '../lib/checkout.ts'
 import { fieldMessage } from '../lib/messages.ts'
 import { SelectField, TextAreaField, TextField } from './Field.tsx'
 
@@ -38,7 +38,7 @@ export function DeliveryFields(props: DeliveryFieldsProps) {
           autoComplete={suggest ? 'tel' : 'off'}
           defaultValue={values?.phone}
           hint={phoneHint}
-          error={message('phone', { INVALID: 'Nhập số di động Việt Nam gồm 10 chữ số, ví dụ 0900 000 123.' })}
+          error={message('phone', { INVALID: invalidPhone })}
         />
       </div>
       {withEmail && (

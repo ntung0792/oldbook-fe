@@ -79,7 +79,7 @@ test('keeps the phone sign-in when Google cannot be reached, and tries again on 
   await userEvent.type(screen.getByLabelText('Số điện thoại / Email / Nick name'), '0900 000 123')
   await userEvent.type(screen.getByLabelText('Mật khẩu'), 'sách cũ hay')
   await click('Đăng nhập')
-  await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent('/tai-khoan/don-hang'))
+  await waitFor(() => expect(screen.getByTestId('address').textContent).toBe('/tai-khoan'))
 })
 
 test.each(['/dang-nhap', '/dang-ky'])('shows nothing of Google at %s without a client ID', async (path) => {
@@ -96,6 +96,8 @@ test('signs in with Google and returns to the page the customer came from', asyn
   open({ pathname: '/dang-nhap', state: { from: '/tai-khoan' } }, { 'POST /customer/google/session': signIn })
   await buttonShown()
   expect(google.initialize.mock.lastCall![0]).toMatchObject({ client_id: 'client', nonce: 'nonce-1' })
+  // Google never puts a name or email address on a button of this size.
+  expect(google.renderButton.mock.lastCall![1]).toMatchObject({ size: 'medium' })
   expect(screen.getByText(/Lần đầu dùng Google sẽ tạo một tài khoản mới/)).toBeInTheDocument()
   await googleAnswers()
   expect(signIn).toHaveBeenCalledWith({ credential: 'token' })
