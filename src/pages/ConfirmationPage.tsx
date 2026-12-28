@@ -54,7 +54,7 @@ export function ConfirmationPage() {
         </section>
       </div>
       <Link className="button outline phone-wide" to="/">
-        Tiếp tục xem sách
+        Về trang chủ
       </Link>
     </div>
   )
