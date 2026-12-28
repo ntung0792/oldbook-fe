@@ -9,6 +9,7 @@ import { invalidField, readAmount, useSubmit } from '../../lib/forms.ts'
 import { errorMessage, fieldMessage } from '../../lib/messages.ts'
 import { useStoreState } from '../../lib/store.ts'
 import { useApi } from '../../lib/useApi.ts'
+import { QrCodeField } from './QrCodeField.tsx'
 
 type Settings = components['schemas']['OwnerSettings']
 
@@ -42,6 +43,7 @@ function StoreForm({ loaded }: { loaded: Settings }) {
         bankName: values.get('bankName'),
         accountNumber: values.get('accountNumber'),
         accountHolder: values.get('accountHolder'),
+        qrCode: values.get('qrCode'),
       },
     })
     setSettings(saved)
@@ -124,6 +126,7 @@ function StoreForm({ loaded }: { loaded: Settings }) {
             error={fieldMessage(error, 'bank.accountHolder')}
           />
         </div>
+        <QrCodeField saved={loaded.bank.qrCode} />
       </section>
 
       {error !== undefined && <Message kind="error">{errorMessage(error)}</Message>}

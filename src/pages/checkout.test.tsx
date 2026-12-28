@@ -159,7 +159,7 @@ test('orders exactly what was reviewed, then empties the cart', async () => {
         deliveryFee: 30000,
         total: 85000,
         paymentMethod: 'BANK_TRANSFER',
-        bank: { bankName: 'Ngân hàng Mẫu', accountNumber: '0000 0000 0000', accountHolder: 'NGUYEN THI MAU' },
+        bank: { bankName: 'Ngân hàng Mẫu', accountNumber: '0000 0000 0000', accountHolder: 'NGUYEN THI MAU', qrCode: 'data:image/png;base64,x' },
       },
     },
   })
@@ -169,6 +169,8 @@ test('orders exactly what was reviewed, then empties the cart', async () => {
 
   expect(await screen.findByRole('heading', { name: 'Đã đặt hàng' })).toBeInTheDocument()
   expect(screen.getAllByText('7KQ4M9XT')).toHaveLength(2)
+  expect(screen.getByRole('img', { name: 'Mã QR để chuyển khoản' })).toHaveAttribute('src', 'data:image/png;base64,x')
+  expect(screen.getByRole('link', { name: 'Lưu ảnh mã QR' })).toHaveAttribute('download', 'ma-qr.png')
   expect(screen.getByRole('link', { name: 'Giỏ hàng' })).toBeInTheDocument()
   // The double click never sent a different key, so the server creates one order.
   expect(new Set(sent.map((order) => order.idempotencyKey)).size).toBe(1)

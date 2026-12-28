@@ -4,7 +4,11 @@ import { MemoryRouter } from 'react-router'
 import { expect, test, vi } from 'vitest'
 import { App } from '../../App.tsx'
 import { StoreProvider } from '../../components/StoreProvider.tsx'
+import { cutOutQrCode } from '../../lib/qr.ts'
 import { testStore, failure, fakeServer } from '../../test-server.ts'
+
+// The test environment has no pictures. The browser tests use the real function.
+vi.mock('../../lib/qr.ts', () => ({ cutOutQrCode: vi.fn() }))
 
 const open = (path = '/quan-ly/cai-dat') =>
   render(
@@ -104,10 +108,48 @@ test('saves the bank details and updates the store name everywhere', async () =>
     expect.objectContaining({
       address: '12 Đường Mẫu',
       deliveryFee: 0,
-      bank: { bankName: 'Ngân hàng A', accountNumber: '', accountHolder: '' },
+      bank: { bankName: 'Ngân hàng A', accountNumber: '', accountHolder: '', qrCode: '' },
     }),
   )
   expect(fee).toHaveAccessibleDescription('Chỉ áp dụng cho đơn đặt sau khi lưu.')
+})
+
+test('adds, replaces and removes the QR code of the bank account', async () => {
+  const cutOut = vi.mocked(cutOutQrCode)
+  const put = vi.fn(() => ({ body: filledSettings }))
+  fakeServer({ ...signedIn, 'GET /admin/settings': { body: filledSettings }, 'PUT /admin/settings': put })
+  const { container } = open()
+  const add = await screen.findByRole('button', { name: 'Thêm ảnh' })
+  const choose = () =>
+    userEvent.upload(container.querySelector<HTMLInputElement>('input[type=file]')!, new File(['x'], 'a.png', { type: 'image/png' }))
+  const save = async (qrCode: string) => {
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu cài đặt' }))
+    expect(put).toHaveBeenLastCalledWith(
+      expect.objectContaining({ bank: { ...filledSettings.bank, qrCode } }),
+    )
+  }
+
+  cutOut.mockResolvedValueOnce(undefined)
+  await choose()
+  expect(await screen.findByRole('alert')).toHaveTextContent('Không tìm thấy mã QR trong ảnh này.')
+  expect(add).toBeInTheDocument()
+
+  cutOut.mockResolvedValueOnce('data:image/png;base64,first')
+  await choose()
+  const picture = await screen.findByRole('img', { name: 'Mã QR của tài khoản' })
+  expect(picture).toHaveAttribute('src', 'data:image/png;base64,first')
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Đổi ảnh' })).toHaveFocus()
+  await save('data:image/png;base64,first')
+
+  cutOut.mockResolvedValueOnce('data:image/png;base64,second')
+  await choose()
+  await waitFor(() => expect(picture).toHaveAttribute('src', 'data:image/png;base64,second'))
+  await save('data:image/png;base64,second')
+
+  await userEvent.click(screen.getByRole('button', { name: 'Xóa ảnh' }))
+  expect(screen.getByRole('button', { name: 'Thêm ảnh' })).toHaveFocus()
+  await save('')
 })
 
 test('shows errors next to the fields and keeps the entered values', async () => {

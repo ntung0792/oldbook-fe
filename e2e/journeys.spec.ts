@@ -1,12 +1,15 @@
 import { expect } from '@playwright/test'
 import {
   addBook,
+  BANK_SCREENSHOT,
   changeStatus,
+  choosePicture,
   forgetEarlierOrders,
   goToReview,
   lookUp,
   newTitle,
   openBook,
+  PHOTO,
   placeOrder,
   ship,
   signIn,
@@ -242,4 +245,18 @@ test('a button goes back to the top', async ({ page }) => {
   await button.click()
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
   await expect(button).toBeHidden()
+})
+
+test('cuts the QR code out of a screenshot', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/quan-ly/cai-dat')
+  await expect(page.getByLabel('Ngân hàng', { exact: true })).toBeVisible()
+  await choosePicture(page, PHOTO)
+  await expect(page.getByText('Không tìm thấy mã QR trong ảnh này.')).toBeVisible()
+  await choosePicture(page, BANK_SCREENSHOT)
+  const picture = page.getByRole('img', { name: 'Mã QR của tài khoản' })
+  await expect(picture).toBeVisible()
+  // The screenshot is tall, and only the square QR code is left. It is not saved, because other tests use this store too.
+  const size = await picture.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight])
+  expect(size).toEqual([600, 600])
 })

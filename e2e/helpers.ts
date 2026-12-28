@@ -38,6 +38,13 @@ export async function signIn(page: Page) {
   await expect(page.getByRole('heading', { name: 'Đơn hàng', level: 1 })).toBeVisible()
 }
 
+/** Looks like a screenshot of a bank's app. The account and the QR code are made up. */
+export const BANK_SCREENSHOT = 'e2e/bank-qr.png'
+
+/** Chooses the picture with the QR code on the settings page. */
+export const choosePicture = (page: Page, file: string | typeof PHOTO) =>
+  page.locator('form input[type=file]').setInputFiles(file)
+
 /** Adds a book with the form, as the owner does. */
 export async function addBook(page: Page, title: string, quantity: number) {
   await page.goto('/quan-ly/sach/them')
