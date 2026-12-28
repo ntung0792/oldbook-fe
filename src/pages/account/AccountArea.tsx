@@ -39,10 +39,10 @@ export function AccountLayout() {
       </form>
       {signOut.error !== undefined && <Message kind="error">{errorMessage(signOut.error)}</Message>}
       <nav className="tabs" aria-label="Tài khoản">
-        <NavLink to="/tai-khoan/don-hang">Đơn của tôi</NavLink>
         <NavLink to="/tai-khoan" end>
           Thông tin tài khoản
         </NavLink>
+        <NavLink to="/tai-khoan/don-hang">Đơn của tôi</NavLink>
       </nav>
       <Outlet context={delivery} />
     </div>

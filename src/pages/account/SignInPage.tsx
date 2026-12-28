@@ -14,7 +14,7 @@ import { SignInProblem } from './SignInProblem.tsx'
 export function SignInPage() {
   const { signedIn } = useCustomer()
   const returnPage = useReturnPage()
-  if (signedIn) return <Navigate to={returnPage ?? '/tai-khoan/don-hang'} replace />
+  if (signedIn) return <Navigate to={returnPage ?? '/tai-khoan'} replace />
   return <SignInForm />
 }
 

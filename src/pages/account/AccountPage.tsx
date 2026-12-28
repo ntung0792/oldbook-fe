@@ -8,7 +8,7 @@ import { OtherProblem } from '../../components/OtherProblem.tsx'
 import { checkSignInNames, SignInNameFields } from '../../components/SignInNameFields.tsx'
 import { SignOutEverywhere } from '../../components/SignOutEverywhere.tsx'
 import { api, ApiError, type FieldError } from '../../lib/api.ts'
-import { isPhone, normalizePhone, provinces, readText, useDelivery } from '../../lib/checkout.ts'
+import { invalidPhone, isPhone, normalizePhone, provinces, readText, useDelivery } from '../../lib/checkout.ts'
 import { useCustomer } from '../../lib/customer.ts'
 import { formatPhone } from '../../lib/format.ts'
 import { useSubmit } from '../../lib/forms.ts'
@@ -194,7 +194,6 @@ function DetailsForm({ account, onStart, onSaved }: DetailsFormProps) {
   )
 }
 
-const invalidPhone = 'Nhập số di động Việt Nam gồm 10 chữ số, ví dụ 0900 000 123.'
 const incomplete = 'Nhập đủ cả ba phần địa chỉ, hoặc để trống cả ba.'
 
 /** The same rules as on the server. An address is complete, or all three parts are empty. */

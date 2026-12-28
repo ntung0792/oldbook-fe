@@ -86,6 +86,8 @@ export const normalizePhone = (phone: string) => phone.replace(/[\s.]/g, '').rep
 /** Whether a normalized number is a Vietnamese mobile number. */
 export const isPhone = (phone: string) => /^0[35789]\d{8}$/.test(phone)
 
+export const invalidPhone = 'Số di động phải có 10 chữ số và bắt đầu bằng 03, 05, 07, 08 hoặc 09.'
+
 /** Whether the text looks like an email address. The server checks the same. */
 export const isEmail = (email: string) =>
   email.length <= 254 && /^[\w%+'-]+(\.[\w%+'-]+)*@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/.test(email)
