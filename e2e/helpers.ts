@@ -86,7 +86,8 @@ export async function findCustomer(owner: Page, phoneOrEmail: string) {
   await owner.goto('/quan-ly/khach-hang')
   await owner.getByLabel('Tìm khách').fill(phoneOrEmail)
   await owner.keyboard.press('Enter')
-  await expect(owner.getByText('1 tài khoản, mới nhất trước')).toBeVisible()
+  // Exact, because the complete list can have 21 accounts.
+  await expect(owner.getByText('1 tài khoản, mới nhất trước', { exact: true })).toBeVisible()
   await owner.getByRole('main').getByRole('listitem').getByRole('link').click()
   await expect(owner.getByRole('heading', { name: 'Thông tin' })).toBeVisible()
 }

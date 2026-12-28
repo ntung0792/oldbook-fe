@@ -129,7 +129,7 @@ function DeleteDialog({ onClose, onDelete, children }: DeleteDialogProps) {
           <Message kind="warning">
             <strong>Bạn có {codes.length} đơn chưa hoàn thành.</strong>
             <br />
-            Đơn vẫn được giao. Hãy lưu mã <strong>{codes.join(', ')}</strong> để tra cứu cùng số điện thoại.
+            Đơn vẫn được giao. Hãy lưu mã <strong>{codes.join(', ')}</strong> để tra cứu.
           </Message>
         )}
         <p className="muted small">Tiệm giữ lại thông tin trong các đơn đã đặt để giao hàng và đối chiếu.</p>

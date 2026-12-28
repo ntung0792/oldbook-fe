@@ -147,7 +147,7 @@ test('a customer uses an account without a mouse', async ({ page, browser }) => 
   await press(owner, owner.getByRole('navigation').getByRole('link', { name: /^Khách/ }))
   await type(owner, owner.getByLabel('Tìm khách'), phone)
   await owner.keyboard.press('Enter')
-  await expect(owner.getByText('1 tài khoản, mới nhất trước')).toBeVisible()
+  await expect(owner.getByText('1 tài khoản, mới nhất trước', { exact: true })).toBeVisible()
   await press(owner, owner.getByRole('main').getByRole('listitem').getByRole('link'))
   await press(owner, owner.getByRole('button', { name: 'Tạo mật khẩu tạm' }))
   await press(owner, owner.getByRole('dialog').getByRole('button', { name: 'Tạo mật khẩu tạm' }))
@@ -168,6 +168,8 @@ test('a customer uses an account without a mouse', async ({ page, browser }) => 
   await press(page, page.getByRole('link', { name: 'Thông tin tài khoản' }))
   await press(page, page.getByRole('button', { name: 'Xóa tài khoản' }))
   await type(page, page.getByRole('dialog').getByLabel('Mật khẩu hiện tại'), 'mua thu ha noi')
+  // The dialog first loads the codes of unfinished orders. Until then, Enter does nothing.
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Xóa tài khoản' })).toBeEnabled()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Đã xóa tài khoản' })).toBeVisible()
 })
