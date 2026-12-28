@@ -196,7 +196,7 @@ test('an account without a password has no password forms, and is deleted with G
     'GET /customer/account': { body: googleAccount },
     'POST /customer/account/deletion': remove,
   })
-  expect(await screen.findByText(/không có số điện thoại và mật khẩu/)).toBeInTheDocument()
+  expect(await screen.findByText(/tài khoản này không có mật khẩu/)).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Đổi mật khẩu' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Số điện thoại đăng nhập' })).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Bỏ liên kết' })).not.toBeInTheDocument()

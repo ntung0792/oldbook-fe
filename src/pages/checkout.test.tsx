@@ -343,6 +343,10 @@ test('fills in the email address of Google after a guest signed in', () => {
   expect(prefill({ ...asGuest, email: 'khac@example.com' }, account).email).toBe('khac@example.com')
 })
 
+test('fills in the contact number of a Google account', () => {
+  expect(prefill(undefined, { name: 'Mẫu', contactPhone: '0900000123' }).phone).toBe('0900 000 123')
+})
+
 test('understands every phone format', () => {
   for (const phone of ['0900000123', '0900 000 123', '0900.000.123', '+84 900 000 123', '+84\u00a0900\u00a0000\u00a0123']) {
     expect(normalizePhone(phone)).toBe('0900000123')

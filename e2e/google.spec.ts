@@ -71,6 +71,16 @@ test('a guest signs in with Google at checkout, orders, and finds the order agai
   await expect(details(page)).toBeVisible()
   await page.goto('/tai-khoan/don-hang')
   await expect(noOrders(page)).toBeVisible()
+
+  // The phone number is saved in the account, and filled in at the next order.
+  await page.goto('/tai-khoan')
+  await page.getByLabel('Số điện thoại').fill('0900.000.654')
+  await page.getByRole('button', { name: 'Lưu thông tin' }).click()
+  await expect(page.getByText('Đã lưu thông tin.')).toBeVisible()
+  const second = newTitle()
+  await addBook(owner, second, 1)
+  await goToCheckout(page, second)
+  await expect(page.getByLabel('Số điện thoại')).toHaveValue('0900 000 654')
 })
 
 test('a customer links and unlinks Google', async ({ page, browser }) => {
@@ -117,7 +127,7 @@ test('an account from Google is deleted only by the same Google account', async 
   const user = newGoogleUser()
   await page.goto('/dang-ky')
   await pressGoogle(page, user)
-  await expect(page.getByText('không có số điện thoại và mật khẩu')).toBeVisible()
+  await expect(page.getByText('tài khoản này không có mật khẩu')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Đổi mật khẩu' })).toBeHidden()
 
   await page.getByRole('button', { name: 'Xóa tài khoản' }).click()

@@ -64,7 +64,7 @@ export function AccountPage() {
           window.scrollTo(0, 0)
         }}
       />
-      {/* An account that was created with Google has no phone number and no password. */}
+      {/* An account that was created with Google has no phone number to sign in with, and no password. */}
       {data.phone && <PhoneForm phone={data.phone} />}
       {data.phone && <PasswordForm />}
       <GoogleLink account={data} onChanged={reload} />
@@ -93,9 +93,15 @@ function DetailsForm({ account, onStart, onSaved }: DetailsFormProps) {
       ward: readText(values, 'ward'),
       street: readText(values, 'street'),
     }
+    const contactPhone = normalizePhone(readText(values, 'contactPhone'))
     const errors = checkDetails(name, address)
+    if (contactPhone && !isPhone(contactPhone)) errors.push({ field: 'contactPhone', code: 'INVALID' })
     if (errors.length > 0) throw new ApiError(400, 'INVALID_INPUT', errors)
-    await api('PUT', '/customer/account', { name, address: address.province ? address : undefined })
+    await api('PUT', '/customer/account', {
+      name,
+      address: address.province ? address : undefined,
+      contactPhone: contactPhone || undefined,
+    })
     onSaved()
   })
 
@@ -110,6 +116,19 @@ function DetailsForm({ account, onStart, onSaved }: DetailsFormProps) {
         defaultValue={account.name}
         error={fieldMessage(error, 'name', { LENGTH: 'Họ tên cần từ 2 đến 100 ký tự.' })}
       />
+      {/* The number that opens an account is changed below, with the password. */}
+      {!account.phone && (
+        <TextField
+          label="Số điện thoại"
+          name="contactPhone"
+          type="tel"
+          optional
+          autoComplete="tel"
+          defaultValue={formatPhone(account.contactPhone ?? '')}
+          hint="Để tiệm giao hàng và liên hệ. Không dùng để đăng nhập."
+          error={fieldMessage(error, 'contactPhone', { INVALID: invalidPhone })}
+        />
+      )}
       <div className="two-columns">
         <SelectField
           label="Tỉnh hoặc thành phố"
@@ -151,6 +170,7 @@ function DetailsForm({ account, onStart, onSaved }: DetailsFormProps) {
   )
 }
 
+const invalidPhone = 'Nhập số di động Việt Nam gồm 10 chữ số, ví dụ 0900 000 123.'
 const incomplete = 'Nhập đủ cả ba phần địa chỉ, hoặc để trống cả ba.'
 
 /** The same rules as on the server. An address is complete, or all three parts are empty. */
@@ -191,7 +211,7 @@ function PhoneForm({ phone }: { phone: string }) {
         type="tel"
         autoComplete="off"
         error={fieldMessage(error, 'phone', {
-          INVALID: 'Nhập số di động Việt Nam gồm 10 chữ số, ví dụ 0900 000 123.',
+          INVALID: invalidPhone,
           PHONE_TAKEN: 'Số này đã có tài khoản.',
         })}
       />
