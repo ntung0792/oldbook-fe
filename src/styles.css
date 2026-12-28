@@ -143,6 +143,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .help-steps { margin: 0; padding-left: 22px; }
 .customer-page h2:focus, .account-form h1:focus { outline: none; }
 .box.important { border: 2px solid var(--brown); }
+/* The QR code is beside the details if there is enough space, otherwise above them. */
+.transfer { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; }
+.transfer figure { display: grid; gap: 8px; justify-items: center; flex: 0 1 250px; margin: 0 auto; }
+.transfer img { width: 100%; border: 1px solid var(--line); border-radius: 6px; }
+.transfer .details { flex: 1 1 260px; }
 .box:not(.stack) .row { margin-bottom: 10px; }
 .box:not(.stack) .row h2 { margin-bottom: 0; }
 .box:not(.stack) p + p { margin-top: 10px; }
@@ -258,8 +263,13 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
 .photo-actions { display: flex; justify-content: space-between; margin-top: 4px; font-size: 14px; }
 .photo-actions span { display: flex; }
 .photo-actions .link { min-width: 30px; min-height: 44px; margin: 0; }
-.add-photo { position: relative; display: grid; place-items: center; aspect-ratio: 4/5; padding: 6px; border: 2px dashed var(--field-line); border-radius: 6px; color: var(--brown); font-size: 14px; font-weight: 600; text-align: center; }
+.add-photo { position: relative; display: grid; background: none; cursor: pointer; place-items: center; aspect-ratio: 4/5; padding: 6px; border: 2px dashed var(--field-line); border-radius: 6px; color: var(--brown); font-size: 14px; font-weight: 600; text-align: center; }
 .add-photo input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.qr-field { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.qr-field img, .qr-field .add-photo { flex: none; width: 160px; aspect-ratio: 1; }
+.qr-field img { border: 1px solid var(--line); border-radius: 6px; }
+.qr-field .stack { flex: 1 1 220px; gap: 10px; }
+.qr-field .stack p { margin: 0; }
 .add-photo:focus-within { outline: 3px solid var(--brown); outline-offset: 2px; }
 
 /* Tables become a list of cards on a phone */

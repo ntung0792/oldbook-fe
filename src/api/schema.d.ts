@@ -834,6 +834,8 @@ export interface components {
             bankName?: string;
             accountNumber?: string;
             accountHolder?: string;
+            /** a picture that customers scan with the app of their bank, as "data:image/png;base64,..." */
+            qrCode?: string;
         };
         SettingsInput: {
             name: string;
