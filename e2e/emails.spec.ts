@@ -43,8 +43,15 @@ test('a guest hears about every step of the order, once', async ({ page: owner, 
   await expectEmails(code, email, [placed, `Đơn ${code} đã được xác nhận`, `Đơn ${code} đang được giao`])
   const shipped = await lastEmail(code, email)
   expect(shipped.Text).toContain('GHN8K2M4T7')
+  await changeStatus(owner, 'Hoàn thành đơn')
+  await expectEmails(code, email, [
+    placed,
+    `Đơn ${code} đã được xác nhận`,
+    `Đơn ${code} đang được giao`,
+    `Đơn ${code} đã hoàn thành`,
+  ])
   // The page shows by itself that the last one was sent.
-  await expect(owner.getByText(/^Đã gửi \d/)).toHaveCount(3)
+  await expect(owner.getByText(/^Đã gửi \d/)).toHaveCount(4)
 
   // The link in the email leads to order lookup.
   await customer.goto(/href="([^"]+)"/.exec(shipped.HTML)![1])
