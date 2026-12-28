@@ -1,4 +1,4 @@
-import { type SubmitEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { SelectField, TextField } from '../../components/Field.tsx'
@@ -23,20 +23,32 @@ export function OrdersPage() {
   const search: string = state?.search ?? ''
   const status = known(orderStatuses, params.get('trang-thai'))
   const paymentStatus = known(paymentStatuses, params.get('thanh-toan'))
-  const { data, error } = useApi<OrderList>('/admin/orders/search', { q: search, status, paymentStatus, page: usePage() })
+  const from = day(params.get('tu-ngay'))
+  const to = day(params.get('den-ngay'))
+  const [wrongDates, setWrongDates] = useState(false)
+  const filters = { q: search, status, paymentStatus, from, to }
+  const { data, error } = useApi<OrderList>('/admin/orders/search', { ...filters, page: usePage() })
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    const values = new FormData(event.currentTarget)
+    const form = event.currentTarget
+    const values = new FormData(form)
+    // Days such as 2026-12-28 are in the right order as text.
+    const wrong = values.get('den-ngay') !== '' && values.get('tu-ngay')! > values.get('den-ngay')!
+    setWrongDates(wrong)
+    if (wrong) {
+      form.querySelector<HTMLInputElement>('[name=den-ngay]')!.focus()
+      return
+    }
     const next = new URLSearchParams()
-    for (const name of ['trang-thai', 'thanh-toan']) {
+    for (const name of ['trang-thai', 'thanh-toan', 'tu-ngay', 'den-ngay']) {
       const value = String(values.get(name))
       if (value) next.set(name, value)
     }
     setParams(next, { state: { search: String(values.get('q')).trim() } })
   }
 
-  const filtered = search !== '' || status !== undefined || paymentStatus !== undefined
+  const filtered = Object.values(filters).some(Boolean)
   return (
     <>
       <h1>Đơn hàng</h1>
@@ -56,6 +68,21 @@ export function OrdersPage() {
           />
           <FilterField label="Trạng thái đơn" name="trang-thai" value={status} options={orderStatuses} />
           <FilterField label="Thanh toán" name="thanh-toan" value={paymentStatus} options={paymentStatuses} />
+          {/* The browser shows its own calendar. */}
+          <TextField key={`from ${from}`} label="Từ ngày" name="tu-ngay" type="date" max={LAST_DAY} defaultValue={from} />
+          <TextField
+            key={`to ${to}`}
+            label="Đến ngày"
+            name="den-ngay"
+            type="date"
+            max={LAST_DAY}
+            defaultValue={to}
+            error={wrongDates ? '“Đến ngày” không được trước “Từ ngày”.' : undefined}
+          />
+          <div className="row">
+            <button className="button">Tìm</button>
+            {filtered && <Link to="/quan-ly/don-hang">Bỏ lọc</Link>}
+          </div>
         </form>
       </search>
       {error !== undefined && <Message kind="error">{errorMessage(error)}</Message>}
@@ -73,6 +100,12 @@ export function OrdersPage() {
     </>
   )
 }
+
+/** Without a limit, browsers accept years with more than four digits. */
+const LAST_DAY = '9999-12-31'
+
+/** Ignores a value in the address that is not a day. */
+const day = (value: string | null) => (value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined)
 
 /** Ignores a value in the address that is not one of the choices. */
 function known<T extends string>(options: Record<T, string>, value: string | null): T | undefined {

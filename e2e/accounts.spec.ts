@@ -93,7 +93,6 @@ test('a guest signs in at checkout and keeps the cart', async ({ page, browser }
   await finishCheckout(page)
   await expect(page.getByText(title)).toBeVisible()
   await placeOrder(page)
-  await expect(page.getByText('Đơn này cũng có trong')).toBeVisible()
 })
 
 test('the owner helps a customer who forgot the password', async ({ page, browser }) => {

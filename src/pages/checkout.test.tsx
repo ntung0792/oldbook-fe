@@ -331,6 +331,17 @@ test('returns to the first step without delivery details, and to the cart withou
   expect(await screen.findByRole('heading', { name: 'Giỏ hàng đang trống' })).toBeInTheDocument()
 })
 
+test.each([
+  ['PAID', 'Đã thanh toán.', /không còn chờ chuyển khoản/],
+  ['UNPAID', /không còn chờ chuyển khoản/, 'Đã thanh toán.'],
+])('says what happened to a bank transfer that nobody waits for: %s', async (paymentStatus, shown, hidden) => {
+  const order = { code: 'X', placedAt: '2026-12-27T02:14:00Z', items: [], subtotal: 0, deliveryFee: 0, total: 0 }
+  open('/don-hang/X', { 'GET /orders/X/confirmation': { body: { ...order, paymentMethod: 'BANK_TRANSFER', paymentStatus } } })
+  expect(await screen.findByText(shown)).toBeInTheDocument()
+  expect(screen.queryByText(hidden)).not.toBeInTheDocument()
+  expect(screen.queryByText(/Hãy lưu mã này/)).not.toBeInTheDocument()
+})
+
 test('sends another browser to order lookup', async () => {
   open('/don-hang/7KQ4M9XT', { 'GET /orders/7KQ4M9XT/confirmation': failure(404, 'NOT_FOUND') })
   expect(await screen.findByRole('link', { name: 'Tra cứu đơn hàng' })).toHaveAttribute('href', '/tra-cuu')

@@ -56,6 +56,66 @@ test('the owner sells a book', async ({ page: owner, browser }) => {
   await expect(customer.getByText('Còn 1 cuốn')).toBeVisible()
 })
 
+test('the owner deletes books, and their orders stay', async ({ page: owner, browser }) => {
+  const customer = await (await browser.newContext()).newPage()
+  const title = newTitle()
+  await signIn(owner)
+  await addBook(owner, title, 1)
+  await goToReview(customer, title)
+  const code = await placeOrder(customer)
+  // The books share the first title, so that one search finds these three and nothing else.
+  await addBook(owner, `${title} tập 2`, 1)
+  await addBook(owner, `${title} tập 3`, 1)
+
+  await owner.goto(`/quan-ly/sach?q=${encodeURIComponent(title)}`)
+  await owner.getByRole('button', { name: `Xóa ${title}`, exact: true }).click()
+  await owner.getByRole('dialog').getByRole('button', { name: 'Xóa sách' }).click()
+  await expect(owner.getByText('Đã xóa 1 tựa sách.')).toBeVisible()
+  await owner.getByLabel('Chọn tất cả 2 tựa sách').check()
+  await owner.getByRole('button', { name: 'Xóa 2 tựa sách đã chọn' }).click()
+  await owner.getByRole('dialog').getByRole('button', { name: 'Xóa 2 tựa sách' }).click()
+  await expect(owner.getByText('Đã xóa 2 tựa sách.')).toBeVisible()
+  await expect(owner.getByText('Không tìm thấy sách phù hợp.')).toBeVisible()
+
+  await customer.goto(`/?q=${encodeURIComponent(title)}`)
+  await expect(customer.getByText(title).first()).toBeVisible()
+  await expect(customer.getByRole('link', { name: title })).toHaveCount(0)
+
+  await owner.goto(`/quan-ly/don-hang/${code}`)
+  await expect(owner.getByText(title)).toBeVisible()
+  await changeStatus(owner, 'Hủy đơn')
+  await expect(owner.getByRole('heading', { name: 'Đơn đã hủy' })).toBeVisible()
+})
+
+test('the owner finds orders by date', async ({ page: owner, browser }) => {
+  const customer = await (await browser.newContext()).newPage()
+  const title = newTitle()
+  await signIn(owner)
+  await addBook(owner, title, 1)
+  await goToReview(customer, title)
+  const code = await placeOrder(customer)
+  // "sv" writes a date as year-month-day.
+  const day = (offset: number) =>
+    new Date(Date.now() + offset * 86_400_000).toLocaleDateString('sv', { timeZone: 'Asia/Ho_Chi_Minh' })
+
+  await owner.goto('/quan-ly/don-hang')
+  await owner.getByLabel('Từ ngày').fill(day(0))
+  await owner.getByLabel('Đến ngày').fill(day(-1))
+  await owner.getByRole('button', { name: 'Tìm' }).click()
+  await expect(owner.getByText('“Đến ngày” không được trước “Từ ngày”.')).toBeVisible()
+  await owner.getByLabel('Đến ngày').fill(day(0))
+  await owner.getByRole('button', { name: 'Tìm' }).click()
+  await expect(owner).toHaveURL(/tu-ngay=.*den-ngay=/)
+  await expect(owner.getByRole('link', { name: code })).toBeVisible()
+
+  await owner.getByLabel('Từ ngày').fill('2020-01-01')
+  await owner.getByLabel('Đến ngày').fill(day(-1))
+  await owner.getByRole('button', { name: 'Tìm' }).click()
+  await expect(owner.getByRole('link', { name: code })).toHaveCount(0)
+  await owner.getByRole('link', { name: 'Bỏ lọc' }).click()
+  await expect(owner.getByRole('link', { name: code })).toBeVisible()
+})
+
 test('a cancelled order returns the book to the store', async ({ page: owner, browser }) => {
   const customer = await (await browser.newContext()).newPage()
   const title = newTitle()

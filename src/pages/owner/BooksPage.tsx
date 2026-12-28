@@ -1,14 +1,16 @@
-import { useState, type SubmitEvent } from 'react'
+import { useRef, useState, type SubmitEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { ConditionBar } from '../../components/ConditionBar.tsx'
 import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { Pages, usePage } from '../../components/Pages.tsx'
 import { api } from '../../lib/api.ts'
 import { formatPrice } from '../../lib/format.ts'
 import { errorMessage } from '../../lib/messages.ts'
 import { useApi } from '../../lib/useApi.ts'
+import { DeleteBooks, type Deletion } from './DeleteBooks.tsx'
 
 type BookList = components['schemas']['OwnerBookList']
 type Book = components['schemas']['OwnerBookRow']
@@ -19,6 +21,8 @@ export function BooksPage() {
   const page = usePage()
   const { data, error, reload } = useApi<BookList>(`/admin/books?${new URLSearchParams({ q: search, page: String(page) })}`)
   const [changeError, setChangeError] = useState<unknown>()
+  const [deleted, setDeleted] = useState<number>()
+  const heading = useRef<HTMLHeadingElement>(null)
 
   function onSearch(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -28,6 +32,7 @@ export function BooksPage() {
 
   async function setVisible(book: Book, visible: boolean) {
     setChangeError(undefined)
+    setDeleted(undefined)
     try {
       await api('PUT', `/admin/books/${book.id}/visibility`, { visible })
       reload()
@@ -36,12 +41,22 @@ export function BooksPage() {
     }
   }
 
+  function onDeleted(count: number, pageIsEmpty: boolean) {
+    setDeleted(count)
+    // The button that was pressed is gone.
+    heading.current?.focus()
+    if (pageIsEmpty && page > 1) setParams(search ? { q: search } : {})
+    else reload()
+  }
+
   const empty = data?.total === 0 && !search
   const problem = error ?? changeError
   return (
     <>
       <div className="row between">
-        <h1>Sách</h1>
+        <h1 ref={heading} tabIndex={-1}>
+          Sách
+        </h1>
         <Link className="button small" to="/quan-ly/sach/them">
           Thêm sách
         </Link>
@@ -66,12 +81,27 @@ export function BooksPage() {
         </search>
       )}
       {problem !== undefined && <Message kind="error">{errorMessage(problem)}</Message>}
+      {deleted !== undefined && (
+        <Message kind="success" announce>
+          <strong>Đã xóa {deleted} tựa sách.</strong>
+        </Message>
+      )}
       {data && !empty && data.books.length === 0 && (
         <p>
           Không tìm thấy sách phù hợp. <Link to="/quan-ly/sach">Xem tất cả sách</Link>
         </p>
       )}
-      {data && data.books.length > 0 && <BookTable books={data.books} setVisible={setVisible} />}
+      {data && data.books.length > 0 && (
+        // A new key forgets which books were selected.
+        <BookTable
+          key={`${page} ${search}`}
+          books={data.books}
+          total={data.total}
+          search={search}
+          setVisible={setVisible}
+          onDeleted={onDeleted}
+        />
+      )}
       {data && <Pages total={data.pages} />}
     </>
   )
@@ -97,59 +127,125 @@ function FirstSteps() {
   )
 }
 
-type BookTableProps = { books: Book[]; setVisible: (book: Book, visible: boolean) => void }
+type BookTableProps = {
+  books: Book[]
+  /** All books that the search finds, also on other pages. */
+  total: number
+  search: string
+  setVisible: (book: Book, visible: boolean) => void
+  onDeleted: (count: number, pageIsEmpty: boolean) => void
+}
 
-function BookTable({ books, setVisible }: BookTableProps) {
+function BookTable({ books, total, search, setVisible, onDeleted }: BookTableProps) {
+  // "All" includes the books on the other pages, which are not known here.
+  const [selected, setSelected] = useState<number[] | 'all'>([])
+  const [deletion, setDeletion] = useState<Deletion>()
+  const ids = selected === 'all' ? books.map((book) => book.id) : selected
+  const count = selected === 'all' ? total : selected.length
+
+  const select = (id: number, on: boolean) => setSelected(on ? [...ids, id] : ids.filter((other) => other !== id))
+
+  function deleteSelected() {
+    const title = books.find((book) => book.id === ids[0])!.title
+    setDeletion({ title, count, which: selected === 'all' ? { allFound: search } : { ids: selected } })
+  }
+
   return (
-    <table className="table books">
-      <thead>
-        <tr>
-          <th aria-label="Ảnh bìa" />
-          <th>Sách</th>
-          <th>Tình trạng</th>
-          <th className="right">Giá</th>
-          <th className="right">Còn bán</th>
-          <th>Hiển thị</th>
-          <th aria-label="Thao tác" />
-        </tr>
-      </thead>
-      <tbody>
-        {books.map((book) => (
-          <tr key={book.id}>
-            <td className="cover">
-              <img className="photo" src={book.coverUrl} alt={`Bìa ${book.title}`} loading="lazy" />
-            </td>
-            <td className="title">
-              <strong>{book.title}</strong>
-              <div className="muted small">{book.author}</div>
-            </td>
-            <td className="state">
-              <ConditionBar value={book.condition} />
-            </td>
-            <td className="price right">{formatPrice(book.price)}</td>
-            <td className="right">
-              {book.quantity > 0 ? `${book.quantity} cuốn` : <span className="unpaid">Hết sách</span>}
-            </td>
-            <td className="shown">
-              {book.visible ? 'Đang hiện' : <span className="pill cancelled">Đang ẩn</span>}
-            </td>
-            <td>
-              <div className="actions">
-                <Link className="link" to={`/quan-ly/sach/${book.id}`} aria-label={`Sửa ${book.title}`}>
-                  Sửa
-                </Link>
-                <button
-                  className="link"
-                  aria-label={`${book.visible ? 'Ẩn' : 'Hiện'} ${book.title}`}
-                  onClick={() => setVisible(book, !book.visible)}
-                >
-                  {book.visible ? 'Ẩn' : 'Hiện'}
-                </button>
-              </div>
-            </td>
+    <>
+      <div className="row between select-books">
+        <label className="choice">
+          <input
+            type="checkbox"
+            checked={count === total}
+            onChange={(event) => setSelected(event.target.checked ? 'all' : [])}
+          />
+          Chọn tất cả {total} tựa sách
+        </label>
+        {count > 0 && (
+          <button className="button danger small" onClick={deleteSelected}>
+            Xóa {count} tựa sách đã chọn
+          </button>
+        )}
+      </div>
+      {deletion && (
+        <DeleteBooks
+          deletion={deletion}
+          onClose={() => setDeletion(undefined)}
+          onDeleted={() => {
+            const gone = deletion.which.ids
+            setDeletion(undefined)
+            setSelected([])
+            onDeleted(deletion.count, !gone || books.every((book) => gone.includes(book.id)))
+          }}
+        />
+      )}
+      <table className="table books">
+        <thead>
+          <tr>
+            <th aria-label="Chọn" />
+            <th aria-label="Ảnh bìa" />
+            <th>Sách</th>
+            <th>Tình trạng</th>
+            <th className="right">Giá</th>
+            <th className="right">Còn bán</th>
+            <th>Hiển thị</th>
+            <th aria-label="Thao tác" />
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {books.map((book) => (
+            <tr key={book.id}>
+              <td className="select">
+                <input
+                  type="checkbox"
+                  aria-label={`Chọn ${book.title}`}
+                  checked={ids.includes(book.id)}
+                  onChange={(event) => select(book.id, event.target.checked)}
+                />
+              </td>
+              <td className="cover">
+                <img className="photo" src={book.coverUrl} alt={`Bìa ${book.title}`} loading="lazy" />
+              </td>
+              <td className="title">
+                <strong>{book.title}</strong>
+                <div className="muted small">{book.author}</div>
+              </td>
+              <td className="state">
+                <ConditionBar value={book.condition} />
+              </td>
+              <td className="price right">{formatPrice(book.price)}</td>
+              <td className="right">
+                {book.quantity > 0 ? `${book.quantity} cuốn` : <span className="unpaid">Hết sách</span>}
+              </td>
+              <td className="shown">
+                {book.visible ? 'Đang hiện' : <span className="pill cancelled">Đang ẩn</span>}
+              </td>
+              <td>
+                <div className="actions">
+                  <Link className="link" to={`/quan-ly/sach/${book.id}`} aria-label={`Sửa ${book.title}`}>
+                    Sửa
+                  </Link>
+                  <button
+                    className="link"
+                    aria-label={`${book.visible ? 'Ẩn' : 'Hiện'} ${book.title}`}
+                    onClick={() => setVisible(book, !book.visible)}
+                  >
+                    {book.visible ? 'Ẩn' : 'Hiện'}
+                  </button>
+                  <button
+                    className="link"
+                    aria-label={`Xóa ${book.title}`}
+                    title="Xóa sách"
+                    onClick={() => setDeletion({ title: book.title, count: 1, which: { ids: [book.id] } })}
+                  >
+                    <Icon name="trash" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
   )
 }
