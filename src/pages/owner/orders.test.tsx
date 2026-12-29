@@ -164,10 +164,26 @@ test('searches by date, and refuses a first day after the last one', async () =>
   await userEvent.selectOptions(screen.getByLabelText('Trạng thái đơn'), 'Đang giao')
   await waitFor(() => expect(search).toHaveBeenLastCalledWith({ q: '', status: 'SHIPPED', ...day, page: 1 }))
 
-  await userEvent.click(screen.getByRole('link', { name: 'Bỏ lọc' }))
+  await press('Làm mới')
   await waitFor(() => expect(search).toHaveBeenLastCalledWith({ q: '', page: 1 }))
   expect(screen.getByLabelText('Từ ngày')).toHaveValue('')
-  expect(screen.queryByRole('link', { name: 'Bỏ lọc' })).not.toBeInTheDocument()
+})
+
+test('removes filters that were not searched yet, and keeps the focus on the button', async () => {
+  const search = vi.fn(() => ({ body: { orders: [row], total: 1, pages: 1 } }))
+  open('/quan-ly/don-hang', { 'POST /admin/orders/search': search })
+  await userEvent.type(await screen.findByLabelText('Tìm đơn'), '0900')
+  await userEvent.type(screen.getByLabelText('Từ ngày'), '20/12/2026')
+  await userEvent.type(screen.getByLabelText('Đến ngày'), '19/12/2026')
+  await press('Tìm')
+  expect(screen.getByText('Ngày hợp lệ từ 20/12/2026')).toBeInTheDocument()
+
+  await press('Làm mới')
+  for (const label of ['Tìm đơn', 'Từ ngày', 'Đến ngày']) expect(screen.getByLabelText(label)).toHaveValue('')
+  expect(screen.queryByText(/Ngày hợp lệ/)).not.toBeInTheDocument()
+  expect(button('Làm mới')).toHaveFocus()
+  await waitFor(() => expect(search).toHaveBeenCalledTimes(2))
+  expect(search).toHaveBeenLastCalledWith({ q: '', page: 1 })
 })
 
 test('shows days as dd/mm/yyyy, typed or chosen in the calendar', async () => {

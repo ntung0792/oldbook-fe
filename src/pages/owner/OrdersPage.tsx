@@ -32,12 +32,16 @@ export function OrdersPage() {
   const filters = { q: search, status, paymentStatus, from, to }
   const { data, error, loadedAt, reload } = useApi<OrderList>('/admin/orders/search', { ...filters, page: usePage() })
 
-  const [refreshes, setRefreshes] = useState(0)
-  /** Shows all orders again, without filters. The menu counts the new orders again too, because the address is opened again. */
-  function refresh() {
-    setParams({}, { replace: true })
+  const filtered = Object.values(filters).some(Boolean)
+
+  // Part of the keys below. A new key also empties fields that were filled in but not searched yet.
+  const [resets, setResets] = useState(0)
+  /** Gets the newest orders and removes all filters. The menu counts the new orders again too, because the address is opened again. */
+  function showAll() {
+    // The Back button finds the filters again.
+    setParams({}, { replace: !filtered })
     setDateError(undefined)
-    setRefreshes((n) => n + 1)
+    setResets((n) => n + 1)
     reload()
   }
 
@@ -64,25 +68,14 @@ export function OrdersPage() {
     setParams(next, { state: { search: String(values.get('q')).trim() } })
   }
 
-  const filtered = Object.values(filters).some(Boolean)
   return (
     <>
-      <div className="row between">
-        <h1>Đơn hàng</h1>
-        <div className="row">
-          {data && loadedAt && <output className="muted small">Cập nhật lúc {formatTime(loadedAt)}</output>}
-          <button className="button outline small" onClick={refresh}>
-            <Icon name="refresh" />
-            Làm mới
-          </button>
-        </div>
-      </div>
+      <h1>Đơn hàng</h1>
       <search>
-        {/* A new key also empties fields that were filled in but not searched yet. */}
-        <form key={refreshes} className="order-filters" onSubmit={onSubmit}>
+        <form className="order-filters" onSubmit={onSubmit}>
           <TextField
             // A new key shows the right text after the Back button.
-            key={search}
+            key={`${search} ${resets}`}
             label="Tìm đơn"
             name="q"
             type="search"
@@ -96,7 +89,7 @@ export function OrdersPage() {
           <FilterField label="Thanh toán" name="thanh-toan" value={paymentStatus} options={paymentStatuses} />
           <div className="dates">
             <DateField
-              key={`from ${from}`}
+              key={`from ${from} ${resets}`}
               label="Từ ngày"
               name="tu-ngay"
               defaultValue={from}
@@ -104,7 +97,7 @@ export function OrdersPage() {
               error={dateError?.name === 'tu-ngay' ? dateError.text : undefined}
             />
             <DateField
-              key={`to ${to}`}
+              key={`to ${to} ${resets}`}
               label="Đến ngày"
               name="den-ngay"
               defaultValue={to}
@@ -113,11 +106,10 @@ export function OrdersPage() {
             />
             <div className="row">
               <button className="button">Tìm</button>
-              {filtered && (
-                <Link to="/quan-ly/don-hang" onClick={() => setDateError(undefined)}>
-                  Bỏ lọc
-                </Link>
-              )}
+              <button type="button" className="button outline refresh" aria-label="Làm mới" onClick={showAll}>
+                <Icon name="refresh" />
+              </button>
+              {data && loadedAt && <output className="muted small">Cập nhật lúc {formatTime(loadedAt)}</output>}
             </div>
           </div>
         </form>
@@ -126,7 +118,10 @@ export function OrdersPage() {
       {data?.total === 0 &&
         (filtered ? (
           <p>
-            Không tìm thấy đơn phù hợp. <Link to="/quan-ly/don-hang">Xem tất cả đơn</Link>
+            Không tìm thấy đơn phù hợp.{' '}
+            <button className="link" onClick={showAll}>
+              Xem tất cả đơn
+            </button>
           </p>
         ) : (
           <p>Chưa có đơn hàng nào.</p>
