@@ -404,6 +404,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cart/check": {
         parameters: {
             query?: never;
@@ -846,6 +862,7 @@ export interface components {
             /** Format: int32 */
             deliveryFee?: number;
             bank?: components["schemas"]["BankDetails"];
+            policies?: string;
         };
         OwnerSettings: {
             name: string;
@@ -855,6 +872,7 @@ export interface components {
             /** Format: int32 */
             deliveryFee?: number;
             bank: components["schemas"]["BankDetails"];
+            policies?: string;
         };
         PasswordChange: {
             currentPassword: string;
@@ -1077,14 +1095,14 @@ export interface components {
             currentPassword?: string;
             credential?: string;
         };
-        CartInput: {
-            items: components["schemas"]["CartItemInput"][];
+        ChatInput: {
+            question: string;
+            history: components["schemas"]["Turn"][];
         };
-        CartItemInput: {
-            /** Format: int64 */
-            bookId: number;
-            /** Format: int32 */
-            quantity: number;
+        Turn: {
+            question: string;
+            answer: string;
+            bookIds: number[];
         };
         BookCard: {
             /** Format: int64 */
@@ -1096,6 +1114,19 @@ export interface components {
             /** Format: int32 */
             price: number;
             coverUrl: string;
+        };
+        ChatAnswer: {
+            answer: string;
+            books: components["schemas"]["BookCard"][];
+        };
+        CartInput: {
+            items: components["schemas"]["CartItemInput"][];
+        };
+        CartItemInput: {
+            /** Format: int64 */
+            bookId: number;
+            /** Format: int32 */
+            quantity: number;
         };
         Cart: {
             items: components["schemas"]["CartItem"][];
@@ -1232,6 +1263,8 @@ export interface components {
             checkoutOpen: boolean;
             paymentMethods: ("CASH_ON_DELIVERY" | "BANK_TRANSFER")[];
             emailsOn: boolean;
+            policies?: string;
+            chatOn: boolean;
         };
         Confirmation: {
             code: string;
@@ -2226,6 +2259,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ChatAnswer"];
+                };
             };
         };
     };

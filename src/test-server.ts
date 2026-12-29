@@ -5,10 +5,11 @@ export const testStore: Store = {
   name: 'Tiệm Sách Cũ',
   checkoutOpen: false,
   emailsOn: false,
+  chatOn: false,
   paymentMethods: ['CASH_ON_DELIVERY', 'BANK_TRANSFER'],
 }
 
-type Answer = { status?: number; body?: unknown }
+export type Answer = { status?: number; body?: unknown }
 type Answers = Record<string, Answer | ((body: unknown) => Answer)>
 
 /**

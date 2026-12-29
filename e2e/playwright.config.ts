@@ -38,7 +38,7 @@ export default defineConfig({
     {
       name: 'firefox-desktop',
       use: { ...devices['Desktop Firefox'], viewport: desktop },
-      testMatch: [...journeys, 'keyboard.spec.ts'],
+      testMatch: [...journeys, 'keyboard.spec.ts', 'settings.spec.ts'],
     },
     {
       // Playwright cannot imitate a phone in Firefox, so this is a small window.
@@ -51,7 +51,7 @@ export default defineConfig({
       use: { ...devices['Desktop Safari'], viewport: desktop },
       testMatch: journeys,
     },
-    { name: 'webkit-phone', use: devices['iPhone 15'], testMatch: journeys },
+    { name: 'webkit-phone', use: devices['iPhone 15'], testMatch: [...journeys, 'settings.spec.ts'] },
     {
       // After the other tests, because it signs their owner out.
       name: 'owner-everywhere',
