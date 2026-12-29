@@ -119,9 +119,11 @@ test('shows how to follow a parcel, only while it is on its way', async () => {
 })
 
 test('shows a cancelled order without steps', async () => {
-  open({ 'POST /orders/lookup': { body: { ...order, status: 'CANCELLED', bank: undefined } } })
+  const cancelled = { ...order, status: 'CANCELLED', bank: undefined, cancelReason: 'Sách bị hỏng' }
+  open({ 'POST /orders/lookup': { body: cancelled } })
   await lookUp()
   expect(await screen.findByText('Đơn này đã bị hủy.')).toBeInTheDocument()
+  expect(screen.getByText('Lý do: Sách bị hỏng')).toBeInTheDocument()
   expect(screen.getByText(/Nếu cần hỗ trợ/)).toHaveTextContent('0900 000 000')
   expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
   expect(screen.queryByText(/Cần đổi hoặc hủy đơn/)).not.toBeInTheDocument()

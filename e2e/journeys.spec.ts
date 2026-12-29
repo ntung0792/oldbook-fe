@@ -2,6 +2,7 @@ import { expect } from '@playwright/test'
 import {
   addBook,
   BANK_SCREENSHOT,
+  cancelOrder,
   changeStatus,
   choosePicture,
   forgetEarlierOrders,
@@ -86,7 +87,7 @@ test('the owner deletes books, and their orders stay', async ({ page: owner, bro
 
   await owner.goto(`/quan-ly/don-hang/${code}`)
   await expect(owner.getByText(title)).toBeVisible()
-  await changeStatus(owner, 'Hủy đơn')
+  await cancelOrder(owner, 'Sách bị hỏng')
   await expect(owner.getByRole('heading', { name: 'Đơn đã hủy' })).toBeVisible()
 })
 
@@ -128,11 +129,12 @@ test('a cancelled order returns the book to the store', async ({ page: owner, br
   const code = await placeOrder(customer)
 
   await owner.goto(`/quan-ly/don-hang/${code}`)
-  await changeStatus(owner, 'Hủy đơn')
+  await cancelOrder(owner, 'Sách bị hỏng')
   await expect(owner.getByRole('heading', { name: 'Đơn đã hủy' })).toBeVisible()
 
   await lookUp(customer, code, phone)
   await expect(customer.getByText('Đơn này đã bị hủy.')).toBeVisible()
+  await expect(customer.getByText('Lý do: Sách bị hỏng')).toBeVisible()
   await openBook(customer, title)
   await expect(customer.getByText('Còn 1 cuốn')).toBeVisible()
 })

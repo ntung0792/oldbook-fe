@@ -40,6 +40,12 @@ export function OrderDetails({ order, hidden = false, headingRef }: OrderDetails
       {cancelled && (
         <Message>
           <strong>Đơn này đã bị hủy.</strong>
+          {order.cancelReason && (
+            <>
+              <br />
+              <span className="own-lines">Lý do: {order.cancelReason}</span>
+            </>
+          )}
           {phone && (
             <>
               <br />

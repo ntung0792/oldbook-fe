@@ -2,6 +2,7 @@ import { expect } from '@playwright/test'
 import { newGoogleUser, pressGoogle } from './google.ts'
 import {
   addBook,
+  cancelOrder,
   changeStatus,
   enterLookupPhone,
   forgetEarlierOrders,
@@ -91,6 +92,7 @@ test('a customer with Google hears that the order was cancelled', async ({ page:
   await expect(customer.getByText(user.name)).toBeVisible()
 
   await owner.goto(`/quan-ly/don-hang/${code}`)
-  await changeStatus(owner, 'Hủy đơn')
+  await cancelOrder(owner, 'Sách bị hỏng')
   await expectEmails(code, user.email, [`Tiệm đã nhận đơn ${code}`, `Đơn ${code} đã bị hủy`])
+  expect((await lastEmail(code, user.email)).HTML).toContain('Lý do: Sách bị hỏng')
 })

@@ -868,6 +868,7 @@ export interface components {
             returnToStock?: boolean;
             shippingCode?: string;
             carrier?: string;
+            cancelReason?: string;
         };
         Event: {
             /** @enum {string} */
@@ -922,6 +923,7 @@ export interface components {
             email?: string;
             shippingCode?: string;
             carrier?: string;
+            cancelReason?: string;
             emails: components["schemas"]["OrderEmail"][];
             events: components["schemas"]["Event"][];
         };
@@ -1040,6 +1042,7 @@ export interface components {
             bank?: components["schemas"]["BankDetails"];
             shippingCode?: string;
             carrier?: string;
+            cancelReason?: string;
         };
         CustomerSignIn: {
             login: string;
@@ -1293,6 +1296,7 @@ export interface components {
             bank?: components["schemas"]["BankDetails"];
             shippingCode?: string;
             carrier?: string;
+            cancelReason?: string;
         };
         GoogleButton: {
             clientId?: string;

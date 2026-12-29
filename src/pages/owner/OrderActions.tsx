@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Dialog } from '../../components/Dialog.tsx'
+import { TextAreaField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
 import { OtherProblem } from '../../components/OtherProblem.tsx'
+import { readText } from '../../lib/checkout.ts'
 import { formatPrice } from '../../lib/format.ts'
-import { useSubmit } from '../../lib/forms.ts'
+import { invalidField, useSubmit } from '../../lib/forms.ts'
 import type { OrderStatus } from '../../lib/labels.ts'
-import { errorMessage } from '../../lib/messages.ts'
+import { errorMessage, fieldMessage } from '../../lib/messages.ts'
 import { isOutdated, type OwnerOrder, type SaveOrder } from './order.ts'
 import { readShipping, ShippingFields, useCustomerEmail } from './Shipping.tsx'
 
@@ -141,9 +143,25 @@ function NextStep({ order, ask, setPaid }: NextStepProps) {
     case 'CANCELLED': {
       // After a failed delivery, the owner may have kept the copies out of stock.
       const returned = !order.events.some((event) => event.type === 'SHIPPED')
-      return <p>{returned && 'Sách đã trở lại kho. '}Bạn vẫn có thể sửa ghi chú riêng.</p>
+      return (
+        <>
+          {order.cancelReason && (
+            <p className="own-lines">
+              <strong>Lý do:</strong> {order.cancelReason}
+            </p>
+          )}
+          <p>{returned && 'Sách đã trở lại kho. '}Bạn vẫn có thể sửa ghi chú riêng.</p>
+        </>
+      )
     }
   }
+}
+
+/** The customer has to know why, so an order is never cancelled without a reason. */
+function readCancelReason(values: FormData) {
+  const cancelReason = readText(values, 'cancelReason')
+  if (!cancelReason) throw invalidField('cancelReason', 'REQUIRED')
+  return { cancelReason }
 }
 
 type StatusDialogProps = { order: OwnerOrder; next: OrderStatus; save: SaveOrder; onClose: () => void }
@@ -152,9 +170,10 @@ type StatusDialogProps = { order: OwnerOrder; next: OrderStatus; save: SaveOrder
 function StatusDialog({ order, next, save, onClose }: StatusDialogProps) {
   const { onSubmit, error } = useSubmit(async (values) => {
     const shipping = next === 'SHIPPED' ? readShipping(values) : {}
+    const cancellation = next === 'CANCELLED' ? readCancelReason(values) : {}
     const returnToStock = values.has('returnToStock') ? values.get('returnToStock') === 'yes' : undefined
     try {
-      await save('status', { status: next, returnToStock, ...shipping })
+      await save('status', { status: next, returnToStock, ...shipping, ...cancellation })
       onClose()
     } catch (e) {
       if (isOutdated(e)) onClose()
@@ -163,7 +182,7 @@ function StatusDialog({ order, next, save, onClose }: StatusDialogProps) {
   })
   const form = useRef<HTMLFormElement>(null)
   // Otherwise the focus would start on the button that cannot be undone.
-  useEffect(() => form.current?.querySelector<HTMLElement>('input, [type=button]')?.focus(), [])
+  useEffect(() => form.current?.querySelector<HTMLElement>('input, textarea, [type=button]')?.focus(), [])
 
   const email = useCustomerEmail(order)
   const copies = order.items.reduce((sum, item) => sum + item.quantity, 0)
@@ -181,6 +200,18 @@ function StatusDialog({ order, next, save, onClose }: StatusDialogProps) {
               {email ? `Khách sẽ nhận email có mã này tại ${email}.` : 'Khách xem mã này khi tra cứu đơn.'}
             </p>
           </>
+        )}
+        {cancelling && (
+          <TextAreaField
+            label="Lý do hủy"
+            name="cancelReason"
+            placeholder="Ví dụ: Sách bị hỏng khi đóng gói"
+            hint={email ? `Khách sẽ nhận email có lý do này tại ${email}.` : 'Khách xem lý do này khi tra cứu đơn.'}
+            error={fieldMessage(error, 'cancelReason', {
+              REQUIRED: 'Nhập lý do hủy đơn.',
+              LENGTH: 'Lý do có tối đa 300 ký tự.',
+            })}
+          />
         )}
         {cancelling && order.status === 'SHIPPED' && <ReturnChoice copies={copies} />}
         {cancelling && order.paymentStatus === 'PAID' && (

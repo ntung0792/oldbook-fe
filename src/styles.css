@@ -238,7 +238,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .input[aria-invalid] { border: 2px solid var(--red); }
 .field-error, .field-hint { margin-top: 5px; font-size: 14px; }
 .field-error { color: var(--red); font-weight: 500; }
-.field-hint { color: var(--muted); }
+.field-hint { color: var(--muted); overflow-wrap: anywhere; }
 
 fieldset { padding: 0; border: 0; }
 legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }

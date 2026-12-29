@@ -186,3 +186,11 @@ export async function changeStatus(page: Page, action: string, confirm = action)
   await page.getByRole('dialog').getByRole('button', { name: confirm }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
 }
+
+/** The owner cancels an order, and tells the customer why. */
+export async function cancelOrder(page: Page, reason: string) {
+  await page.getByRole('button', { name: 'Hủy đơn' }).click()
+  await page.getByRole('dialog').getByLabel('Lý do hủy').fill(reason)
+  await page.getByRole('dialog').getByRole('button', { name: 'Hủy đơn' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+}
