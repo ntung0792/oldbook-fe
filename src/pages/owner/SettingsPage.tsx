@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { components } from '../../api/schema.d.ts'
-import { TextField } from '../../components/Field.tsx'
+import { TextAreaField, TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
 import { SignOutEverywhere } from '../../components/SignOutEverywhere.tsx'
 import { api } from '../../lib/api.ts'
@@ -39,6 +39,7 @@ function StoreForm({ loaded }: { loaded: Settings }) {
       phone: values.get('phone'),
       email: values.get('email'),
       deliveryFee: readAmount(values, 'deliveryFee'),
+      policies: values.get('policies'),
       bank: {
         bankName: values.get('bankName'),
         accountNumber: values.get('accountNumber'),
@@ -100,6 +101,19 @@ function StoreForm({ loaded }: { loaded: Settings }) {
             INVALID: 'Nhập số tiền, ví dụ 30.000.',
             RANGE: 'Phí giao hàng tối đa là 10.000.000 ₫.',
           })}
+        />
+      </section>
+
+      <section className="box stack">
+        <h2>Chính sách</h2>
+        <TextAreaField
+          label="Chính sách của tiệm"
+          name="policies"
+          optional
+          rows={11}
+          hint="Ví dụ: đổi trả, thời gian và khu vực giao hàng, sách sai hoặc hỏng. Khách đọc nội dung này ở trang “Chính sách của tiệm”, và trợ lý AI trả lời theo nó. Để trống nếu tiệm chưa công bố."
+          defaultValue={loaded.policies}
+          error={fieldMessage(error, 'policies', { LENGTH: 'Chính sách quá dài. Nhập tối đa 6.000 ký tự.' })}
         />
       </section>
 

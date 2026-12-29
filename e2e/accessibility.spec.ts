@@ -272,6 +272,17 @@ test('owner pages', async ({ page, browser }) => {
   }
 })
 
+test('the policies page', async ({ page }) => {
+  // Not saved in the settings, because other tests use this store too.
+  await page.route('**/api/store', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({ response, json: { ...(await response.json()), policies: 'Đổi trả\nTrong 3 ngày.' } })
+  })
+  await page.goto('/chinh-sach')
+  await expect(page.getByText('Trong 3 ngày.')).toBeVisible()
+  await expectAccessible(page, 'policies')
+})
+
 test('the page from the email to set a new password', async ({ page }) => {
   await page.goto('/dat-lai-mat-khau#khong-dung')
   await expect(page.getByRole('heading', { name: 'Đặt mật khẩu mới' })).toBeVisible()

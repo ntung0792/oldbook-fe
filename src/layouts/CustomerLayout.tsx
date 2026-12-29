@@ -44,6 +44,11 @@ export function CustomerLayout() {
             {store.address && <div>Địa chỉ: {store.address}</div>}
             {store.phone && <div>Liên hệ: {formatPhone(store.phone)}</div>}
             {store.email && <div>Email: {store.email}</div>}
+            {store.policies && (
+              <div>
+                <Link to="/chinh-sach">Chính sách của tiệm</Link>
+              </div>
+            )}
           </address>
         </div>
       </footer>

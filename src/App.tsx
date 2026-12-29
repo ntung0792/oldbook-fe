@@ -19,6 +19,7 @@ import { CheckoutPage } from './pages/CheckoutPage.tsx'
 import { ConfirmationPage } from './pages/ConfirmationPage.tsx'
 import { LookupPage } from './pages/LookupPage.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
+import { PoliciesPage } from './pages/PoliciesPage.tsx'
 import { ReviewPage } from './pages/ReviewPage.tsx'
 
 // Owner screens are a separate download, so customers do not wait for them.
@@ -43,6 +44,7 @@ export function App() {
           <Route path="dat-hang/xem-lai" element={<ReviewPage />} />
           <Route path="don-hang/:code" element={<ConfirmationPage />} />
           <Route path="tra-cuu" element={<LookupPage />} />
+          <Route path="chinh-sach" element={<PoliciesPage />} />
           <Route path="dang-nhap" element={<SignInPage />} />
           <Route path="dang-ky" element={<RegisterPage />} />
           <Route path="quen-mat-khau" element={<ForgotPasswordPage />} />

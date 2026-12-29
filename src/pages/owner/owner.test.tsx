@@ -5,7 +5,7 @@ import { expect, test, vi } from 'vitest'
 import { App } from '../../App.tsx'
 import { StoreProvider } from '../../components/StoreProvider.tsx'
 import { cutOutQrCode } from '../../lib/qr.ts'
-import { testStore, failure, fakeServer } from '../../test-server.ts'
+import { testStore, failure, fakeServer, type Answer } from '../../test-server.ts'
 
 // The test environment has no pictures. The browser tests use the real function.
 vi.mock('../../lib/qr.ts', () => ({ cutOutQrCode: vi.fn() }))
@@ -171,6 +171,26 @@ test('shows errors next to the fields and keeps the entered values', async () =>
   await userEvent.clear(fee)
   await userEvent.type(fee, '1.5{Enter}')
   await waitFor(() => expect(fee).toHaveAccessibleDescription('Nhập số tiền, ví dụ 30.000.'))
+})
+
+test('saves the policies, and explains when they are too long', async () => {
+  const put = vi.fn((): Answer => failure(400, 'INVALID_INPUT', [{ field: 'policies', code: 'LENGTH' }]))
+  fakeServer({ ...signedIn, 'GET /admin/settings': { body: { ...filledSettings, policies: 'Đổi trả' } }, 'PUT /admin/settings': put })
+  open()
+  const policies = await screen.findByLabelText(/Chính sách của tiệm/)
+  expect(policies).toHaveValue('Đổi trả')
+  await userEvent.type(policies, '{Enter}Trong 3 ngày')
+  const save = screen.getByRole('button', { name: 'Lưu cài đặt' })
+  await userEvent.click(save)
+  await waitFor(() => expect(policies).toHaveAccessibleDescription('Chính sách quá dài. Nhập tối đa 6.000 ký tự.'))
+  expect(policies).toHaveFocus()
+  expect(put).toHaveBeenLastCalledWith(expect.objectContaining({ policies: 'Đổi trả\nTrong 3 ngày' }))
+
+  put.mockReturnValue({ body: filledSettings })
+  await userEvent.clear(policies)
+  await userEvent.click(save)
+  expect(await screen.findByText('Đã lưu cài đặt.')).toBeInTheDocument()
+  expect(put).toHaveBeenLastCalledWith(expect.objectContaining({ policies: '' }))
 })
 
 test('changes the password', async () => {
