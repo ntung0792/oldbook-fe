@@ -256,8 +256,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* In line with the fields beside it, below their labels. */
 .order-filters .row { margin-top: 29px; }
 .order-filters .dates { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; align-items: start; }
-/* Fits dd/mm/yyyy and the calendar button of the browser. */
-.order-filters .dates .field { width: 160px; }
+/* Fits dd/mm/yyyy and the calendar button. */
+.order-filters .dates .field { width: 164px; }
 .order-link { font-weight: 600; }
 .table .highlight td { background: #fff8dc; }
 .outdated { margin-bottom: 16px; }
@@ -298,6 +298,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .input::placeholder { color: #666b76; opacity: 1; }
 .input:disabled, .input:read-only:not(select) { background: #eeeff1; border-color: #c8cbd2; color: var(--muted); opacity: 1; }
 .input[aria-invalid] { border: 2px solid var(--red); }
+.date { position: relative; }
+.date .input { padding-right: 46px; }
+/* The browser opens its calendar below this invisible field. */
+.date [type=date] { position: absolute; inset: 0; width: 100%; opacity: 0; pointer-events: none; }
+.date button { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 44px; border: 0; border-radius: 6px; background: none; color: var(--brown); cursor: pointer; }
 .field-error, .field-hint { margin-top: 5px; font-size: 14px; }
 .field-error { color: var(--red); font-weight: 500; }
 .field-hint { color: var(--muted); overflow-wrap: anywhere; }

@@ -1,5 +1,6 @@
 const paths = {
   back: 'M15 5l-7 7 7 7',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
   chat: 'M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5',
   close: 'M6 6l12 12M18 6L6 18',
   up: 'M12 20V5M5 12l7-7 7 7',
