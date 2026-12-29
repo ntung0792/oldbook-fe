@@ -20,6 +20,7 @@ const messages: Record<string, string> = {
   CATEGORY_IN_USE: 'Danh mục này đang có sách nên không thể xóa.',
   PAYMENT_METHOD_UNAVAILABLE: 'Tiệm không còn nhận cách thanh toán này. Hãy sửa cách thanh toán.',
   TOO_MANY_COPIES: 'Đơn hàng có quá nhiều cuốn. Hãy xem lại giỏ hàng.',
+  CHAT_UNAVAILABLE: 'Trợ lý đang tạm nghỉ. Bạn có thể tìm sách trên trang chủ hoặc liên hệ tiệm.',
   TOO_MANY_ATTEMPTS: 'Nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.',
 }
 

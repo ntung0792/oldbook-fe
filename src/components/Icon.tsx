@@ -1,4 +1,6 @@
 const paths = {
+  chat: 'M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5',
+  close: 'M6 6l12 12M18 6L6 18',
   up: 'M12 20V5M5 12l7-7 7 7',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',

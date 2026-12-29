@@ -5,6 +5,7 @@ export const testStore: Store = {
   name: 'Tiệm Sách Cũ',
   checkoutOpen: false,
   emailsOn: false,
+  chatOn: false,
   paymentMethods: ['CASH_ON_DELIVERY', 'BANK_TRANSFER'],
 }
 

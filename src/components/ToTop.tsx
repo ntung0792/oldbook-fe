@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Icon } from './Icon.tsx'
 
-/** Appears after scrolling down. It stays at the bottom right, but never covers the footer. */
+/** Appears after scrolling down. */
 export function ToTop() {
   const [scrolled, setScrolled] = useState(false)
 

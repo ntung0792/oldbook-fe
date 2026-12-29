@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, Outlet, useNavigate, useSearchParams } from 'react-router'
 import logo from '../assets/logo.webp'
+import { Corner } from '../components/Chat.tsx'
 import { Icon } from '../components/Icon.tsx'
-import { ToTop } from '../components/ToTop.tsx'
 import { countCopies, useCart } from '../lib/cart.ts'
 import type { Delivery, DeliveryState } from '../lib/checkout.ts'
 import { useCustomer, useReturnState } from '../lib/customer.ts'
@@ -36,7 +36,7 @@ export function CustomerLayout() {
       <main className="wrap site-main">
         <Outlet context={{ delivery, setDelivery } satisfies DeliveryState} />
       </main>
-      <ToTop />
+      <Corner />
       <footer className="site-footer">
         <div className="wrap">
           <Logo />
