@@ -10,7 +10,7 @@ test('the owner signs out everywhere', async ({ page, browser }) => {
   await signIn(other)
   await page.goto('/quan-ly/cai-dat')
   await changeStatus(page, 'Đăng xuất mọi thiết bị')
-  await expect(page.getByRole('heading', { name: 'Đăng nhập quản lý' })).toBeVisible()
+  await expect(page).toHaveURL('/')
   await other.reload()
   await expect(other.getByRole('heading', { name: 'Đăng nhập quản lý' })).toBeVisible()
   await signIn(other)

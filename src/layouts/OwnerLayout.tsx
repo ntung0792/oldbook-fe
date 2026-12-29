@@ -20,10 +20,10 @@ const links: { to: string; label: ReactNode }[] = [
   { to: '/quan-ly/cai-dat', label: 'Cài đặt' },
 ]
 
-export function OwnerLayout({ onSignedOut }: { onSignedOut: () => void }) {
+export function OwnerLayout({ onSignedOut }: { onSignedOut: () => void | Promise<void> }) {
   const signOut = useSubmit(async () => {
     await api('DELETE', '/admin/session')
-    onSignedOut()
+    await onSignedOut()
   })
   // Counts again on every page, and after an order was changed.
   const { key } = useLocation()

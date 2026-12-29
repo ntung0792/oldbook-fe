@@ -13,7 +13,7 @@ import { QrCodeField } from './QrCodeField.tsx'
 
 type Settings = components['schemas']['OwnerSettings']
 
-export function SettingsPage({ onSignedOut }: { onSignedOut: () => void }) {
+export function SettingsPage({ onSignedOut }: { onSignedOut: () => void | Promise<void> }) {
   const { data, error } = useApi<Settings>('/admin/settings')
   return (
     <>
