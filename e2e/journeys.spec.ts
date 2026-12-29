@@ -131,23 +131,31 @@ test('the owner finds orders by date', async ({ page: owner, browser }) => {
   // "sv" writes a date as year-month-day.
   const day = (offset: number) =>
     new Date(Date.now() + offset * 86_400_000).toLocaleDateString('sv', { timeZone: 'Asia/Ho_Chi_Minh' })
+  const shown = (date: string) => date.split('-').reverse().join('/')
 
   await owner.goto('/quan-ly/don-hang')
-  await owner.getByLabel('Từ ngày').fill(day(0))
-  await owner.getByLabel('Đến ngày').fill(day(-1))
+  await owner.getByLabel('Từ ngày', { exact: true }).fill(shown(day(0)))
+  await owner.getByLabel('Đến ngày', { exact: true }).fill(shown(day(-1)))
   await owner.getByRole('button', { name: 'Tìm' }).click()
-  await expect(owner.getByText('“Đến ngày” không được trước “Từ ngày”.')).toBeVisible()
-  await owner.getByLabel('Đến ngày').fill(day(0))
+  await expect(owner.getByLabel('Đến ngày', { exact: true })).toHaveAccessibleDescription(`Ngày hợp lệ từ ${shown(day(0))}`)
+  await owner.getByLabel('Từ ngày', { exact: true }).fill(shown(day(1)))
+  await owner.getByRole('button', { name: 'Tìm' }).click()
+  await expect(owner.getByLabel('Từ ngày', { exact: true })).toHaveAccessibleDescription(`Ngày hợp lệ đến ${shown(day(-1))}`)
+  await owner.getByLabel('Từ ngày', { exact: true }).fill(shown(day(0)))
+  await owner.getByLabel('Đến ngày', { exact: true }).fill(shown(day(0)))
   await owner.getByRole('button', { name: 'Tìm' }).click()
   await expect(owner).toHaveURL(/tu-ngay=.*den-ngay=/)
   await expect(owner.getByRole('link', { name: code })).toBeVisible()
 
-  await owner.getByLabel('Từ ngày').fill('2020-01-01')
-  await owner.getByLabel('Đến ngày').fill(day(-1))
+  await owner.getByLabel('Từ ngày', { exact: true }).fill('01/01/2020')
+  await owner.getByLabel('Đến ngày', { exact: true }).fill(shown(day(-1)))
   await owner.getByRole('button', { name: 'Tìm' }).click()
   await expect(owner.getByRole('link', { name: code })).toHaveCount(0)
-  await owner.getByRole('link', { name: 'Bỏ lọc' }).click()
+  // Shows everything again.
+  await owner.getByRole('button', { name: 'Làm mới' }).click()
   await expect(owner.getByRole('link', { name: code })).toBeVisible()
+  await expect(owner.getByLabel('Từ ngày', { exact: true })).toHaveValue('')
+  await expect(owner).toHaveURL(/don-hang$/)
 })
 
 test('a cancelled order returns the book to the store', async ({ page: owner, browser }) => {

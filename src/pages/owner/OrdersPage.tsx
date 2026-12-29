@@ -1,11 +1,12 @@
 import { useState, type SubmitEvent } from 'react'
-import { Link, useLocation, useOutletContext, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
-import { SelectField, TextField } from '../../components/Field.tsx'
+import { DateField, SelectField, TextField } from '../../components/Field.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { Message } from '../../components/Message.tsx'
 import { Pages, usePage } from '../../components/Pages.tsx'
 import { OrderStatusLabel, PaymentStatusLabel } from '../../components/Status.tsx'
+import { showDay, readDay } from '../../lib/day.ts'
 import { formatDateTime, formatPhone, formatPrice, formatTime } from '../../lib/format.ts'
 import { orderStatuses, paymentStatuses } from '../../lib/labels.ts'
 import { errorMessage } from '../../lib/messages.ts'
@@ -26,32 +27,39 @@ export function OrdersPage() {
   const paymentStatus = known(paymentStatuses, params.get('thanh-toan'))
   const from = day(params.get('tu-ngay'))
   const to = day(params.get('den-ngay'))
-  const [wrongDates, setWrongDates] = useState(false)
+  const [lastChanged, setLastChanged] = useState<DayName>('den-ngay')
+  const [dateError, setDateError] = useState<{ name: DayName; text: string }>()
   const filters = { q: search, status, paymentStatus, from, to }
   const { data, error, loadedAt, reload } = useApi<OrderList>('/admin/orders/search', { ...filters, page: usePage() })
 
-  // Also updates the number of new orders in the menu.
-  const { onOrderChanged } = useOutletContext<{ onOrderChanged: () => void }>()
+  const [refreshes, setRefreshes] = useState(0)
+  /** Shows all orders again, without filters. The menu counts the new orders again too, because the address is opened again. */
   function refresh() {
+    setParams({}, { replace: true })
+    setDateError(undefined)
+    setRefreshes((n) => n + 1)
     reload()
-    onOrderChanged()
+  }
+
+  function changeDay(name: DayName) {
+    setLastChanged(name)
+    setDateError(undefined)
   }
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     const values = new FormData(form)
-    // Days such as 2026-12-28 are in the right order as text.
-    const wrong = values.get('den-ngay') !== '' && values.get('tu-ngay')! > values.get('den-ngay')!
-    setWrongDates(wrong)
+    const wrong = findDateError(String(values.get('tu-ngay')), String(values.get('den-ngay')), lastChanged)
+    setDateError(wrong)
     if (wrong) {
-      form.querySelector<HTMLInputElement>('[name=den-ngay]')!.focus()
+      form.querySelector<HTMLInputElement>(`[name=${wrong.name}]`)!.focus()
       return
     }
     const next = new URLSearchParams()
     for (const name of ['trang-thai', 'thanh-toan', 'tu-ngay', 'den-ngay']) {
-      const value = String(values.get(name))
-      if (value) next.set(name, value)
+      const value = String(values.get(name)).trim()
+      if (value) next.set(name, name.endsWith('ngay') ? readDay(value)! : value)
     }
     setParams(next, { state: { search: String(values.get('q')).trim() } })
   }
@@ -70,7 +78,8 @@ export function OrdersPage() {
         </div>
       </div>
       <search>
-        <form className="order-filters" onSubmit={onSubmit}>
+        {/* A new key also empties fields that were filled in but not searched yet. */}
+        <form key={refreshes} className="order-filters" onSubmit={onSubmit}>
           <TextField
             // A new key shows the right text after the Back button.
             key={search}
@@ -86,20 +95,29 @@ export function OrdersPage() {
           <FilterField label="Trạng thái đơn" name="trang-thai" value={status} options={orderStatuses} />
           <FilterField label="Thanh toán" name="thanh-toan" value={paymentStatus} options={paymentStatuses} />
           <div className="dates">
-            {/* The browser shows its own calendar. */}
-            <TextField key={`from ${from}`} label="Từ ngày" name="tu-ngay" type="date" max={LAST_DAY} defaultValue={from} />
-            <TextField
+            <DateField
+              key={`from ${from}`}
+              label="Từ ngày"
+              name="tu-ngay"
+              defaultValue={from}
+              onChange={() => changeDay('tu-ngay')}
+              error={dateError?.name === 'tu-ngay' ? dateError.text : undefined}
+            />
+            <DateField
               key={`to ${to}`}
               label="Đến ngày"
               name="den-ngay"
-              type="date"
-              max={LAST_DAY}
               defaultValue={to}
-              error={wrongDates ? '“Đến ngày” không được trước “Từ ngày”.' : undefined}
+              onChange={() => changeDay('den-ngay')}
+              error={dateError?.name === 'den-ngay' ? dateError.text : undefined}
             />
             <div className="row">
               <button className="button">Tìm</button>
-              {filtered && <Link to="/quan-ly/don-hang">Bỏ lọc</Link>}
+              {filtered && (
+                <Link to="/quan-ly/don-hang" onClick={() => setDateError(undefined)}>
+                  Bỏ lọc
+                </Link>
+              )}
             </div>
           </div>
         </form>
@@ -120,8 +138,21 @@ export function OrdersPage() {
   )
 }
 
-/** Without a limit, browsers accept years with more than four digits. */
-const LAST_DAY = '9999-12-31'
+type DayName = 'tu-ngay' | 'den-ngay'
+
+/** Checks the text in both date fields. When the days do not fit, the message belongs to the day that was entered last. */
+function findDateError(from: string, to: string, lastChanged: DayName): { name: DayName; text: string } | undefined {
+  const first = readDay(from)
+  const last = readDay(to)
+  const unreadable = 'Nhập ngày theo dạng dd/mm/yyyy.'
+  if (from.trim() && !first) return { name: 'tu-ngay', text: unreadable }
+  if (to.trim() && !last) return { name: 'den-ngay', text: unreadable }
+  // Days such as 2026-12-28 are in the right order as text.
+  if (!first || !last || first <= last) return undefined
+  return lastChanged === 'den-ngay'
+    ? { name: 'den-ngay', text: `Ngày hợp lệ từ ${showDay(first)}` }
+    : { name: 'tu-ngay', text: `Ngày hợp lệ đến ${showDay(last)}` }
+}
 
 /** Ignores a value in the address that is not a day. */
 const day = (value: string | null) => (value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined)

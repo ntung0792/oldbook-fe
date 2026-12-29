@@ -86,14 +86,21 @@ test('opens the order list first and marks a late transfer', async () => {
   expect(screen.getByRole('link', { name: 'Đơn hàng 3' })).toBeInTheDocument()
 })
 
-test('gets new orders with the refresh button, and keeps the filters', async () => {
+test('gets new orders with the refresh button, and removes all filters', async () => {
   const search = vi.fn(() => ({ body: { orders: [row], total: 1, pages: 1 } }))
-  const server = open('/quan-ly/don-hang?trang-thai=NEW', {
+  const server = open('/quan-ly/don-hang?trang-thai=NEW&tu-ngay=2026-12-20&trang=2', {
     'GET /admin/orders/new-count': { body: { count: 1 } },
     'POST /admin/orders/search': search,
   })
   expect(await screen.findByRole('row', { name: /7KQ4M9XT/ })).toBeInTheDocument()
   expect(screen.getByText(/^Cập nhật lúc \d\d:\d\d:\d\d$/)).toBeInTheDocument()
+
+  expect(search).toHaveBeenLastCalledWith({ q: '', status: 'NEW', from: '2026-12-20', page: 2 })
+  // Filled in, but not searched yet.
+  await userEvent.type(screen.getByLabelText('Tìm đơn'), '0900')
+  fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '19/12/2026' } })
+  await press('Tìm')
+  expect(screen.getByText('Ngày hợp lệ từ 20/12/2026')).toBeInTheDocument()
 
   const orders = [{ ...row, code: 'NEWCODE2' }, row]
   search.mockReturnValue({ body: { orders, total: 2, pages: 1 } })
@@ -101,7 +108,15 @@ test('gets new orders with the refresh button, and keeps the filters', async () 
   await press('Làm mới')
   expect(await screen.findByRole('row', { name: /NEWCODE2/ })).toBeInTheDocument()
   expect(await screen.findByRole('link', { name: 'Đơn hàng 2' })).toBeInTheDocument()
-  expect(search).toHaveBeenLastCalledWith({ q: '', status: 'NEW', page: 1 })
+  expect(search).toHaveBeenLastCalledWith({ q: '', page: 1 })
+  expect(screen.getByTestId('address')).toHaveTextContent(/^\/quan-ly\/don-hang$/)
+  for (const label of ['Tìm đơn', 'Trạng thái đơn', 'Từ ngày', 'Đến ngày']) expect(screen.getByLabelText(label)).toHaveValue('')
+  expect(screen.queryByText(/Ngày hợp lệ/)).not.toBeInTheDocument()
+
+  // Works again without any filter.
+  const before = search.mock.calls.length
+  await press('Làm mới')
+  await waitFor(() => expect(search.mock.calls.length).toBeGreaterThan(before))
 })
 
 test('searches and filters, but keeps the phone number out of the address', async () => {
@@ -122,15 +137,25 @@ test('searches and filters, but keeps the phone number out of the address', asyn
 test('searches by date, and refuses a first day after the last one', async () => {
   const search = vi.fn(() => ({ body: { orders: [row], total: 1, pages: 1 } }))
   open('/quan-ly/don-hang', { 'POST /admin/orders/search': search })
-  fireEvent.change(await screen.findByLabelText('Từ ngày'), { target: { value: '2026-12-20' } })
-  fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '2026-12-19' } })
+  fireEvent.change(await screen.findByLabelText('Từ ngày'), { target: { value: '20/12/2026' } })
+  fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '19/12/2026' } })
   await userEvent.click(screen.getByRole('button', { name: 'Tìm' }))
-  expect(screen.getByLabelText('Đến ngày')).toHaveAccessibleDescription('“Đến ngày” không được trước “Từ ngày”.')
+  expect(screen.getByLabelText('Đến ngày')).toHaveAccessibleDescription('Ngày hợp lệ từ 20/12/2026')
   expect(screen.getByLabelText('Đến ngày')).toHaveFocus()
+  expect(screen.getByLabelText('Từ ngày')).toBeValid()
+
+  // The message moves to the day that was entered last.
+  fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '21/12/2026' } })
+  expect(screen.queryByText(/Ngày hợp lệ/)).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Tìm' }))
+  expect(screen.getByLabelText('Từ ngày')).toHaveAccessibleDescription('Ngày hợp lệ đến 19/12/2026')
+  expect(screen.getByLabelText('Từ ngày')).toHaveFocus()
+  expect(screen.getByLabelText('Đến ngày')).toBeValid()
   expect(search).toHaveBeenCalledOnce()
 
   // The same day is fine.
-  fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '2026-12-20' } })
+  fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '20/12/2026' } })
+  fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '20/12/2026' } })
   await userEvent.click(screen.getByRole('button', { name: 'Tìm' }))
   const day = { from: '2026-12-20', to: '2026-12-20' }
   await waitFor(() => expect(search).toHaveBeenLastCalledWith({ q: '', ...day, page: 1 }))
@@ -143,6 +168,32 @@ test('searches by date, and refuses a first day after the last one', async () =>
   await waitFor(() => expect(search).toHaveBeenLastCalledWith({ q: '', page: 1 }))
   expect(screen.getByLabelText('Từ ngày')).toHaveValue('')
   expect(screen.queryByRole('link', { name: 'Bỏ lọc' })).not.toBeInTheDocument()
+})
+
+test('shows days as dd/mm/yyyy, typed or chosen in the calendar', async () => {
+  const search = vi.fn(() => ({ body: { orders: [row], total: 1, pages: 1 } }))
+  open('/quan-ly/don-hang?tu-ngay=2026-12-20', { 'POST /admin/orders/search': search })
+  expect(await screen.findByLabelText('Từ ngày')).toHaveValue('20/12/2026')
+  const to = screen.getByLabelText('Đến ngày')
+  await userEvent.type(to, '31/02/2027')
+  await press('Tìm')
+  expect(to).toHaveAccessibleDescription('Nhập ngày theo dạng dd/mm/yyyy.')
+  expect(search).toHaveBeenCalledOnce()
+
+  await userEvent.clear(to)
+  await userEvent.type(to, '21122026')
+  await userEvent.tab()
+  expect(to).toHaveValue('21/12/2026')
+
+  // jsdom has no calendar, so the test chooses the day itself.
+  const calendar = to.parentElement!.querySelector<HTMLInputElement>('[type=date]')!
+  calendar.showPicker = vi.fn()
+  await press('Mở lịch: Đến ngày')
+  expect(calendar.showPicker).toHaveBeenCalled()
+  fireEvent.change(calendar, { target: { value: '2026-12-25' } })
+  expect(to).toHaveValue('25/12/2026')
+  await press('Tìm')
+  await waitFor(() => expect(search).toHaveBeenLastCalledWith({ q: '', from: '2026-12-20', to: '2026-12-25', page: 1 }))
 })
 
 test('ignores days in the address that are not days', async () => {
