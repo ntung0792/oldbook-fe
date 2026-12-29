@@ -77,6 +77,27 @@ test('customer pages', async ({ page, browser }) => {
   await expectAccessible(page, 'lookup result')
 })
 
+test('the chat', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Sách đang bán' })).toBeVisible()
+  await page.getByRole('button', { name: 'Hỏi trợ lý AI' }).click()
+  await expectAccessible(page, 'chat')
+  await page.getByRole('button', { name: 'Đặt hàng như thế nào?' }).click()
+  await expect(page.getByRole('log').getByRole('link', { name: 'Nhà giả kim' })).toBeVisible()
+  await expectAccessible(page, 'chat with an answer')
+  for (const [status, code, message] of [
+    [503, 'CHAT_UNAVAILABLE', 'Trợ lý đang tạm nghỉ.'],
+    [429, 'TOO_MANY_ATTEMPTS', 'Bạn đã hỏi khá nhiều.'],
+    [400, 'INVALID_INPUT', 'Câu hỏi chưa phù hợp.'],
+  ] as const) {
+    await page.route('**/api/chat', (route) => route.fulfill({ status, json: { code, fields: [] } }))
+    await page.getByLabel('Câu hỏi', { exact: true }).fill('Còn gì nữa?')
+    await page.keyboard.press('Enter')
+    await expect(page.getByText(message)).toBeVisible()
+    await expectAccessible(page, `chat with the error ${code}`)
+  }
+})
+
 test('account pages', async ({ page, browser }) => {
   const owner = await (await browser.newContext()).newPage()
   const title = newTitle()

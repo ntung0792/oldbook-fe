@@ -12,10 +12,26 @@ services:
       MAIL_FROM: tiem@example.com
       MAIL_OWNER: chutiem@example.com
       STORE_URL: https://localhost:8443
+      # The chat asks the stand-in below instead of the real AI.
+      OPENAI_API_KEY: not-a-real-key
+      CHAT_URL: http://ai:8080/
 
   google-keys:
     image: oldbook-fe:e2e
     command: ["caddy", "respond", "--listen", ":8080", "--header", "Content-Type: application/json", "${GOOGLE_TEST_KEYS}"]
+    mem_limit: 64m
+
+  # Always gives the same answer, with the book "Nhà giả kim" from the sample data.
+  ai:
+    image: oldbook-fe:e2e
+    command:
+      - caddy
+      - respond
+      - --listen
+      - ":8080"
+      - --header
+      - "Content-Type: application/json"
+      - '{"status": "completed", "output": [{"type": "message", "content": [{"type": "output_text", "text": "{\"answer\": \"Bạn thử cuốn này nhé.\\n<b>Chúc bạn đọc vui!</b>\", \"bookIds\": [34]}"}]}], "usage": {"input_tokens": 1, "output_tokens": 1}}'
     mem_limit: 64m
 
   mailbox:
