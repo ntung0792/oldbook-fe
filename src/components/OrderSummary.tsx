@@ -9,10 +9,12 @@ type OrderSummaryProps = {
   subtotal: number
   /** Missing when the store has not set it yet. */
   deliveryFee?: number
+  /** The amount that made the delivery free. Missing when it was not the reason. */
+  freeDeliveryFrom?: number
 }
 
 /** The books of an order with all amounts. */
-export function OrderSummary({ books = [], subtotal, deliveryFee }: OrderSummaryProps) {
+export function OrderSummary({ books = [], subtotal, deliveryFee, freeDeliveryFrom }: OrderSummaryProps) {
   return (
     <table className="summary">
       <tbody>
@@ -35,7 +37,15 @@ export function OrderSummary({ books = [], subtotal, deliveryFee }: OrderSummary
         {deliveryFee !== undefined && (
           <>
             <tr>
-              <td>Phí giao hàng</td>
+              <td>
+                Phí giao hàng
+                {freeDeliveryFrom != null && (
+                  <>
+                    <br />
+                    <span className="muted small">Miễn phí ship cho đơn hàng từ {formatPrice(freeDeliveryFrom)}</span>
+                  </>
+                )}
+              </td>
               <td>{formatPrice(deliveryFee)}</td>
             </tr>
             <tr className="total">

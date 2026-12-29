@@ -142,7 +142,12 @@ function Checkout({ account }: { account?: Account }) {
         </form>
         <div className="panel">
           <h2>Đơn hàng</h2>
-          <OrderSummary books={books} subtotal={totalOf(books)} deliveryFee={checked.deliveryFee} />
+          <OrderSummary
+            books={books}
+            subtotal={totalOf(books)}
+            deliveryFee={checked.deliveryFee}
+            freeDeliveryFrom={checked.freeDeliveryFrom}
+          />
         </div>
       </div>
     </>

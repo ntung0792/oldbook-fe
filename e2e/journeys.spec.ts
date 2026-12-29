@@ -60,6 +60,32 @@ test('the owner sells a book', async ({ page: owner, browser }) => {
   await expect(customer.getByText('Còn 1 cuốn')).toBeVisible()
 })
 
+test('delivery is free from 500.000 ₫', async ({ page: owner, browser }) => {
+  const customer = await (await browser.newContext()).newPage()
+  const title = newTitle()
+  await signIn(owner)
+  await addBook(owner, title, 2, '250.000')
+
+  const phone = await goToReview(customer, title)
+  const fee = customer.getByRole('row', { name: /Phí giao hàng/ })
+  await expect(fee).toContainText('30.000')
+  await expect(customer.getByText(/Miễn phí ship/)).toBeHidden()
+
+  await customer.getByRole('link', { name: /^Giỏ hàng/ }).click()
+  await customer.getByRole('button', { name: 'Thêm một cuốn' }).click()
+  await expect(fee).toHaveText(/Miễn phí ship cho đơn hàng từ 500\.000\s₫\s*0\s₫/)
+  await customer.getByRole('link', { name: 'Tiến hành đặt hàng' }).click()
+  await customer.getByRole('button', { name: 'Đặt hàng' }).click()
+  await expect(customer.getByRole('heading', { name: 'Xem lại và đặt hàng' })).toBeVisible()
+  await expect(fee).toContainText('Miễn phí ship')
+  const code = await placeOrder(customer)
+  await expect(fee).toContainText('Miễn phí ship')
+  await lookUp(customer, code, phone)
+  await expect(fee).toContainText('Miễn phí ship')
+  await owner.goto(`/quan-ly/don-hang/${code}`)
+  await expect(owner.getByRole('row', { name: /Phí giao hàng/ })).toContainText('Miễn phí ship')
+})
+
 test('the owner deletes books, and their orders stay', async ({ page: owner, browser }) => {
   const customer = await (await browser.newContext()).newPage()
   const title = newTitle()

@@ -15,15 +15,20 @@ const books = {
 
 /** The number of copies that the store has, by book. */
 let stock: Record<number, number>
+/** The server delivers for free from this amount. */
+let freeFrom: number
 let store = { ...testStore, checkoutOpen: true, deliveryFee: 30000 as number | undefined, phone: '0900000000' }
 
 const checkCart = (body: unknown) => {
   const { items } = body as { items: { bookId: 1 | 2; quantity: number }[] }
+  const subtotal = items.reduce((sum, { bookId, quantity }) => sum + books[bookId].price * quantity, 0)
+  const free = subtotal >= freeFrom
   return {
     body: {
       items: items.map(({ bookId }) => ({ bookId, available: stock[bookId], book: books[bookId] })),
-      subtotal: 0,
-      deliveryFee: store.deliveryFee,
+      subtotal,
+      deliveryFee: free ? 0 : store.deliveryFee,
+      freeDeliveryFrom: free ? freeFrom : undefined,
       checkoutOpen: store.checkoutOpen,
       maxCopies: 10,
       tooManyCopies: false,
@@ -46,6 +51,7 @@ function open(path: string, answers: Parameters<typeof fakeServer>[0] = {}) {
 beforeEach(() => {
   removeFromCart(1, 2)
   stock = { 1: 1, 2: 3 }
+  freeFrom = 500000
   store = { ...testStore, checkoutOpen: true, deliveryFee: 30000, phone: '0900000000' }
 })
 
@@ -93,6 +99,30 @@ test('changes quantities and shows the total', async () => {
   expect(screen.getByText('Chỉ còn 1 cuốn')).toBeInTheDocument()
   expect(screen.getByText(/Sách trong giỏ chưa được giữ/)).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Tiến hành đặt hàng' })).toHaveAttribute('href', '/dat-hang')
+})
+
+test('explains free delivery from the first step to the last, and says nothing below the amount', async () => {
+  freeFrom = 170000
+  setQuantity(1, 'Nhà giả kim', 1)
+  setQuantity(2, 'Mắt biếc', 1)
+  const post = vi.fn(() => ({ status: 201, body: { code: 'X' } }))
+  open('/gio-hang', { 'POST /orders': post, 'GET /orders/X/confirmation': failure(404, 'NOT_FOUND') })
+  const message = 'Miễn phí ship cho đơn hàng từ 170.000 ₫'
+  const fee = () => screen.getByRole('row', { name: /Phí giao hàng/ })
+  const more = within(await screen.findByRole('group', { name: 'Số lượng Mắt biếc' }))
+  expect(fee()).toHaveTextContent('30.000 ₫')
+  expect(screen.queryByText(/Miễn phí ship/)).not.toBeInTheDocument()
+
+  await userEvent.click(more.getByRole('button', { name: 'Thêm một cuốn' }))
+  expect(await screen.findByText(message)).toBeInTheDocument()
+  expect(screen.getByRole('row', { name: /Tổng cộng/ })).toHaveTextContent('179.000 ₫')
+  await userEvent.click(screen.getByRole('link', { name: 'Tiến hành đặt hàng' }))
+  expect(await screen.findByText(message)).toBeInTheDocument()
+  await fillIn()
+  expect(await screen.findByRole('heading', { name: 'Xem lại và đặt hàng' })).toBeInTheDocument()
+  expect(fee()).toHaveTextContent(message)
+  await userEvent.click(button('Đặt hàng'))
+  await waitFor(() => expect(post).toHaveBeenCalledWith(expect.objectContaining({ deliveryFee: 0 })))
 })
 
 test('asks to remove a sold book before checkout', async () => {
@@ -286,6 +316,21 @@ test('asks to review a changed price and fee before ordering again', async () =>
   await userEvent.click(button('Đồng ý giá mới và đặt hàng'))
   await waitFor(() => expect(accepted).toHaveBeenCalled())
   expect(accepted.mock.calls[0]).toMatchObject([{ deliveryFee: 35000, items: [{ price: 60000 }, { price: 62000 }] }])
+})
+
+test('removes the message when a new price ends the free delivery', async () => {
+  freeFrom = 100000
+  await review({
+    'POST /orders': {
+      status: 409,
+      body: { code: 'PRICE_CHANGED', fields: [], details: { prices: [{ bookId: 1, price: 30000 }], deliveryFee: 30000 } },
+    },
+  })
+  expect(screen.getByText('Miễn phí ship cho đơn hàng từ 100.000 ₫')).toBeInTheDocument()
+  await userEvent.click(button('Đặt hàng'))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Phí giao hàng đổi từ 0 ₫ thành 30.000 ₫')
+  expect(screen.queryByText(/Miễn phí ship/)).not.toBeInTheDocument()
+  expect(screen.getByRole('row', { name: /Tổng cộng/ })).toHaveTextContent('122.000 ₫')
 })
 
 test('names a book that was just sold, and keeps the delivery details', async () => {

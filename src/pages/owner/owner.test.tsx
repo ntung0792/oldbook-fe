@@ -114,6 +114,23 @@ test('saves the bank details and updates the store name everywhere', async () =>
   expect(fee).toHaveAccessibleDescription('Chỉ áp dụng cho đơn đặt sau khi lưu.')
 })
 
+test('changes the amount for free delivery, and turns it off', async () => {
+  const put = vi.fn(() => ({ body: filledSettings }))
+  const settings = { ...filledSettings, freeDeliveryFrom: 500000 }
+  fakeServer({ ...signedIn, 'GET /admin/settings': { body: settings }, 'PUT /admin/settings': put })
+  open()
+  const amount = await screen.findByLabelText(/Miễn phí giao hàng cho đơn từ/)
+  expect(amount).toHaveValue('500.000')
+  const save = () => userEvent.click(screen.getByRole('button', { name: 'Lưu cài đặt' }))
+  await userEvent.clear(amount)
+  await userEvent.type(amount, '300.000')
+  await save()
+  await waitFor(() => expect(put).toHaveBeenLastCalledWith(expect.objectContaining({ freeDeliveryFrom: 300000 })))
+  await userEvent.clear(amount)
+  await save()
+  await waitFor(() => expect(put).toHaveBeenLastCalledWith(expect.objectContaining({ freeDeliveryFrom: 0 })))
+})
+
 test('adds, replaces and removes the QR code of the bank account', async () => {
   const cutOut = vi.mocked(cutOutQrCode)
   const put = vi.fn(() => ({ body: filledSettings }))

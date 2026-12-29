@@ -40,7 +40,12 @@ export function ConfirmationPage() {
         <HowToPay order={order} />
         <section className="box">
           <h2>Sách đã đặt</h2>
-          <OrderSummary books={order.items} subtotal={order.subtotal} deliveryFee={order.deliveryFee} />
+          <OrderSummary
+            books={order.items}
+            subtotal={order.subtotal}
+            deliveryFee={order.deliveryFee}
+            freeDeliveryFrom={order.freeDeliveryFrom}
+          />
         </section>
       </div>
       <Link className="button outline phone-wide" to="/">
