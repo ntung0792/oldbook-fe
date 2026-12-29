@@ -1,11 +1,12 @@
 import { useState, type SubmitEvent } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router'
+import { Link, useLocation, useOutletContext, useSearchParams } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { SelectField, TextField } from '../../components/Field.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { Message } from '../../components/Message.tsx'
 import { Pages, usePage } from '../../components/Pages.tsx'
 import { OrderStatusLabel, PaymentStatusLabel } from '../../components/Status.tsx'
-import { formatDateTime, formatPhone, formatPrice } from '../../lib/format.ts'
+import { formatDateTime, formatPhone, formatPrice, formatTime } from '../../lib/format.ts'
 import { orderStatuses, paymentStatuses } from '../../lib/labels.ts'
 import { errorMessage } from '../../lib/messages.ts'
 import { useApi } from '../../lib/useApi.ts'
@@ -27,7 +28,14 @@ export function OrdersPage() {
   const to = day(params.get('den-ngay'))
   const [wrongDates, setWrongDates] = useState(false)
   const filters = { q: search, status, paymentStatus, from, to }
-  const { data, error } = useApi<OrderList>('/admin/orders/search', { ...filters, page: usePage() })
+  const { data, error, loadedAt, reload } = useApi<OrderList>('/admin/orders/search', { ...filters, page: usePage() })
+
+  // Also updates the number of new orders in the menu.
+  const { onOrderChanged } = useOutletContext<{ onOrderChanged: () => void }>()
+  function refresh() {
+    reload()
+    onOrderChanged()
+  }
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -51,7 +59,16 @@ export function OrdersPage() {
   const filtered = Object.values(filters).some(Boolean)
   return (
     <>
-      <h1>Đơn hàng</h1>
+      <div className="row between">
+        <h1>Đơn hàng</h1>
+        <div className="row">
+          {data && loadedAt && <output className="muted small">Cập nhật lúc {formatTime(loadedAt)}</output>}
+          <button className="button outline small" onClick={refresh}>
+            <Icon name="refresh" />
+            Làm mới
+          </button>
+        </div>
+      </div>
       <search>
         <form className="order-filters" onSubmit={onSubmit}>
           <TextField
@@ -68,20 +85,22 @@ export function OrdersPage() {
           />
           <FilterField label="Trạng thái đơn" name="trang-thai" value={status} options={orderStatuses} />
           <FilterField label="Thanh toán" name="thanh-toan" value={paymentStatus} options={paymentStatuses} />
-          {/* The browser shows its own calendar. */}
-          <TextField key={`from ${from}`} label="Từ ngày" name="tu-ngay" type="date" max={LAST_DAY} defaultValue={from} />
-          <TextField
-            key={`to ${to}`}
-            label="Đến ngày"
-            name="den-ngay"
-            type="date"
-            max={LAST_DAY}
-            defaultValue={to}
-            error={wrongDates ? '“Đến ngày” không được trước “Từ ngày”.' : undefined}
-          />
-          <div className="row">
-            <button className="button">Tìm</button>
-            {filtered && <Link to="/quan-ly/don-hang">Bỏ lọc</Link>}
+          <div className="dates">
+            {/* The browser shows its own calendar. */}
+            <TextField key={`from ${from}`} label="Từ ngày" name="tu-ngay" type="date" max={LAST_DAY} defaultValue={from} />
+            <TextField
+              key={`to ${to}`}
+              label="Đến ngày"
+              name="den-ngay"
+              type="date"
+              max={LAST_DAY}
+              defaultValue={to}
+              error={wrongDates ? '“Đến ngày” không được trước “Từ ngày”.' : undefined}
+            />
+            <div className="row">
+              <button className="button">Tìm</button>
+              {filtered && <Link to="/quan-ly/don-hang">Bỏ lọc</Link>}
+            </div>
           </div>
         </form>
       </search>

@@ -86,6 +86,24 @@ test('opens the order list first and marks a late transfer', async () => {
   expect(screen.getByRole('link', { name: 'Đơn hàng 3' })).toBeInTheDocument()
 })
 
+test('gets new orders with the refresh button, and keeps the filters', async () => {
+  const search = vi.fn(() => ({ body: { orders: [row], total: 1, pages: 1 } }))
+  const server = open('/quan-ly/don-hang?trang-thai=NEW', {
+    'GET /admin/orders/new-count': { body: { count: 1 } },
+    'POST /admin/orders/search': search,
+  })
+  expect(await screen.findByRole('row', { name: /7KQ4M9XT/ })).toBeInTheDocument()
+  expect(screen.getByText(/^Cập nhật lúc \d\d:\d\d:\d\d$/)).toBeInTheDocument()
+
+  const orders = [{ ...row, code: 'NEWCODE2' }, row]
+  search.mockReturnValue({ body: { orders, total: 2, pages: 1 } })
+  server['GET /admin/orders/new-count'] = { body: { count: 2 } }
+  await press('Làm mới')
+  expect(await screen.findByRole('row', { name: /NEWCODE2/ })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'Đơn hàng 2' })).toBeInTheDocument()
+  expect(search).toHaveBeenLastCalledWith({ q: '', status: 'NEW', page: 1 })
+})
+
 test('searches and filters, but keeps the phone number out of the address', async () => {
   const search = vi.fn(() => ({ body: { orders: [row], total: 21, pages: 2 } }))
   open('/quan-ly/don-hang', { 'POST /admin/orders/search': search })

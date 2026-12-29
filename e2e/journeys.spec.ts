@@ -25,6 +25,9 @@ test('the owner sells a book', async ({ page: owner, browser }) => {
   const title = newTitle()
   await signIn(owner)
   await addBook(owner, title, 2)
+  // The list stays open while the customer orders.
+  await owner.goto('/quan-ly/don-hang')
+  await expect(owner.getByText('Cập nhật lúc')).toBeVisible()
 
   const phone = await goToReview(customer, title, 'mau@example.com')
   await expect(customer.getByText('mau@example.com')).toBeVisible()
@@ -35,7 +38,8 @@ test('the owner sells a book', async ({ page: owner, browser }) => {
   await expect(customer.locator('[aria-current=step]')).toHaveText('Chờ xác nhận')
   await expect(customer.getByText('Nguyễn Thị Mẫu')).toBeHidden()
 
-  await owner.goto('/quan-ly/don-hang')
+  await expect(owner.getByRole('link', { name: code })).toBeHidden()
+  await owner.getByRole('button', { name: 'Làm mới' }).click()
   await owner.getByRole('link', { name: code }).click()
   await expect(owner.getByRole('heading', { name: code })).toBeVisible()
   await expect(owner.getByText('Nguyễn Thị Mẫu')).toBeVisible()
