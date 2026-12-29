@@ -313,10 +313,28 @@ test('warns about the refund when a paid order is cancelled', async () => {
   const dialog = screen.getByRole('dialog', { name: `Hủy đơn ${order.code}?` })
   expect(dialog).toHaveTextContent('3 cuốn sách sẽ trở lại kho. Không thể hoàn tác.')
   expect(dialog).toHaveTextContent('Khách đã thanh toán 141.000 ₫.')
-  expect(button('Giữ đơn')).toHaveFocus()
+  expect(screen.getByLabelText('Lý do hủy')).toHaveFocus()
+  await userEvent.type(screen.getByLabelText('Lý do hủy'), 'Hết sách')
   await inDialog('Hủy đơn')
   expect(await screen.findByText(/Sách đã trở lại kho/)).toBeInTheDocument()
-  expect(put).toHaveBeenCalledWith({ version: 3, status: 'CANCELLED' })
+  expect(put).toHaveBeenCalledWith({ version: 3, status: 'CANCELLED', cancelReason: 'Hết sách' })
+})
+
+test('needs a reason to cancel', async () => {
+  const put = vi.fn(() => ({ body: { ...order, status: 'CANCELLED', version: 4, cancelReason: 'Sách bị hỏng khi đóng gói' } }))
+  await openOrder({}, { [`PUT ${ORDER}/status`]: put })
+  await press('Hủy đơn')
+  const reason = screen.getByLabelText('Lý do hủy')
+  await userEvent.type(reason, '   ')
+  await inDialog('Hủy đơn')
+  expect(await screen.findByText('Nhập lý do hủy đơn.')).toBeInTheDocument()
+  expect(reason).toHaveFocus()
+  expect(put).not.toHaveBeenCalled()
+  await userEvent.type(reason, 'Sách bị hỏng khi đóng gói')
+  await inDialog('Hủy đơn')
+  await screen.findByRole('heading', { name: 'Đơn đã hủy' })
+  expect(put).toHaveBeenCalledWith({ version: 3, status: 'CANCELLED', cancelReason: 'Sách bị hỏng khi đóng gói' })
+  expect(screen.getByText(/Sách bị hỏng khi đóng gói/)).toBeInTheDocument()
 })
 
 test('lets the owner keep the copies of a failed delivery out of stock', async () => {
@@ -327,10 +345,16 @@ test('lets the owner keep the copies of a failed delivery out of stock', async (
   const dialog = screen.getByRole('dialog', { name: 'Giao không thành công?' })
   expect(dialog).not.toHaveTextContent('hoàn tiền')
   expect(screen.getByLabelText('Đã nhận lại đủ, đưa trở lại kho')).toBeChecked()
+  await userEvent.type(screen.getByLabelText('Lý do hủy'), 'Khách không nhận hàng')
   await userEvent.click(screen.getByLabelText('Không đưa trở lại kho'))
   await inDialog('Hủy đơn')
   await screen.findByRole('heading', { name: 'Đơn đã hủy' })
-  expect(put).toHaveBeenCalledWith({ version: 3, status: 'CANCELLED', returnToStock: false })
+  expect(put).toHaveBeenCalledWith({
+    version: 3,
+    status: 'CANCELLED',
+    returnToStock: false,
+    cancelReason: 'Khách không nhận hàng',
+  })
   // The server does not say what the owner chose, so the page must not promise anything.
   expect(screen.queryByText(/Sách đã trở lại kho/)).not.toBeInTheDocument()
 })
@@ -338,6 +362,7 @@ test('lets the owner keep the copies of a failed delivery out of stock', async (
 test('keeps the dialog open when the server cannot be reached', async () => {
   await openOrder(cash, { [`PUT ${ORDER}/status`]: failure(500, 'INTERNAL_ERROR') })
   await press('Hủy đơn')
+  await userEvent.type(screen.getByLabelText('Lý do hủy'), 'Hết sách')
   await inDialog('Hủy đơn')
   expect(await within(screen.getByRole('dialog')).findByRole('alert')).toHaveTextContent('Có lỗi xảy ra.')
 })
