@@ -16,6 +16,12 @@ services:
       OPENAI_API_KEY: not-a-real-key
       CHAT_URL: http://ai:8080/
 
+  # Books and orders of the tests are only in memory, so no test leaves a database behind.
+  db:
+    volumes: !reset []
+    tmpfs: /var/lib/postgresql
+    mem_limit: 1000m
+
   google-keys:
     image: oldbook-fe:e2e
     command: ["caddy", "respond", "--listen", ":8080", "--header", "Content-Type: application/json", "${GOOGLE_TEST_KEYS}"]
@@ -38,3 +44,11 @@ services:
     image: axllent/mailpit:v1.35.1
     ports: ["127.0.0.1:8089:8025"]
     mem_limit: 64m
+
+volumes:
+  photos:
+    name: oldbook-e2e-photos-in-memory
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: uid=10001

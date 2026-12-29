@@ -41,11 +41,12 @@ run the script in Git Bash.
 npx playwright install    # once, downloads the browsers
 sh e2e/start.sh           # builds and starts the store, and fills it with sample books
 npm run e2e
-docker compose -p oldbook-e2e down -v    # removes the store and its data
+sh e2e/stop.sh            # removes the store: containers, network and images
 ```
 
-Run `start.sh` again after changing the website or the server. It starts with a new, empty store each time. `npm run e2e` also signs out the owner everywhere, so it does
-that in a test of its own, after the others.
+Run `start.sh` again after changing the website or the server. It starts with a new, empty store each time. The
+data of the tests is only in memory. Run `stop.sh` when you are finished, so nothing stays in Docker. `npm run e2e` also
+signs out the owner everywhere, so it does that in a test of its own, after the others.
 
 ### Page speed
 
