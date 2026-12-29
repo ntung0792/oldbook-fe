@@ -226,13 +226,33 @@ function Failure({ error, onRetry }: { error: unknown; onRetry: () => void }) {
       </Message>
     )
   }
+  const offline = error instanceof ApiError && error.code === 'NETWORK'
   return (
     <>
-      <Message kind="error">{errorMessage(error)}</Message>
+      <Message kind="error">{offline ? errorMessage(error) : <ChatProblem />}</Message>
       <button className="button outline small" onClick={onRetry}>
         Thử lại
       </button>
     </>
+  )
+}
+
+function ChatProblem() {
+  const { phone } = useStore()
+  if (!phone) return 'Hệ thống chat đang gặp sự cố. Vui lòng thử lại sau.'
+  return (
+    <>
+      Hệ thống chat đang gặp sự cố. Vui lòng liên hệ <PhoneLink phone={phone} /> để được tư vấn.
+    </>
+  )
+}
+
+/** The owner can write the number with spaces. */
+function PhoneLink({ phone }: { phone: string }) {
+  return (
+    <a className="phone" href={`tel:${phone.replaceAll(' ', '')}`}>
+      {formatPhone(phone)}
+    </a>
   )
 }
 
@@ -242,8 +262,7 @@ function ContactNote() {
   if (!phone) return null
   return (
     <p className="contact">
-      Chưa hài lòng với câu trả lời hoặc cần tư vấn thêm? Gọi{' '}
-      <a href={`tel:${phone.replaceAll(' ', '')}`}>{formatPhone(phone)}</a>.
+      Chưa hài lòng với câu trả lời hoặc cần tư vấn thêm? Gọi <PhoneLink phone={phone} />.
       <br />
       Bạn có thể tìm và liên hệ cửa hàng trên Zalo bằng số điện thoại này.
     </p>
