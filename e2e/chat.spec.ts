@@ -27,6 +27,7 @@ test('a visitor asks the AI assistant and opens the suggested book', async ({ pa
 
   await book.click()
   await expect(page.getByRole('heading', { name: 'Nhà giả kim', level: 1 })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Quay lại' })).toHaveAttribute('href', '/')
   // The window makes place for the book on a phone, and stays beside it on a computer.
   await expect(chat(page)).toBeVisible({ visible: page.viewportSize()!.width > 760 })
 
