@@ -85,7 +85,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .to-top:hover { background: var(--dark-brown); }
   .chat-button:hover { filter: brightness(.85); }
   /* The tooltip shows the name that screen readers read. */
-  .chat-button:hover::after { content: attr(aria-label); position: absolute; right: calc(100% + 10px); padding: 6px 12px; border-radius: 6px; background: var(--dark-brown); font-size: 15px; white-space: nowrap; pointer-events: none; }
+  .chat-button:hover::after, .button.refresh:hover::after { content: attr(aria-label); position: absolute; padding: 6px 12px; border-radius: 6px; background: var(--dark-brown); font-size: 15px; white-space: nowrap; pointer-events: none; }
+  .chat-button:hover::after { right: calc(100% + 10px); }
+  .button.refresh:hover::after { bottom: calc(100% + 8px); color: #fff; }
 }
 
 /* The chat with the AI assistant */
@@ -258,6 +260,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .order-filters .dates { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; align-items: start; }
 /* Fits dd/mm/yyyy and the calendar button. */
 .order-filters .dates .field { width: 164px; }
+.button.refresh { position: relative; width: 46px; padding: 0; }
 .order-link { font-weight: 600; }
 .table .highlight td { background: #fff8dc; }
 .outdated { margin-bottom: 16px; }
