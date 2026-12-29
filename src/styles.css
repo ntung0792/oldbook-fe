@@ -147,7 +147,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .card-price { margin: 4px 0; font-size: 18px; font-weight: 800; }
 
 /* Book page */
-.back-to-results { margin-bottom: 18px; }
+.back-to-list { margin-bottom: 18px; }
+.back-to-list .link { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; text-decoration: none; }
 .book-page { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 48px; }
 .book-page > .stack { gap: 20px; }
 .book-page h2 { margin-bottom: 6px; }

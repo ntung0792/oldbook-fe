@@ -27,16 +27,25 @@ export function BookPage() {
   if (error !== undefined) return <Message kind="error">{errorMessage(error)}</Message>
   if (!book) return null
 
+  const back = (
+    <>
+      <Icon name="back" /> Quay lại
+    </>
+  )
   return (
     <>
-      {/* Really goes back, so the list has the same search, page and position. */}
-      {state?.fromCatalogue && (
-        <p className="small back-to-results">
+      <p className="back-to-list">
+        {/* From the list it really goes back, so the list has the same search, page and position. */}
+        {state?.fromCatalogue ? (
           <button className="link" onClick={() => navigate(-1)}>
-            ‹ Quay lại kết quả
+            {back}
           </button>
-        </p>
-      )}
+        ) : (
+          <Link className="link" to="/">
+            {back}
+          </Link>
+        )}
+      </p>
       <article className="book-page">
         <Photos photos={book.photos} title={book.title} />
         <div className="stack">

@@ -166,7 +166,7 @@ test('returns from a book to the same results and position', async () => {
   await screen.findByRole('heading', { name: 'Mắt biếc' })
   expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
 
-  await userEvent.click(screen.getByRole('button', { name: '‹ Quay lại kết quả' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Quay lại' }))
   expect(await screen.findByRole('heading', { name: 'Kết quả cho “anh”' })).toBeInTheDocument()
   expect(await screen.findByRole('link', { name: '2' })).toHaveAttribute('aria-current', 'page')
   expect(scrollTo).toHaveBeenLastCalledWith(0, 640)
@@ -178,8 +178,8 @@ test('shows a book with all its photos', async () => {
   expect(screen.getByText('Còn 2 cuốn')).toBeInTheDocument()
   expect(screen.getByText('Gáy sờn.')).toBeInTheDocument()
   expect(screen.queryByText('Nhà xuất bản')).not.toBeInTheDocument()
-  // Opened directly, so there are no results to go back to.
-  expect(screen.queryByRole('button', { name: /Quay lại/ })).not.toBeInTheDocument()
+  // Opened directly, so there is no list to go back to.
+  expect(screen.getByRole('link', { name: 'Quay lại' })).toHaveAttribute('href', '/')
   await userEvent.click(screen.getByRole('button', { name: 'Xem ảnh 2' }))
   expect(screen.getByRole('img', { name: 'Mắt biếc, ảnh 2' })).toHaveAttribute('src', '/photos/b-1600.jpg')
 })
