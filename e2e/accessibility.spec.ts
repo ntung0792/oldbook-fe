@@ -80,7 +80,7 @@ test('customer pages', async ({ page, browser }) => {
 test('the chat', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Sách đang bán' })).toBeVisible()
-  await page.getByRole('button', { name: 'Hỏi trợ lý AI' }).click()
+  await page.getByRole('button', { name: 'Chat với trợ lý AI' }).click()
   await expectAccessible(page, 'chat')
   await page.getByRole('button', { name: 'Đặt hàng như thế nào?' }).click()
   await expect(page.getByRole('log').getByRole('link', { name: 'Nhà giả kim' })).toBeVisible()
