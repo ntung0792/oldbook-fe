@@ -22,5 +22,9 @@ export const formatDateTime = (iso: string) => dateTime.format(new Date(iso)).re
 /** An ISO time becomes "27/12/2026" in Vietnam time. */
 export const formatDate = (iso: string) => formatDateTime(iso).slice(0, 10)
 
+/** The time of day in Vietnam, with seconds: "11:20:05". */
+export const formatTime = (time: Date) =>
+  time.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+
 /** "0900000123" becomes "0900 000 123". */
 export const formatPhone = (phone: string) => phone.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3')

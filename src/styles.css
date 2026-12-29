@@ -254,7 +254,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .settings form { gap: 22px; }
 .order-filters { display: grid; grid-template-columns: minmax(0, 1.6fr) 1fr 1fr; gap: 12px; margin: 20px 0 12px; }
 /* In line with the fields beside it, below their labels. */
-.order-filters .row { align-self: start; margin-top: 29px; }
+.order-filters .row { margin-top: 29px; }
+.order-filters .dates { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; align-items: start; }
+/* Fits dd/mm/yyyy and the calendar button of the browser. */
+.order-filters .dates .field { width: 160px; }
 .order-link { font-weight: 600; }
 .table .highlight td { background: #fff8dc; }
 .outdated { margin-bottom: 16px; }
@@ -469,8 +472,8 @@ legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
   .owner-header a { flex: none; gap: 4px; min-height: 44px; padding: 0 clamp(5px, 1.6vw, 9px); border-radius: 6px 6px 0 0; font-size: clamp(13px, 3.7vw, 14px); white-space: nowrap; }
   .owner-main { padding: 22px 16px 40px; }
   .order-filters { grid-template-columns: 1fr 1fr; }
-  .order-filters .field:first-child, .order-filters .row { grid-column: 1 / -1; }
-  .order-filters .row { margin-top: 0; }
+  .order-filters > .field:first-child { grid-column: 1 / -1; }
+  .order-filters .row { width: 100%; margin-top: 0; }
   .my-orders li { grid-template-columns: minmax(0, 1fr) auto; }
   .my-orders .states { flex-direction: row; grid-column: 1 / -1; gap: 12px; align-items: center; }
   .my-orders.loading li > i { width: 74px; }
