@@ -8,6 +8,7 @@ export type ErrorDetails = {
   books?: { bookId: number; available: number }[]
   prices?: { bookId: number; price: number }[]
   deliveryFee?: number
+  freeDeliveryFrom?: number
   order?: components['schemas']['OwnerOrder']
 }
 

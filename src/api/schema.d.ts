@@ -861,6 +861,8 @@ export interface components {
             email?: string;
             /** Format: int32 */
             deliveryFee?: number;
+            /** Format: int32 */
+            freeDeliveryFrom?: number;
             bank?: components["schemas"]["BankDetails"];
             policies?: string;
         };
@@ -871,6 +873,8 @@ export interface components {
             email?: string;
             /** Format: int32 */
             deliveryFee?: number;
+            /** Format: int32 */
+            freeDeliveryFrom?: number;
             bank: components["schemas"]["BankDetails"];
             policies?: string;
         };
@@ -929,6 +933,8 @@ export interface components {
             subtotal: number;
             /** Format: int32 */
             deliveryFee: number;
+            /** Format: int32 */
+            freeDeliveryFrom?: number;
             /** Format: int32 */
             total: number;
             recipientName: string;
@@ -1053,6 +1059,8 @@ export interface components {
             /** Format: int32 */
             deliveryFee: number;
             /** Format: int32 */
+            freeDeliveryFrom?: number;
+            /** Format: int32 */
             total: number;
             recipientName: string;
             phone: string;
@@ -1134,6 +1142,8 @@ export interface components {
             subtotal: number;
             /** Format: int32 */
             deliveryFee?: number;
+            /** Format: int32 */
+            freeDeliveryFrom?: number;
             checkoutOpen: boolean;
             /** Format: int32 */
             maxCopies: number;
@@ -1276,6 +1286,8 @@ export interface components {
             /** Format: int32 */
             deliveryFee: number;
             /** Format: int32 */
+            freeDeliveryFrom?: number;
+            /** Format: int32 */
             total: number;
             /** @enum {string} */
             paymentMethod: "CASH_ON_DELIVERY" | "BANK_TRANSFER";
@@ -1318,6 +1330,8 @@ export interface components {
             subtotal: number;
             /** Format: int32 */
             deliveryFee: number;
+            /** Format: int32 */
+            freeDeliveryFrom?: number;
             /** Format: int32 */
             total: number;
             recipientName: string;

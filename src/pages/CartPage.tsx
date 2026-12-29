@@ -41,7 +41,7 @@ export function CartPage() {
           ))}
         </ul>
         <div className="panel stack">
-          <OrderSummary subtotal={subtotal} deliveryFee={checked.deliveryFee} />
+          <OrderSummary subtotal={subtotal} deliveryFee={checked.deliveryFee} freeDeliveryFrom={checked.freeDeliveryFrom} />
           {needsChange(lines, checked.maxCopies) ? (
             <>
               <button className="button wide" disabled>

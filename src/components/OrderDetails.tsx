@@ -80,7 +80,12 @@ export function OrderDetails({ order, hidden = false, headingRef }: OrderDetails
       <div className="two-columns">
         <section className="box">
           <h2>Sách đã đặt</h2>
-          <OrderSummary books={order.items} subtotal={order.subtotal} deliveryFee={order.deliveryFee} />
+          <OrderSummary
+            books={order.items}
+            subtotal={order.subtotal}
+            deliveryFee={order.deliveryFee}
+            freeDeliveryFrom={order.freeDeliveryFrom}
+          />
         </section>
         <section className="box">
           <h2>Nhận hàng</h2>

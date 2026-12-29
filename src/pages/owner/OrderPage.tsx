@@ -109,7 +109,12 @@ function OrderView({ loaded }: { loaded: OwnerOrder }) {
         <div className="order-main">
           <section className="box">
             <h2>Sách trong đơn</h2>
-            <OrderSummary books={order.items} subtotal={order.subtotal} deliveryFee={order.deliveryFee} />
+            <OrderSummary
+              books={order.items}
+              subtotal={order.subtotal}
+              deliveryFee={order.deliveryFee}
+              freeDeliveryFrom={order.freeDeliveryFrom}
+            />
             {correctable && <p className="muted small change-books">Muốn đổi sách: hủy đơn này và nhờ khách đặt lại.</p>}
           </section>
           <DeliveryBox order={order} correctable={correctable} save={save} />

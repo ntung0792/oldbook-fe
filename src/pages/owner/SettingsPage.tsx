@@ -39,6 +39,8 @@ function StoreForm({ loaded }: { loaded: Settings }) {
       phone: values.get('phone'),
       email: values.get('email'),
       deliveryFee: readAmount(values, 'deliveryFee'),
+      // 0 turns it off.
+      freeDeliveryFrom: readAmount(values, 'freeDeliveryFrom') ?? 0,
       policies: values.get('policies'),
       bank: {
         bankName: values.get('bankName'),
@@ -100,6 +102,18 @@ function StoreForm({ loaded }: { loaded: Settings }) {
           error={fieldMessage(error, 'deliveryFee', {
             INVALID: 'Nhập số tiền, ví dụ 30.000.',
             RANGE: 'Phí giao hàng tối đa là 10.000.000 ₫.',
+          })}
+        />
+        <TextField
+          label="Miễn phí giao hàng cho đơn từ (₫)"
+          name="freeDeliveryFrom"
+          inputMode="numeric"
+          optional
+          defaultValue={loaded.freeDeliveryFrom == null ? '' : formatNumber(loaded.freeDeliveryFrom)}
+          hint="Tính theo tiền sách, chưa gồm phí giao hàng. Để trống nếu không miễn phí."
+          error={fieldMessage(error, 'freeDeliveryFrom', {
+            INVALID: 'Nhập số tiền, ví dụ 500.000.',
+            RANGE: 'Số tiền tối đa là 100.000.000 ₫.',
           })}
         />
       </section>

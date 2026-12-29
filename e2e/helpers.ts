@@ -46,7 +46,7 @@ export const choosePicture = (page: Page, file: string | typeof PHOTO) =>
   page.locator('form input[type=file]').setInputFiles(file)
 
 /** Adds a book with the form, as the owner does. */
-export async function addBook(page: Page, title: string, quantity: number) {
+export async function addBook(page: Page, title: string, quantity: number, price = '45.000') {
   await page.goto('/quan-ly/sach/them')
   await page.getByLabel('Thêm ảnh').setInputFiles(PHOTO)
   await expect(page.getByAltText('Ảnh 1')).toBeVisible()
@@ -54,7 +54,7 @@ export async function addBook(page: Page, title: string, quantity: number) {
   await page.getByLabel('Tác giả').fill('Tác giả mẫu')
   await page.getByLabel('Danh mục').selectOption('Thiếu nhi')
   await page.getByRole('radio', { name: /^Tốt/ }).check()
-  await page.getByLabel('Giá bán (₫)').fill('45.000')
+  await page.getByLabel('Giá bán (₫)').fill(price)
   await page.getByLabel('Số lượng còn bán').fill(String(quantity))
   await page.getByRole('button', { name: 'Lưu sách' }).click()
   await expect(page.getByRole('heading', { name: 'Sách', level: 1, exact: true })).toBeVisible()

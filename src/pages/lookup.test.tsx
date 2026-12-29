@@ -65,6 +65,12 @@ async function lookUp() {
   await enterPhone()
 }
 
+test('shows why the delivery was free', async () => {
+  open({ 'POST /orders/lookup': { body: { ...order, subtotal: 550000, deliveryFee: 0, freeDeliveryFrom: 500000, total: 550000 } } })
+  await lookUp()
+  expect(await screen.findByText('Miễn phí ship cho đơn hàng từ 500.000 ₫')).toBeInTheDocument()
+})
+
 test('shows an unpaid order without putting its code or phone number in the address', async () => {
   const lookup = vi.fn(() => ({ body: order }))
   open({ 'POST /orders/lookup': lookup })

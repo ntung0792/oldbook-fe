@@ -37,7 +37,11 @@ export function ReviewPage() {
       cart={cart}
       delivery={delivery}
       lines={lines}
-      firstOffer={{ books: orderedBooks(lines), deliveryFee: checked.deliveryFee }}
+      firstOffer={{
+        books: orderedBooks(lines),
+        deliveryFee: checked.deliveryFee,
+        freeDeliveryFrom: checked.freeDeliveryFrom,
+      }}
     />
   )
 }
@@ -172,7 +176,12 @@ function Review({ cart, delivery, lines, firstOffer }: ReviewProps) {
         </div>
         <form className="panel stack" onSubmit={onSubmit}>
           <h2>Đơn hàng</h2>
-          <OrderSummary books={offer.books} subtotal={totalOf(offer.books)} deliveryFee={offer.deliveryFee} />
+          <OrderSummary
+            books={offer.books}
+            subtotal={totalOf(offer.books)}
+            deliveryFee={offer.deliveryFee}
+            freeDeliveryFrom={offer.freeDeliveryFrom}
+          />
           <button className="button wide" disabled={ended}>
             {changes.length > 0 ? 'Đồng ý giá mới và đặt hàng' : 'Đặt hàng'}
           </button>
