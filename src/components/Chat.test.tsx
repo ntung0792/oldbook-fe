@@ -39,7 +39,7 @@ function page(store: Partial<Store> = {}) {
   )
 }
 
-const openButton = () => screen.getByRole('button', { name: 'Hỏi trợ lý AI' })
+const openButton = () => screen.getByRole('button', { name: 'Chat với trợ lý AI' })
 const field = () => screen.getByRole('textbox', { name: 'Câu hỏi' })
 const talk = () => screen.getByRole('log')
 const ask = (text: string) => userEvent.type(field(), `${text}{Enter}`)
@@ -53,7 +53,7 @@ function later() {
 
 test('has no chat button when the chat is off', () => {
   page({ chatOn: false })
-  expect(screen.queryByRole('button', { name: 'Hỏi trợ lý AI' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Chat với trợ lý AI' })).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Lên đầu trang' })).toBeInTheDocument()
 })
 
