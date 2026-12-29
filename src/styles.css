@@ -124,7 +124,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .chat form .input { flex: 1; height: 46px; resize: none; font-size: 16px; }
 .chat .field-error { padding: 0 16px 8px; }
 .chat .contact { padding: 0 16px 12px; color: var(--muted); font-size: 14px; line-height: 1.45; }
-.contact a { font-weight: 600; white-space: nowrap; }
+.chat .phone { font-weight: 600; white-space: nowrap; }
 /* Only for screen readers. */
 .only-heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 

@@ -169,8 +169,10 @@ test('explains every error, and asks again', async () => {
   page({ phone: '0900 000 000' })
   await userEvent.click(openButton())
   await ask('Có sách gì?')
-  expect(await screen.findByRole('alert')).toHaveTextContent('Trợ lý đang tạm nghỉ.')
-  expect(screen.getByRole('link', { name: '0900 000 000' })).toHaveAttribute('href', 'tel:0900000000')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Hệ thống chat đang gặp sự cố. Vui lòng liên hệ 0900 000 000 để được tư vấn.')
+  // In the message and in the contact note.
+  const phones = screen.getAllByRole('link', { name: '0900 000 000' })
+  expect(phones.map((link) => link.getAttribute('href'))).toEqual(['tel:0900000000', 'tel:0900000000'])
 
   answers['POST /chat'] = answer('Có nhiều sách.')
   await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
@@ -187,8 +189,11 @@ test('explains every error, and asks again', async () => {
   await waitFor(() => expect(field()).toHaveAccessibleDescription('Câu hỏi chưa phù hợp. Hãy viết lại, tối đa 500 ký tự.'))
 })
 
-test('has no contact note without a phone number', async () => {
+test('mentions no phone number when the store has none', async () => {
+  fakeServer({ 'POST /chat': failure(502, 'INTERNAL_ERROR') })
   page({ phone: undefined })
   await userEvent.click(openButton())
+  await ask('Có sách gì?')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Hệ thống chat đang gặp sự cố. Vui lòng thử lại sau.')
   expect(screen.queryByText(/Chưa hài lòng/)).not.toBeInTheDocument()
 })
