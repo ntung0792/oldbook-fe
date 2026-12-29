@@ -186,6 +186,8 @@ test('the owner and a customer can use the same browser', async ({ page: owner, 
   await customerSignIn(customer, phone, CUSTOMER_PASSWORD)
   await expect(heading(customer, 'Thông tin nhận hàng')).toBeVisible()
   await owner.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
+  await expect(owner).toHaveURL('/')
+  await owner.goto('/quan-ly')
   await expect(heading(owner, 'Đăng nhập quản lý')).toBeVisible()
   await customer.reload()
   await expect(heading(customer, 'Thông tin nhận hàng')).toBeVisible()

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useNavigate } from 'react-router'
 import { Message } from '../../components/Message.tsx'
 import { OwnerLayout } from '../../layouts/OwnerLayout.tsx'
 import { SIGNED_OUT } from '../../lib/api.ts'
@@ -21,8 +21,9 @@ import { SignInPage } from './SignInPage.tsx'
  * the page that was asked for opens right after signing in.
  */
 export default function OwnerArea() {
+  const navigate = useNavigate()
   const session = useApi('/admin/session')
-  // Unknown until the owner signs in or out here, or a request says that the session has ended.
+  // Unknown until the owner signs in here, or a request says that the session has ended.
   const [changed, setChanged] = useState<boolean>()
 
   useEffect(() => {
@@ -41,9 +42,11 @@ export default function OwnerArea() {
   }
   if (!changed && !session.data) return null
 
+  const goHome = () => navigate('/')
+
   return (
     <Routes>
-      <Route element={<OwnerLayout onSignedOut={() => setChanged(false)} />}>
+      <Route element={<OwnerLayout onSignedOut={goHome} />}>
         <Route index element={<Navigate to="don-hang" replace />} />
         <Route path="don-hang" element={<OrdersPage />} />
         <Route path="don-hang/:code" element={<OrderPage />} />
@@ -53,7 +56,7 @@ export default function OwnerArea() {
         <Route path="danh-muc" element={<CategoriesPage />} />
         <Route path="khach-hang" element={<CustomersPage />} />
         <Route path="khach-hang/:id" element={<CustomerPage />} />
-        <Route path="cai-dat" element={<SettingsPage onSignedOut={() => setChanged(false)} />} />
+        <Route path="cai-dat" element={<SettingsPage onSignedOut={goHome} />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

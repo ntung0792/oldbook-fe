@@ -32,6 +32,7 @@ const newSettings = {
   bank: { bankName: null, accountNumber: null, accountHolder: null },
 }
 const signedIn = { 'GET /admin/session': { body: { username: 'chutiem' } } }
+const homePage = { 'POST /books/search': { body: { books: [], total: 0, pages: 0 } } }
 const signedOut = { 'GET /admin/session': failure(401, 'SIGN_IN_REQUIRED') }
 
 const signIn = async () => {
@@ -67,11 +68,29 @@ test('locks the form after too many attempts', async () => {
   expect(screen.getByRole('button', { name: 'Đăng nhập' })).toBeDisabled()
 })
 
-test('signs out', async () => {
-  fakeServer({ ...signedIn, 'GET /admin/settings': { body: filledSettings }, 'DELETE /admin/session': { status: 204 } })
+test('opens the home page after signing out', async () => {
+  fakeServer({
+    ...signedIn,
+    ...homePage,
+    'GET /admin/settings': { body: filledSettings },
+    'DELETE /admin/session': { status: 204 },
+  })
   open()
   await userEvent.click(await screen.findByRole('button', { name: 'Đăng xuất' }))
-  expect(await screen.findByRole('heading', { name: 'Đăng nhập quản lý' })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toBeInTheDocument()
+  expect(screen.queryByText('Quản lý cửa hàng')).not.toBeInTheDocument()
+})
+
+test('stays on the page when signing out fails', async () => {
+  fakeServer({
+    ...signedIn,
+    'GET /admin/settings': { body: filledSettings },
+    'DELETE /admin/session': failure(500, 'INTERNAL_ERROR'),
+  })
+  open()
+  await userEvent.click(await screen.findByRole('button', { name: 'Đăng xuất' }))
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Cài đặt' })).toBeInTheDocument()
 })
 
 test('returns to sign-in when the session has ended', async () => {
@@ -243,12 +262,17 @@ test('signs the owner out on all devices', async () => {
     this.open = false
   }
   const signOut = vi.fn(() => ({ status: 204 }))
-  fakeServer({ ...signedIn, 'GET /admin/settings': { body: filledSettings }, 'DELETE /admin/sessions': signOut })
+  fakeServer({
+    ...signedIn,
+    ...homePage,
+    'GET /admin/settings': { body: filledSettings },
+    'DELETE /admin/sessions': signOut,
+  })
   open()
   await userEvent.click(await screen.findByRole('button', { name: 'Đăng xuất mọi thiết bị' }))
   await userEvent.click(
     within(screen.getByRole('dialog')).getByRole('button', { name: 'Đăng xuất mọi thiết bị' }),
   )
-  expect(await screen.findByRole('heading', { name: 'Đăng nhập quản lý' })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'Đăng nhập' })).toBeInTheDocument()
   expect(signOut).toHaveBeenCalledTimes(1)
 })
