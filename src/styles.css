@@ -76,7 +76,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .corner { margin-top: -36px; }
   .corner:has(.chat-button) { margin-top: -100px; }
 }
-.chat-button { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 2px solid var(--cream); border-radius: 50%; background: var(--forest); color: #fff; box-shadow: 0 3px 12px #0005; cursor: pointer; }
+.chat-button { position: relative; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 2px solid var(--cream); border-radius: 50%; background: var(--forest); color: #fff; box-shadow: 0 3px 12px #0005; cursor: pointer; }
 .chat-button .icon { width: 25px; height: 25px; }
 
 .to-top { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--cream); border-radius: 50%; background: var(--brown); color: #fff; cursor: pointer; }
@@ -84,6 +84,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (hover: hover) {
   .to-top:hover { background: var(--dark-brown); }
   .chat-button:hover { filter: brightness(.85); }
+  /* The tooltip shows the name that screen readers read. */
+  .chat-button:hover::after { content: attr(aria-label); position: absolute; right: calc(100% + 10px); padding: 6px 12px; border-radius: 6px; background: var(--dark-brown); font-size: 15px; white-space: nowrap; pointer-events: none; }
 }
 
 /* The chat with the AI assistant */

@@ -35,7 +35,7 @@ export function Corner() {
       <div className={open ? 'corner hidden' : 'corner'}>
         <ToTop />
         {chatOn && (
-          <button ref={button} className="chat-button" aria-label="Hỏi trợ lý AI" onClick={() => setOpen(true)}>
+          <button ref={button} className="chat-button" aria-label="Chat với trợ lý AI" onClick={() => setOpen(true)}>
             <Icon name="chat" />
           </button>
         )}

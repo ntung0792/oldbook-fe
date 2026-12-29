@@ -5,12 +5,18 @@ import { test } from './test.ts'
 // The questions of a visitor are counted in the same place as orders.
 test.beforeEach(forgetEarlierOrders)
 
-const chatButton = (page: Page) => page.getByRole('button', { name: 'Hỏi trợ lý AI' })
+const chatButton = (page: Page) => page.getByRole('button', { name: 'Chat với trợ lý AI' })
 const chat = (page: Page) => page.getByRole('dialog', { name: 'Trợ lý AI' })
 const field = (page: Page) => page.getByLabel('Câu hỏi', { exact: true })
 
-test('a visitor asks the AI assistant and opens the suggested book', async ({ page, context }) => {
+test('a visitor asks the AI assistant and opens the suggested book', async ({ page, context, isMobile }) => {
   await page.goto('/')
+  const tooltip = () => chatButton(page).evaluate((button) => getComputedStyle(button, '::after').content)
+  expect(await tooltip()).toBe('none')
+  if (!isMobile) {
+    await chatButton(page).hover()
+    expect(await tooltip()).toBe('"Chat với trợ lý AI"')
+  }
   await chatButton(page).click()
   await expect(chatButton(page)).toBeHidden()
   await chat(page).getByRole('button', { name: 'Có sách nào cho thiếu nhi không?' }).click()
