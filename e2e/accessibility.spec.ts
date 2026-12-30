@@ -82,8 +82,8 @@ test('the chat', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Sách đang bán' })).toBeVisible()
   await page.getByRole('button', { name: 'Chat với trợ lý AI' }).click()
   await expectAccessible(page, 'chat')
-  await page.getByRole('button', { name: 'Đặt hàng như thế nào?' }).click()
-  await expect(page.getByRole('log').getByRole('link', { name: 'Nhà giả kim' })).toBeVisible()
+  await page.getByRole('button', { name: 'Có sách nào cho thiếu nhi không?' }).click()
+  await expect(page.getByRole('log').getByRole('link', { name: 'Dế Mèn phiêu lưu ký' })).toBeVisible()
   await expectAccessible(page, 'chat with an answer')
   for (const [status, code, message] of [
     [503, 'CHAT_UNAVAILABLE', 'Hệ thống chat đang gặp sự cố.'],

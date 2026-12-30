@@ -29,7 +29,8 @@ services:
     command: ["caddy", "respond", "--listen", ":8080", "--header", "Content-Type: application/json", "${GOOGLE_TEST_KEYS}"]
     mem_limit: 64m
 
-  # Always gives the same answer, with the book "Nhà giả kim" from the sample data.
+  # Always gives the same answer, with the book "Dế Mèn phiêu lưu ký" from the sample data. The chat only
+  # shows books that the search found, so this book must fit the question of the test.
   ai:
     image: oldbook-fe:e2e
     command:
@@ -39,7 +40,7 @@ services:
       - ":8080"
       - --header
       - "Content-Type: application/json"
-      - '{"id": "r", "object": "response", "created_at": 1, "model": "stand-in", "status": "completed", "tools": [], "tool_choice": "auto", "parallel_tool_calls": true, "output": [{"type": "message", "id": "m", "role": "assistant", "status": "completed", "content": [{"type": "output_text", "text": "{\"answer\": \"Bạn thử cuốn này nhé.\\n<b>Chúc bạn đọc vui!</b>\", \"bookIds\": [34]}", "annotations": []}]}], "usage": {"input_tokens": 1, "input_tokens_details": {"cached_tokens": 0}, "output_tokens": 1, "output_tokens_details": {"reasoning_tokens": 0}, "total_tokens": 2}}'
+      - '{"id": "r", "object": "response", "created_at": 1, "model": "stand-in", "status": "completed", "tools": [], "tool_choice": "auto", "parallel_tool_calls": true, "output": [{"type": "message", "id": "m", "role": "assistant", "status": "completed", "content": [{"type": "output_text", "text": "{\"answer\": \"Bạn thử cuốn này nhé.\\n<b>Chúc bạn đọc vui!</b>\", \"bookIds\": [32], \"evidence\": [\"S1\"]}", "annotations": []}]}], "usage": {"input_tokens": 1, "input_tokens_details": {"cached_tokens": 0}, "output_tokens": 1, "output_tokens_details": {"reasoning_tokens": 0}, "total_tokens": 2}}'
     mem_limit: 64m
 
   mailbox:
