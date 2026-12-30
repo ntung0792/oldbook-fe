@@ -14,6 +14,8 @@ services:
       STORE_URL: https://localhost:8443
       # The chat asks the stand-in below instead of the real AI.
       OPENAI_API_KEY: not-a-real-key
+      CHAT_OPENAI_URL: http://ai:8080/
+      # The name for servers before Spring AI (OBS2-136).
       CHAT_URL: http://ai:8080/
 
   # Books and orders of the tests are only in memory, so no test leaves a database behind.
@@ -37,7 +39,7 @@ services:
       - ":8080"
       - --header
       - "Content-Type: application/json"
-      - '{"status": "completed", "output": [{"type": "message", "content": [{"type": "output_text", "text": "{\"answer\": \"Bạn thử cuốn này nhé.\\n<b>Chúc bạn đọc vui!</b>\", \"bookIds\": [34]}"}]}], "usage": {"input_tokens": 1, "output_tokens": 1}}'
+      - '{"id": "r", "object": "response", "created_at": 1, "model": "stand-in", "status": "completed", "tools": [], "tool_choice": "auto", "parallel_tool_calls": true, "output": [{"type": "message", "id": "m", "role": "assistant", "status": "completed", "content": [{"type": "output_text", "text": "{\"answer\": \"Bạn thử cuốn này nhé.\\n<b>Chúc bạn đọc vui!</b>\", \"bookIds\": [34]}", "annotations": []}]}], "usage": {"input_tokens": 1, "input_tokens_details": {"cached_tokens": 0}, "output_tokens": 1, "output_tokens_details": {"reasoning_tokens": 0}, "total_tokens": 2}}'
     mem_limit: 64m
 
   mailbox:
