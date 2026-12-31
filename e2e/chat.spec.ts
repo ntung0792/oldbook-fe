@@ -20,13 +20,13 @@ test('a visitor asks the AI assistant and opens the suggested book', async ({ pa
   await chatButton(page).click()
   await expect(chatButton(page)).toBeHidden()
   await chat(page).getByRole('button', { name: 'Có sách nào cho thiếu nhi không?' }).click()
-  const book = chat(page).getByRole('link', { name: 'Nhà giả kim' })
+  const book = chat(page).getByRole('link', { name: 'Dế Mèn phiêu lưu ký' })
   await expect(book).toBeVisible()
   // Plain text, also when the AI sends HTML.
   await expect(chat(page).getByText('<b>Chúc bạn đọc vui!</b>')).toBeVisible()
 
   await book.click()
-  await expect(page.getByRole('heading', { name: 'Nhà giả kim', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dế Mèn phiêu lưu ký', level: 1 })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Quay lại' })).toHaveAttribute('href', '/')
   // The window makes place for the book on a phone, and stays beside it on a computer.
   await expect(chat(page)).toBeVisible({ visible: page.viewportSize()!.width > 760 })
@@ -60,7 +60,7 @@ test('the chat works with the keyboard, waits, and asks again after an error', a
   await page.keyboard.press('Enter')
   await expect(chat(page)).toBeVisible()
   await field(page).focus()
-  await page.keyboard.type('Có Nhà giả kim không?')
+  await page.keyboard.type('Có Dế Mèn phiêu lưu ký không?')
   await page.keyboard.press('Enter')
   const contact = chat(page).getByRole('link', { name: '0900 000 000' }).last()
   await expect(chat(page).getByText('Đang tìm câu trả lời')).toBeVisible()
@@ -73,7 +73,7 @@ test('the chat works with the keyboard, waits, and asks again after an error', a
 
   await chat(page).getByRole('button', { name: 'Thử lại' }).focus()
   await page.keyboard.press('Enter')
-  await expect(chat(page).getByRole('link', { name: 'Nhà giả kim' })).toBeInViewport()
+  await expect(chat(page).getByRole('link', { name: 'Dế Mèn phiêu lưu ký' })).toBeInViewport()
   await expect(chat(page).getByRole('log')).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(chat(page)).toBeHidden()
