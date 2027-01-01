@@ -326,6 +326,10 @@ a.book-card:focus-visible .photo { box-shadow: var(--light-shadow); }
 .knob::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(#0003 0 6deg, #0000 6deg 18deg); mask: radial-gradient(closest-side, #0000 78%, #000 80%); rotate: 50deg; }
 .knob::after { content: ''; position: absolute; left: 18px; top: 4px; width: 4px; height: 14px; border-radius: 2px; background: #fff6e2; transform-origin: 2px 16px; rotate: 50deg; }
 .radio.off .knob::before, .radio.off .knob::after { rotate: -50deg; }
+@media (hover: hover) {
+  .key:hover, .knob:hover { filter: brightness(1.15) drop-shadow(0 0 5px #ffd98a); }
+}
+.key:active, .knob:active { filter: brightness(.8); }
 .radio :focus-visible { outline-color: var(--cream); }
 .antenna { position: absolute; left: 26px; bottom: 104px; z-index: -1; width: 5px; height: 104px; transform-origin: 50% 100%; rotate: 50deg; }
 .antenna i { position: absolute; left: 50%; translate: -50% 0; border-radius: 1px; background: linear-gradient(90deg, #6f7376, #f1f3f4 40%, #a3a8ab 65%, #55595c); box-shadow: 2px 3px 2px #0006; }
