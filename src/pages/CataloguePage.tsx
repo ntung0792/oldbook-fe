@@ -79,7 +79,7 @@ export function CataloguePage() {
             {narrowed ? (
               <>
                 {categoryNames.length > 0 && ` trong ${categoryNames.join(', ')}`}
-                {otherFilters.map((filter) => `, ${filter}`)}. <Link to={`/?${cleared}`}>Xóa tìm kiếm và bộ lọc</Link>
+                {otherFilters.map((filter) => `, ${filter}`)}
               </>
             ) : (
               !filters.sort && ', mới đăng trước'
