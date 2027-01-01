@@ -6,12 +6,10 @@ import { LoadingFailed } from '../components/LoadingFailed.tsx'
 import { OrderSummary } from '../components/OrderSummary.tsx'
 import { Page } from '../components/Page.tsx'
 import { needsChange, removeFromCart, setQuantity, useCart, useCheckedCart, type CartLine } from '../lib/cart.ts'
-import { formatPhone, formatPrice } from '../lib/format.ts'
+import { formatPrice } from '../lib/format.ts'
 import { useRestoredScroll } from '../lib/scroll.ts'
-import { useStore } from '../lib/store.ts'
 
 export function CartPage() {
-  const { phone } = useStore()
   const cart = useCart()
   const { checked, lines, error, reload } = useCheckedCart(cart)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -46,14 +44,12 @@ export function CartPage() {
         </ul>
         <div className="bill stack">
           <OrderSummary subtotal={subtotal} deliveryFee={checked.deliveryFee} freeDeliveryFrom={checked.freeDeliveryFrom} />
-          {needsChange(lines, checked.maxCopies) ? (
+          {needsChange(lines) ? (
             <>
               <button className="button wide" disabled>
                 Tiến hành đặt hàng
               </button>
-              <output className="problem">
-                {whatToChange(lines, checked.maxCopies, phone)}
-              </output>
+              <output className="problem">{whatToChange(lines)}</output>
             </>
           ) : (
             <Link className="button wide" to="/dat-hang">
@@ -80,13 +76,12 @@ function EmptyCart() {
   )
 }
 
-function whatToChange(lines: CartLine[], maxCopies: number, phone?: string) {
+function whatToChange(lines: CartLine[]) {
   const titles = (found: CartLine[]) => found.map((line) => `“${line.title}”`).join(', ')
   const sold = lines.filter((line) => line.available === 0)
   if (sold.length > 0) return `Xóa ${titles(sold)} khỏi giỏ để đặt hàng.`
   const tooMany = lines.filter((line) => line.available < line.quantity)
-  if (tooMany.length > 0) return `Giảm số lượng ${titles(tooMany)} để đặt hàng.`
-  return `Mỗi đơn có tối đa ${maxCopies} cuốn. Muốn mua nhiều hơn, hãy liên hệ tiệm${phone ? `: ${formatPhone(phone)}` : ''}.`
+  return `Giảm số lượng ${titles(tooMany)} để đặt hàng.`
 }
 
 function Line({ line, onRemove }: { line: CartLine; onRemove: () => void }) {

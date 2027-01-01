@@ -76,7 +76,7 @@ function Checkout({ account }: { account?: Account }) {
   }
   if (!checked) return null
   if (!checked.checkoutOpen) return <CheckoutClosed />
-  if (needsChange(lines, checked.maxCopies)) return <Navigate to="/gio-hang" replace />
+  if (needsChange(lines)) return <Navigate to="/gio-hang" replace />
 
   const books = orderedBooks(lines)
   const subtotal = totalOf(books)

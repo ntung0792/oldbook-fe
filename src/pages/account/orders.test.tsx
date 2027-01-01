@@ -52,8 +52,6 @@ function open(path: string, answers: Parameters<typeof fakeServer>[0] = {}) {
         subtotal: 55000,
         deliveryFee: 30000,
         checkoutOpen: true,
-        maxCopies: 10,
-        tooManyCopies: false,
       },
     },
     [`GET /orders/${code}/confirmation`]: { body: { ...order } },
