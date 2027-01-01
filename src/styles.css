@@ -204,6 +204,20 @@ li:last-child:nth-child(4n + 3) .plank { margin-right: calc(-100% - var(--gap) -
 .label .buy { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 6px; margin-top: auto; padding-top: 5px; border-top: 1px solid var(--line); }
 .label .condition { gap: 6px; font-size: 14px; }
 .card-price { font-family: var(--serif); font-size: 19px; font-weight: 700; color: var(--wine); }
+/* Light behind the whole book, under the mouse or when it is selected with the keyboard. */
+a.book-card { position: relative; --light-shadow: -2px 0 6px -2px #0006, 4px 2px 9px -1px #0007; }
+a.book-card::before, a.book-card::after { content: ''; position: absolute; opacity: 0; }
+a.book-card::before { inset: -22px calc(var(--gap) / -2) -13px; z-index: -1; background: radial-gradient(ellipse 120% 75% at 50% 25%, #ffe9b4, #f6c978 45%, #c98a3f 80%, #8f5b2a); }
+/* A little light on the board too. */
+a.book-card::after { grid-row: 2 / 3; inset: 0 calc(var(--gap) / -2); z-index: 1; background: #ffe2a040; }
+/* Dark, because the light is behind it. */
+a.book-card:focus-visible { outline-color: var(--dark-wood); }
+a.book-card:focus-visible::before, a.book-card:focus-visible::after { opacity: 1; }
+a.book-card:focus-visible .label { background: #fffaea; }
+a.book-card:focus-visible .photo { box-shadow: var(--light-shadow); }
+@media (prefers-reduced-motion: no-preference) {
+  a.book-card::before, a.book-card::after { transition: opacity .15s; }
+}
 /* The shelves while the books are loading. */
 .empty .photo { background: #4a2f1b; box-shadow: none; }
 .empty .label { min-height: 118px; background: #d9ccb0; }
@@ -495,7 +509,7 @@ legend { padding: 0; margin-bottom: 6px; font-size: 16px; font-weight: 700; }
    Only colours and shadows change, so nothing moves. */
 @media (hover: hover) {
   /* No fading of text colours or button colours. A button that is switched on again would be hard to read for a moment. */
-  .button, .store-logo, .label { transition: filter .15s; }
+  .button, .store-logo { transition: filter .15s; }
   .choice, .add-photo, .input, .table tbody tr, .my-orders li { transition: .15s; transition-property: background-color, border-color, box-shadow; }
 
   .button:not(:disabled, [aria-disabled=true]):hover { filter: brightness(.85); }
@@ -513,8 +527,10 @@ legend { padding: 0; margin-bottom: 6px; font-size: 16px; font-weight: 700; }
   .input:not(:disabled, [aria-invalid]):hover { border-color: var(--brown); }
   .add-photo:hover, .examples button:hover, .talk .book:hover { background: var(--soft); }
 
-  .book-card:hover .label { filter: brightness(1.05); }
-  .book-card:hover strong { text-decoration: underline; }
+  a.book-card:hover::before, a.book-card:hover::after { opacity: 1; }
+  a.book-card:hover .label { background: #fffaea; }
+  a.book-card:hover .photo { box-shadow: var(--light-shadow); }
+  a.book-card:hover strong { text-decoration: underline; }
   .choice:not(:has(:disabled)):hover, .table tbody tr:hover, .my-orders:not(.loading) li:hover { background: var(--soft); }
   /* Wider than the text, which would touch the edge otherwise. */
   .choice:not(:has(:disabled)):hover, .my-orders:not(.loading) li:hover { box-shadow: -8px 0 var(--soft), 8px 0 var(--soft); }
