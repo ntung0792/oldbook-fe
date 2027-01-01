@@ -1,7 +1,8 @@
 import { useEffect, type ReactNode } from 'react'
-import { errorMessage } from '../lib/messages.ts'
 import { StoreContext, type Store } from '../lib/store.ts'
 import { useApi } from '../lib/useApi.ts'
+import { LoadingFailed } from './LoadingFailed.tsx'
+import { Page } from './Page.tsx'
 
 /** Loads the store details before showing any page, so a page never shows the wrong name. */
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -15,14 +16,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   if (store) return <StoreContext value={{ store, reload }}>{children}</StoreContext>
   if (error === undefined) return null
   return (
-    <main className="wrap site-main">
-      <div className="narrow stack">
-        <h1>Chưa mở được trang</h1>
-        <p role="alert">{errorMessage(error)}</p>
-        <button className="button" onClick={reload}>
-          Thử lại
-        </button>
-      </div>
+    <main className="site-main">
+      <Page title="Chưa mở được trang" width="slim">
+        <LoadingFailed error={error} onRetry={reload} />
+      </Page>
     </main>
   )
 }

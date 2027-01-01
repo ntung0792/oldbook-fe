@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { SelectField, TextField } from '../../components/Field.tsx'
+import { LoadingFailed } from '../../components/LoadingFailed.tsx'
 import { Message } from '../../components/Message.tsx'
 import { NewPasswordFields } from '../../components/NewPasswordFields.tsx'
 import { OtherProblem } from '../../components/OtherProblem.tsx'
@@ -12,7 +13,7 @@ import { invalidPhone, isPhone, normalizePhone, provinces, readText, useDelivery
 import { useCustomer } from '../../lib/customer.ts'
 import { formatPhone } from '../../lib/format.ts'
 import { useSubmit } from '../../lib/forms.ts'
-import { errorMessage, fieldMessage } from '../../lib/messages.ts'
+import { fieldMessage } from '../../lib/messages.ts'
 import { checkNewPassword } from '../../lib/password.ts'
 import { useStore } from '../../lib/store.ts'
 import { useApi } from '../../lib/useApi.ts'
@@ -35,14 +36,7 @@ export function AccountPage() {
 
   if (error !== undefined) {
     return (
-      <div className="stack">
-        <Message kind="error">
-          <strong>{errorMessage(error)}</strong>
-        </Message>
-        <button className="button outline" onClick={reload}>
-          Thử lại
-        </button>
-      </div>
+      <LoadingFailed error={error} onRetry={reload} />
     )
   }
   if (!data) return <p className="muted">Đang tải thông tin…</p>

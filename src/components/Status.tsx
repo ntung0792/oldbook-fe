@@ -6,7 +6,7 @@ export function OrderStatusLabel({ value }: { value: OrderStatus }) {
 
 /** Whether a customer account can be used. */
 export function AccountStatusLabel({ disabled }: { disabled: boolean }) {
-  return <span className={disabled ? 'unpaid' : 'paid'}>{disabled ? 'Đã khóa' : 'Đang hoạt động'}</span>
+  return <span className={disabled ? 'problem' : 'paid'}>{disabled ? 'Đã khóa' : 'Đang hoạt động'}</span>
 }
 
 export function PaymentStatusLabel({ value }: { value: PaymentStatus }) {

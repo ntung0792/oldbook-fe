@@ -1,14 +1,14 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { components } from '../api/schema.d.ts'
 import { ConditionBar } from '../components/ConditionBar.tsx'
 import { Dialog } from '../components/Dialog.tsx'
 import { FilterForm, type Category } from '../components/FilterForm.tsx'
-import { Message } from '../components/Message.tsx'
+import { LoadingFailed } from '../components/LoadingFailed.tsx'
+import { Page } from '../components/Page.tsx'
 import { Pages, usePage } from '../components/Pages.tsx'
 import { describeFilters, isSort, pageParams, readFilters, serverParams, sorts, type Filters } from '../lib/filters.ts'
 import { formatPrice } from '../lib/format.ts'
-import { errorMessage } from '../lib/messages.ts'
 import { useRestoredScroll } from '../lib/scroll.ts'
 import { useApi } from '../lib/useApi.ts'
 
@@ -37,10 +37,9 @@ export function CataloguePage() {
 
   if (books.data?.total === 0 && !narrowed) {
     return (
-      <div className="narrow stack">
-        <h1>Chưa có sách đang bán</h1>
+      <Page title="Chưa có sách đang bán" width="slim">
         <p>Tiệm đang chuẩn bị sách. Mời bạn quay lại sau.</p>
-      </div>
+      </Page>
     )
   }
 
@@ -65,72 +64,90 @@ export function CataloguePage() {
     />
   )
 
+  const nothingFound = books.data?.total === 0
+  // The heading also stays while books load, so the list for sorting keeps the keyboard focus.
+  const heading = filters.search ? `Kết quả cho “${filters.search}”` : 'Sách đang bán'
+
   return (
-    <div className="catalogue">
-      <aside aria-label="Bộ lọc">{filterForm}</aside>
-      <section>
-        {books.error !== undefined && <Message kind="error">{errorMessage(books.error)}</Message>}
-        {books.data?.total === 0 && (
-          <NoResults search={filters.search} filters={[...categoryNames, ...otherFilters]} all={`/?${cleared}`} />
-        )}
-        {/* The heading also stays while books load, so the list for sorting keeps the keyboard focus. */}
-        {books.error === undefined && books.data?.total !== 0 && (
+    <Page
+      bare
+      title={nothingFound ? 'Không tìm thấy sách phù hợp' : heading}
+      below={
+        books.data && !nothingFound ? (
           <>
-            <div className="row between">
-              <h1>{filters.search ? `Kết quả cho “${filters.search}”` : 'Sách đang bán'}</h1>
-              <button className="button outline small phone-only" onClick={() => setFilterPanel(true)}>
-                Bộ lọc{filterCount > 0 && ` (${filterCount})`}
-              </button>
-              <label className="sort">
-                Sắp xếp theo:
-                <select
-                  className="input"
-                  value={filters.sort ?? ''}
-                  onChange={({ target: { value } }) => apply({ ...filters, sort: isSort(value) ? value : undefined })}
-                >
-                  <option value="">Mặc định</option>
-                  {Object.entries(sorts).map(([name, { label }]) => (
-                    <option key={name} value={name}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            {books.data && (
+            {books.data.total} tựa sách
+            {narrowed ? (
               <>
-                <p className="muted">
-                  {books.data.total} tựa sách
-                  {narrowed ? (
-                    <>
-                      {categoryNames.length > 0 && ` trong ${categoryNames.join(', ')}`}
-                      {otherFilters.map((filter) => `, ${filter}`)}.{' '}
-                      <Link to={`/?${cleared}`}>Xóa tìm kiếm và bộ lọc</Link>
-                    </>
-                  ) : (
-                    !filters.sort && ', mới đăng trước'
-                  )}
-                </p>
-                <ul className="book-grid">
-                  {books.data.books.map((book, i) => (
-                    <li key={book.id}>
-                      {/* The first row is visible at once. Other covers load when they come near the screen. */}
-                      <BookCard book={book} loading={i < 4 ? 'eager' : 'lazy'} />
-                    </li>
-                  ))}
-                </ul>
-                <Pages total={books.data.pages} />
+                {categoryNames.length > 0 && ` trong ${categoryNames.join(', ')}`}
+                {otherFilters.map((filter) => `, ${filter}`)}. <Link to={`/?${cleared}`}>Xóa tìm kiếm và bộ lọc</Link>
               </>
+            ) : (
+              !filters.sort && ', mới đăng trước'
             )}
           </>
-        )}
-      </section>
+        ) : (
+          !nothingFound && books.error === undefined && <output>Đang tải sách…</output>
+        )
+      }
+      side={
+        books.error === undefined &&
+        !nothingFound && (
+          <>
+            <button className="button outline small phone-only" onClick={() => setFilterPanel(true)}>
+              Bộ lọc{filterCount > 0 && ` (${filterCount})`}
+            </button>
+            <label className="sort">
+              Sắp xếp theo:
+              <select
+                className="input"
+                value={filters.sort ?? ''}
+                onChange={({ target: { value } }) => apply({ ...filters, sort: isSort(value) ? value : undefined })}
+              >
+                <option value="">Mặc định</option>
+                {Object.entries(sorts).map(([name, { label }]) => (
+                  <option key={name} value={name}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        )
+      }
+    >
+      <div className="catalogue">
+        <aside aria-label="Bộ lọc">{filterForm}</aside>
+        <section>
+          {books.error !== undefined && (
+            <div className="paper">
+              <LoadingFailed error={books.error} onRetry={books.reload} />
+            </div>
+          )}
+          {nothingFound && (
+            <NoResults search={filters.search} filters={[...categoryNames, ...otherFilters]} all={`/?${cleared}`} />
+          )}
+          {books.error === undefined && !books.data && <EmptyShelves />}
+          {books.data && !nothingFound && (
+            <>
+              <Shelves>
+                {books.data.books.map((book, i) => (
+                  <li key={book.id}>
+                    {/* The first row is visible at once. Other covers load when they come near the screen. */}
+                    <BookCard book={book} loading={i < 4 ? 'eager' : 'lazy'} />
+                  </li>
+                ))}
+              </Shelves>
+              <Pages total={books.data.pages} />
+            </>
+          )}
+        </section>
+      </div>
       {filterPanel && (
         <Dialog title="Bộ lọc" sheet onClose={() => setFilterPanel(false)}>
           {filterForm}
         </Dialog>
       )}
-    </div>
+    </Page>
   )
 }
 
@@ -138,15 +155,47 @@ type NoResultsProps = { search: string; filters: string[]; /** The address of al
 
 function NoResults({ search, filters, all }: NoResultsProps) {
   return (
-    <div className="stack">
-      <h1>Không tìm thấy sách phù hợp</h1>
-      <p>
-        Chưa có sách{search && ` “${search}”`}
-        {filters.length > 0 && ` khớp với các bộ lọc: ${filters.join(', ')}`}.
-      </p>
-      <Link className="button outline" to={all}>
-        Xóa tìm kiếm và bộ lọc
-      </Link>
+    <div className="paper">
+      <div className="stack">
+        <p>
+          Chưa có sách{search && ` “${search}”`}
+          {filters.length > 0 && ` khớp với các bộ lọc: ${filters.join(', ')}`}.
+        </p>
+        <Link className="button outline" to={all}>
+          Xóa tìm kiếm và bộ lọc
+        </Link>
+      </div>
+    </div>
+  )
+}
+
+function Shelves({ children }: { children: ReactNode }) {
+  return (
+    <div className="case">
+      <ul className="book-grid">{children}</ul>
+    </div>
+  )
+}
+
+/** Shown while the books are loading. The heading says so in words. */
+function EmptyShelves() {
+  return (
+    <div aria-hidden="true">
+      <Shelves>
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((place) => (
+          <li key={place}>
+            <div className="book-card empty">
+              <span className="photo" />
+              <span className="plank" />
+              <span className="label">
+                <i />
+                <i />
+                <i />
+              </span>
+            </div>
+          </li>
+        ))}
+      </Shelves>
     </div>
   )
 }
@@ -155,10 +204,15 @@ function BookCard({ book, loading }: { book: Book; loading: 'eager' | 'lazy' }) 
   return (
     <Link className="book-card" to={`/sach/${book.id}`} state={{ fromCatalogue: true }}>
       <img className="photo" src={book.coverUrl} alt="" loading={loading} />
-      <strong>{book.title}</strong>
-      <span className="muted small">{book.author}</span>
-      <span className="card-price">{formatPrice(book.price)}</span>
-      <ConditionBar value={book.condition} />
+      <span className="plank" />
+      <span className="label">
+        <strong>{book.title}</strong>
+        <span className="muted author">{book.author}</span>
+        <span className="buy">
+          <span className="card-price">{formatPrice(book.price)}</span>
+          <ConditionBar value={book.condition} />
+        </span>
+      </span>
     </Link>
   )
 }

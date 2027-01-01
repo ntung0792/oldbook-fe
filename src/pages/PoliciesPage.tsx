@@ -1,3 +1,4 @@
+import { Page } from '../components/Page.tsx'
 import { StoreContact } from '../components/StoreContact.tsx'
 import { useStore } from '../lib/store.ts'
 
@@ -5,8 +6,7 @@ import { useStore } from '../lib/store.ts'
 export function PoliciesPage() {
   const { policies } = useStore()
   return (
-    <div className="medium stack">
-      <h1>Chính sách của tiệm</h1>
+    <Page title="Chính sách của tiệm" width="mid">
       {policies ? (
         <p className="own-lines">{policies}</p>
       ) : (
@@ -14,6 +14,6 @@ export function PoliciesPage() {
           Tiệm chưa công bố chính sách. <StoreContact /> nếu bạn cần hỏi thêm.
         </p>
       )}
-    </div>
+    </Page>
   )
 }

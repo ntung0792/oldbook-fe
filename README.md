@@ -50,17 +50,17 @@ signs out the owner everywhere, so it does that in a test of its own, after the 
 
 ### Page speed
 
-The target is 3 seconds until the largest text or photo appears, on a typical 4G connection. Measured on 2026-12-27
+The target is 3 seconds until the largest text or photo appears, on a typical 4G connection. Measured
 with a phone-sized window, a 4 times slower processor, and nothing saved from an earlier visit. Each number is the
 slowest of 3 visits. "Large photos" means that every photo was replaced by one of 84 KB (small) and 516 KB (large).
 
 | Page | Typical 4G, sample books | Typical 4G, large photos | Slow 4G, large photos |
 |---|---|---|---|
-| Catalogue | 2.2 s | 2.4 s | 7.3 s, text after 1.5 s |
-| Book | 2.3 s | 2.2 s | 3.8 s, text after 1.4 s |
+| Catalogue | 1.6 s | 2.4 s | 7.3 s, text after 1.5 s |
+| Book | 1.5 s | 2.2 s | 3.8 s, text after 1.4 s |
 
 Typical 4G is 9 Mbit/s with a delay of 165 ms. Slow 4G is 1.6 Mbit/s with a delay of 150 ms, and is not part of the
-target.
+target. The sample books were measured on 2027-01-01, the large photos on 2026-12-27 with the earlier design.
 
 ## Where things are
 

@@ -2,11 +2,10 @@ import { type SubmitEvent } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { TextField } from '../../components/Field.tsx'
-import { Message } from '../../components/Message.tsx'
+import { LoadingFailed } from '../../components/LoadingFailed.tsx'
 import { Pages, usePage } from '../../components/Pages.tsx'
 import { AccountStatusLabel } from '../../components/Status.tsx'
 import { formatDate, formatPhone } from '../../lib/format.ts'
-import { errorMessage } from '../../lib/messages.ts'
 import { useApi } from '../../lib/useApi.ts'
 
 /** How to reach the customer. A Google account has a phone number only when the customer saved one. */
@@ -23,7 +22,7 @@ export function CustomersPage() {
   const [, setParams] = useSearchParams()
   const { state } = useLocation()
   const search: string = state?.search ?? ''
-  const { data, error } = useApi<components['schemas']['CustomerList']>('/admin/customers/list', {
+  const { data, error, reload } = useApi<components['schemas']['CustomerList']>('/admin/customers/list', {
     q: search,
     page: usePage(),
   })
@@ -53,7 +52,7 @@ export function CustomersPage() {
           />
         </form>
       </search>
-      {error !== undefined && <Message kind="error">{errorMessage(error)}</Message>}
+      {error !== undefined && <LoadingFailed error={error} onRetry={reload} />}
       {data?.total === 0 && <p>{search ? 'Không tìm thấy tài khoản nào.' : 'Chưa có tài khoản nào.'}</p>}
       {data && data.total > 0 && <p className="muted small">{data.total} tài khoản, mới nhất trước</p>}
       {data && data.customers.length > 0 && (

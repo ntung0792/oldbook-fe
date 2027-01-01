@@ -142,14 +142,13 @@ export async function goToReview(page: Page, title: string, email = '') {
   await page.getByLabel('Phường hoặc xã').fill('Phường Mẫu')
   await page.getByLabel('Số nhà, tên đường').fill('12 Đường Mẫu')
   await page.getByRole('radio', { name: 'Chuyển khoản' }).check()
-  await page.getByRole('button', { name: 'Đặt hàng' }).click()
+  await page.getByRole('button', { name: 'Xem lại đơn hàng' }).click()
   await expect(page.getByRole('heading', { name: 'Xem lại và đặt hàng' })).toBeVisible()
   return phone
 }
 
 /** Orders from the last step, and returns the order code. */
 export async function placeOrder(page: Page) {
-  // The button of the first step has the same name.
   await expect(page.getByRole('heading', { name: 'Xem lại và đặt hàng' })).toBeVisible()
   await page.getByRole('button', { name: 'Đặt hàng' }).click()
   await expect(page.getByRole('heading', { name: 'Đã đặt hàng' })).toBeVisible()
@@ -169,6 +168,13 @@ export async function enterLookupPhone(page: Page, code: string, phone: string) 
   await page.getByRole('dialog').getByLabel('Số điện thoại').fill(phone)
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: code })).toBeVisible()
+}
+
+/** Phones show the filters of the orders after pressing a button. */
+export async function openFilters(owner: Page) {
+  await expect(owner.getByLabel('Tìm đơn')).toBeVisible()
+  const button = owner.getByRole('button', { name: 'Bộ lọc' })
+  if (await button.isVisible()) await button.click()
 }
 
 /** The owner enters the shipping code and says that the order is on its way. */

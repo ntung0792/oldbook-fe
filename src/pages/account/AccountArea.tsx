@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate, useOutletContext } from 'react-router'
 import { Message } from '../../components/Message.tsx'
+import { Page } from '../../components/Page.tsx'
 import { api } from '../../lib/api.ts'
 import { useDelivery } from '../../lib/checkout.ts'
 import { useCustomer } from '../../lib/customer.ts'
@@ -32,11 +33,15 @@ export function AccountLayout() {
   })
 
   return (
-    <div className="medium">
-      <form className="row between" onSubmit={signOut.onSubmit}>
-        <h1>Tài khoản</h1>
-        <button className="link">Đăng xuất</button>
-      </form>
+    <Page
+      title="Tài khoản"
+      side={
+        <form onSubmit={signOut.onSubmit}>
+          <button className="link">Đăng xuất</button>
+        </form>
+      }
+      width="mid"
+    >
       {signOut.error !== undefined && <Message kind="error">{errorMessage(signOut.error)}</Message>}
       <nav className="tabs" aria-label="Tài khoản">
         <NavLink to="/tai-khoan" end>
@@ -45,6 +50,6 @@ export function AccountLayout() {
         <NavLink to="/tai-khoan/don-hang">Đơn của tôi</NavLink>
       </nav>
       <Outlet context={delivery} />
-    </div>
+    </Page>
   )
 }

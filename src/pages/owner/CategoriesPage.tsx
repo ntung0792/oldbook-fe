@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { components } from '../../api/schema.d.ts'
 import { TextField } from '../../components/Field.tsx'
+import { LoadingFailed } from '../../components/LoadingFailed.tsx'
 import { Message } from '../../components/Message.tsx'
 import { api, ApiError } from '../../lib/api.ts'
 import { useSubmit } from '../../lib/forms.ts'
@@ -12,7 +13,6 @@ type Category = components['schemas']['CategoryWithCount']
 export function CategoriesPage() {
   const { data, error, reload } = useApi<Category[]>('/admin/categories')
   const [deleteError, setDeleteError] = useState<unknown>()
-  const problem = error ?? deleteError
 
   async function remove(category: Category) {
     setDeleteError(undefined)
@@ -39,7 +39,10 @@ export function CategoriesPage() {
           }}
         />
       </div>
-      {problem !== undefined && <Message kind="error">{errorMessage(problem)}</Message>}
+      {error !== undefined && <LoadingFailed error={error} onRetry={reload} />}
+      {error === undefined && deleteError !== undefined && (
+        <Message kind="error">{errorMessage(deleteError)}</Message>
+      )}
       {data?.length === 0 && <p>Chưa có danh mục nào.</p>}
       {data && data.length > 0 && (
         <table className="table">

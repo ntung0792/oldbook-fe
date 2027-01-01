@@ -517,3 +517,16 @@ test('says when an order does not exist', async () => {
   open('/quan-ly/don-hang/X', { 'GET /admin/orders/X': failure(404, 'NOT_FOUND') })
   expect(await screen.findByText('Không tìm thấy đơn hàng này.')).toBeInTheDocument()
 })
+
+test('says how many filters are in use, and tries again after an error', async () => {
+  const server = open('/quan-ly/don-hang?trang-thai=NEW&thanh-toan=UNPAID', {
+    'POST /admin/orders/search': failure(500, 'UNEXPECTED'),
+  })
+  const filters = await screen.findByRole('button', { name: 'Bộ lọc (2)' })
+  expect(filters).toHaveAttribute('aria-expanded', 'false')
+  await userEvent.click(filters)
+  expect(filters).toHaveAttribute('aria-expanded', 'true')
+  server['POST /admin/orders/search'] = { body: { orders: [row], total: 1, pages: 1 } }
+  await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+  expect(await screen.findByRole('link', { name: order.code })).toBeInTheDocument()
+})

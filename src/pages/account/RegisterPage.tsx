@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router'
 import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
 import { NewPasswordFields } from '../../components/NewPasswordFields.tsx'
+import { Page } from '../../components/Page.tsx'
 import { checkSignInNames, SignInNameFields } from '../../components/SignInNameFields.tsx'
 import { api, ApiError, type FieldError } from '../../lib/api.ts'
 import { invalidPhone, isPhone, normalizePhone, readText } from '../../lib/checkout.ts'
@@ -50,51 +51,52 @@ function RegisterForm({ onRegistered }: { onRegistered: () => void }) {
   const state = { disabled: blocked, readOnly: pending }
 
   return (
-    <div className="narrow stack account-form">
-      <form className="stack account-form" onSubmit={onSubmit} noValidate>
-        <h1>Tạo tài khoản</h1>
+    <Page title="Tạo tài khoản" width="slim">
+      <div className="stack account-form">
+        <form className="stack account-form" onSubmit={onSubmit} noValidate>
+          <p>
+            Tài khoản giúp bạn xem lại các đơn đã đặt và không phải nhập lại địa chỉ. Bạn vẫn có thể đặt hàng mà không cần
+            tài khoản.
+          </p>
+          <Problem error={error} />
+          <TextField
+            label="Họ tên"
+            name="name"
+            autoComplete="name"
+            error={fieldMessage(error, 'name', { LENGTH: 'Họ tên cần từ 2 đến 100 ký tự.' })}
+            {...state}
+          />
+          <TextField
+            label="Số điện thoại"
+            name="phone"
+            type="tel"
+            autoComplete="username"
+            hint="Dùng để đăng nhập."
+            error={fieldMessage(error, 'phone', {
+              INVALID: invalidPhone,
+              PHONE_TAKEN: 'Số này đã có tài khoản. Hãy đăng nhập, hoặc chọn “Quên mật khẩu?”.',
+            })}
+            {...state}
+          />
+          <SignInNameFields error={error} {...state} />
+          <NewPasswordFields label="Mật khẩu" error={error} {...state} />
+          <p className="muted small">
+            Tiệm lưu họ tên, số điện thoại, email, nick name và địa chỉ bạn nhập để bạn đăng nhập và đặt hàng. Bạn có thể
+            xóa tài khoản bất cứ lúc nào.
+          </p>
+          <button className="button wide" disabled={blocked} aria-disabled={pending}>
+            {pending ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}
+          </button>
+        </form>
+        <GoogleSignIn text="signup_with" />
         <p>
-          Tài khoản giúp bạn xem lại các đơn đã đặt và không phải nhập lại địa chỉ. Bạn vẫn có thể đặt hàng mà không cần
-          tài khoản.
+          Đã có tài khoản?{' '}
+          <Link to="/dang-nhap" state={returnState}>
+            Đăng nhập
+          </Link>
         </p>
-        <Problem error={error} />
-        <TextField
-          label="Họ tên"
-          name="name"
-          autoComplete="name"
-          error={fieldMessage(error, 'name', { LENGTH: 'Họ tên cần từ 2 đến 100 ký tự.' })}
-          {...state}
-        />
-        <TextField
-          label="Số điện thoại"
-          name="phone"
-          type="tel"
-          autoComplete="username"
-          hint="Dùng để đăng nhập."
-          error={fieldMessage(error, 'phone', {
-            INVALID: invalidPhone,
-            PHONE_TAKEN: 'Số này đã có tài khoản. Hãy đăng nhập, hoặc chọn “Quên mật khẩu?”.',
-          })}
-          {...state}
-        />
-        <SignInNameFields error={error} {...state} />
-        <NewPasswordFields label="Mật khẩu" error={error} {...state} />
-        <p className="muted small">
-          Tiệm lưu họ tên, số điện thoại, email, nick name và địa chỉ bạn nhập để bạn đăng nhập và đặt hàng. Bạn có thể
-          xóa tài khoản bất cứ lúc nào.
-        </p>
-        <button className="button wide" disabled={blocked} aria-disabled={pending}>
-          {pending ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}
-        </button>
-      </form>
-      <GoogleSignIn text="signup_with" />
-      <p>
-        Đã có tài khoản?{' '}
-        <Link to="/dang-nhap" state={returnState}>
-          Đăng nhập
-        </Link>
-      </p>
-    </div>
+      </div>
+    </Page>
   )
 }
 

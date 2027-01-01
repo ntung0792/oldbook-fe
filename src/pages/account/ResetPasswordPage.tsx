@@ -2,11 +2,14 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { Message } from '../../components/Message.tsx'
 import { NewPasswordFields } from '../../components/NewPasswordFields.tsx'
 import { OtherProblem } from '../../components/OtherProblem.tsx'
+import { Page } from '../../components/Page.tsx'
 import { api, ApiError } from '../../lib/api.ts'
 import { useDelivery } from '../../lib/checkout.ts'
 import { useCustomer } from '../../lib/customer.ts'
 import { useSubmit } from '../../lib/forms.ts'
 import { checkNewPassword } from '../../lib/password.ts'
+
+const title = 'Đặt mật khẩu mới'
 
 /**
  * Opens from the link in the email, such as /dat-lai-mat-khau#secret. Browsers do not send the part after # to the
@@ -30,30 +33,32 @@ export function ResetPasswordPage() {
 
   if (!token || (error instanceof ApiError && error.code === 'RESET_LINK_EXPIRED')) {
     return (
-      <div className="narrow stack">
-        <h1>Đặt mật khẩu mới</h1>
-        <Message kind="warning" announce>
-          <strong>Liên kết này không còn dùng được.</strong>
-          <br />
-          Mỗi liên kết chỉ dùng được một lần, trong 30 phút.
-        </Message>
-        <Link className="button" to="/quen-mat-khau">
-          Gửi liên kết mới
-        </Link>
-      </div>
+      <Page title={title} width="slim">
+        <div className="stack">
+          <Message kind="warning" announce>
+            <strong>Liên kết này không còn dùng được.</strong>
+            <br />
+            Mỗi liên kết chỉ dùng được một lần, trong 30 phút.
+          </Message>
+          <Link className="button" to="/quen-mat-khau">
+            Gửi liên kết mới
+          </Link>
+        </div>
+      </Page>
     )
   }
   return (
-    <div className="narrow stack account-form">
-      <h1>Đặt mật khẩu mới</h1>
-      <p>Sau khi đổi, mọi thiết bị sẽ bị đăng xuất. Hãy đăng nhập lại bằng mật khẩu mới.</p>
-      <form className="stack" onSubmit={onSubmit}>
-        <OtherProblem error={error} />
-        <NewPasswordFields label="Mật khẩu mới" error={error} readOnly={pending} />
-        <button className="button wide" aria-disabled={pending}>
-          Lưu mật khẩu mới
-        </button>
-      </form>
-    </div>
+    <Page title={title} width="slim">
+      <div className="stack account-form">
+        <p>Sau khi đổi, mọi thiết bị sẽ bị đăng xuất. Hãy đăng nhập lại bằng mật khẩu mới.</p>
+        <form className="stack" onSubmit={onSubmit}>
+          <OtherProblem error={error} />
+          <NewPasswordFields label="Mật khẩu mới" error={error} readOnly={pending} />
+          <button className="button wide" aria-disabled={pending}>
+            Lưu mật khẩu mới
+          </button>
+        </form>
+      </div>
+    </Page>
   )
 }

@@ -88,16 +88,19 @@ test('the buttons in the corner cover neither each other nor the footer', async 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     // The books make the page longer.
     await page.waitForLoadState('networkidle')
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    await expect(chatButton(page)).toBeInViewport({ ratio: 1 })
-    const [button, main, footer] = [await box(chatButton(page)), await box(page.getByRole('main')), await box(page.getByRole('contentinfo'))]
-    expect(button.y + button.height).toBeLessThanOrEqual(footer.y)
-    // Below the page or beside it.
-    expect(button.y >= main.y + main.height || button.x >= main.x + main.width).toBe(true)
-    if (address !== '/') continue
-    await expect(toTop).toBeVisible()
-    const top = await box(toTop)
-    expect(top.y + top.height).toBeLessThan(button.y)
+    // Measured again when the page still moves, for example because a font arrives.
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+      await expect(chatButton(page)).toBeInViewport({ ratio: 1 })
+      const [button, main, footer] = [await box(chatButton(page)), await box(page.getByRole('main')), await box(page.getByRole('contentinfo'))]
+      expect(button.y + button.height).toBeLessThanOrEqual(footer.y)
+      // Below the page or beside it.
+      expect(button.y >= main.y + main.height || button.x >= main.x + main.width).toBe(true)
+      if (address !== '/') return
+      await expect(toTop).toBeVisible()
+      const top = await box(toTop)
+      expect(top.y + top.height).toBeLessThan(button.y)
+    }).toPass({ timeout: 10_000 })
   }
   await signIn(page)
   await expect(chatButton(page)).toBeHidden()

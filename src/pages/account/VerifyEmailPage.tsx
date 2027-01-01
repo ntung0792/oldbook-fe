@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Message } from '../../components/Message.tsx'
 import { OtherProblem } from '../../components/OtherProblem.tsx'
+import { Page } from '../../components/Page.tsx'
 import { api, ApiError } from '../../lib/api.ts'
 import { useCustomer } from '../../lib/customer.ts'
 import { useSubmit } from '../../lib/forms.ts'
@@ -13,7 +14,7 @@ import { SignInForm } from './SignInPage.tsx'
  */
 export function VerifyEmailPage() {
   const token = useLocation().hash.slice(1)
-  const { signedIn, newPasswordRequired } = useCustomer()
+  const { signedIn } = useCustomer()
   const [verified, setVerified] = useState(false)
   const { onSubmit, error, pending } = useSubmit(async () => {
     await api('PUT', '/customer/email-verification', { token })
@@ -24,14 +25,9 @@ export function VerifyEmailPage() {
   if (signedIn === undefined) return null
   if (!signedIn) {
     return (
-      <div className="stack">
-        {!newPasswordRequired && (
-          <div className="narrow">
-            <Message>Để xác nhận email, hãy đăng nhập vào tài khoản mà bạn đã thêm email này.</Message>
-          </div>
-        )}
-        <SignInForm />
-      </div>
+      <SignInForm
+        note={<Message>Để xác nhận email, hãy đăng nhập vào tài khoản mà bạn đã thêm email này.</Message>}
+      />
     )
   }
   if (verified) {
@@ -57,20 +53,21 @@ export function VerifyEmailPage() {
     )
   }
   return (
-    <form className="narrow stack" onSubmit={onSubmit}>
-      <h1>Xác nhận email</h1>
-      <p>Bấm nút dưới đây để xác nhận email này là của bạn.</p>
-      {code === 'TOO_MANY_ATTEMPTS' ? (
-        <Message kind="warning" announce>
-          <strong>Bạn đã thử quá nhiều lần.</strong> Vui lòng thử lại sau 15 phút.
-        </Message>
-      ) : (
-        <OtherProblem error={error} />
-      )}
-      <button className="button wide" aria-disabled={pending}>
-        Xác nhận email
-      </button>
-    </form>
+    <Page title="Xác nhận email" width="slim">
+      <form className="stack" onSubmit={onSubmit}>
+        <p>Bấm nút dưới đây để xác nhận email này là của bạn.</p>
+        {code === 'TOO_MANY_ATTEMPTS' ? (
+          <Message kind="warning" announce>
+            <strong>Bạn đã thử quá nhiều lần.</strong> Vui lòng thử lại sau 15 phút.
+          </Message>
+        ) : (
+          <OtherProblem error={error} />
+        )}
+        <button className="button wide" aria-disabled={pending}>
+          Xác nhận email
+        </button>
+      </form>
+    </Page>
   )
 }
 
@@ -78,16 +75,17 @@ type ResultProps = { kind: 'success' | 'warning'; title: string; children: strin
 
 function Result({ kind, title, children }: ResultProps) {
   return (
-    <div className="narrow stack">
-      <h1>Xác nhận email</h1>
-      <Message kind={kind} announce>
-        <strong>{title}</strong>
-        <br />
-        {children}
-      </Message>
-      <Link className="button" to="/tai-khoan">
-        Đến tài khoản
-      </Link>
-    </div>
+    <Page title="Xác nhận email" width="slim">
+      <div className="stack">
+        <Message kind={kind} announce>
+          <strong>{title}</strong>
+          <br />
+          {children}
+        </Message>
+        <Link className="button" to="/tai-khoan">
+          Đến tài khoản
+        </Link>
+      </div>
+    </Page>
   )
 }

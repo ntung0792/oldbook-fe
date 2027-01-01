@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { components } from '../../api/schema.d.ts'
 import { TextAreaField, TextField } from '../../components/Field.tsx'
+import { LoadingFailed } from '../../components/LoadingFailed.tsx'
 import { Message } from '../../components/Message.tsx'
 import { SignOutEverywhere } from '../../components/SignOutEverywhere.tsx'
 import { api } from '../../lib/api.ts'
@@ -14,12 +15,12 @@ import { QrCodeField } from './QrCodeField.tsx'
 type Settings = components['schemas']['OwnerSettings']
 
 export function SettingsPage({ onSignedOut }: { onSignedOut: () => void | Promise<void> }) {
-  const { data, error } = useApi<Settings>('/admin/settings')
+  const { data, error, reload } = useApi<Settings>('/admin/settings')
   return (
     <>
       <h1>Cài đặt</h1>
       <div className="settings stack">
-        {error !== undefined && <Message kind="error">{errorMessage(error)}</Message>}
+        {error !== undefined && <LoadingFailed error={error} onRetry={reload} />}
         {data && <StoreForm loaded={data} />}
         <PasswordForm />
         <SignOutEverywhere area="/admin" onSignedOut={onSignedOut} />

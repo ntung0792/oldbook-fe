@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import type { components } from '../api/schema.d.ts'
+import { LoadingFailed } from '../components/LoadingFailed.tsx'
 import { Message } from '../components/Message.tsx'
 import { OrderSummary } from '../components/OrderSummary.tsx'
+import { Page } from '../components/Page.tsx'
 import { api, ApiError } from '../lib/api.ts'
 import { needsChange, removeFromCart, useCart, useCheckedCart, type CartEntry, type CartLine } from '../lib/cart.ts'
 import { checkDelivery, normalizePhone, useDelivery, type Delivery } from '../lib/checkout.ts'
@@ -22,13 +24,19 @@ export function ReviewPage() {
   const { delivery: currentDelivery } = useDelivery()
   const [cart] = useState(currentCart)
   const [delivery] = useState(currentDelivery)
-  const { checked, lines, error } = useCheckedCart(cart)
+  const { checked, lines, error, reload } = useCheckedCart(cart)
   const { signedIn } = useCustomer()
   useRestoredScroll(checked !== undefined)
 
   if (cart.length === 0) return <Navigate to="/gio-hang" replace />
   if (!delivery || checkDelivery(delivery).length > 0) return <Navigate to="/dat-hang" replace />
-  if (error !== undefined) return <Message kind="error">{errorMessage(error)}</Message>
+  if (error !== undefined) {
+    return (
+      <Page title="Xem lại và đặt hàng">
+        <LoadingFailed error={error} onRetry={reload} />
+      </Page>
+    )
+  }
   if (!checked || signedIn === undefined) return null
   if (!checked.checkoutOpen || checked.deliveryFee === undefined) return <CheckoutClosed />
   if (needsChange(lines, checked.maxCopies)) return <Navigate to="/gio-hang" replace />
@@ -106,11 +114,7 @@ function Review({ cart, delivery, lines, firstOffer }: ReviewProps) {
     </Link>
   )
   return (
-    <>
-      <p className="muted">Bước 2 trên 2</p>
-      <h1 ref={heading} tabIndex={-1}>
-        Xem lại và đặt hàng
-      </h1>
+    <Page above="Bước 2 trên 2" title="Xem lại và đặt hàng" headingRef={heading}>
       <div className="with-side">
         <div className="stack">
           {ended && (
@@ -174,7 +178,7 @@ function Review({ cart, delivery, lines, firstOffer }: ReviewProps) {
             <p>{paymentMethods[delivery.paymentMethod as PaymentMethod]}</p>
           </section>
         </div>
-        <form className="panel stack" onSubmit={onSubmit}>
+        <form className="bill stack" onSubmit={onSubmit}>
           <h2>Đơn hàng</h2>
           <OrderSummary
             books={offer.books}
@@ -190,6 +194,6 @@ function Review({ cart, delivery, lines, firstOffer }: ReviewProps) {
           </Link>
         </form>
       </div>
-    </>
+    </Page>
   )
 }

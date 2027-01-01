@@ -15,7 +15,8 @@
     "api:types": "npx -y -p typescript@5 -p openapi-typescript@7.13.0 openapi-typescript http://localhost:8080/api/openapi -o src/api/schema.d.ts"
   },
   "dependencies": {
-    "@fontsource/be-vietnam-pro": "^6.0.0",
+    "@fontsource/alegreya": "^6.0.2",
+    "@fontsource/alegreya-sans": "^6.0.2",
     "jsqr": "^1.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

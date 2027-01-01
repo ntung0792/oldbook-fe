@@ -37,7 +37,7 @@ export function SentEmails({ order }: { order: OwnerOrder }) {
 
 function EmailState({ email }: { email: OrderEmail }) {
   if (email.sentAt) return <div className="muted">Đã gửi {formatDateTime(email.sentAt)}</div>
-  if (email.state === 'RETRYING') return <div className="unpaid">Chưa gửi được. Tiệm đang thử lại.</div>
-  if (email.state === 'FAILED') return <div className="unpaid">Không gửi được. Hãy gọi cho khách.</div>
+  if (email.state === 'RETRYING') return <div className="problem">Chưa gửi được. Tiệm đang thử lại.</div>
+  if (email.state === 'FAILED') return <div className="problem">Không gửi được. Hãy gọi cho khách.</div>
   return <div className="muted">Đang chờ gửi</div>
 }

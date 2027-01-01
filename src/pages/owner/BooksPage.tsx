@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { ConditionBar } from '../../components/ConditionBar.tsx'
 import { TextField } from '../../components/Field.tsx'
+import { LoadingFailed } from '../../components/LoadingFailed.tsx'
 import { Message } from '../../components/Message.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { Pages, usePage } from '../../components/Pages.tsx'
@@ -50,7 +51,6 @@ export function BooksPage() {
   }
 
   const empty = data?.total === 0 && !search
-  const problem = error ?? changeError
   return (
     <>
       <div className="row between">
@@ -80,7 +80,10 @@ export function BooksPage() {
           </form>
         </search>
       )}
-      {problem !== undefined && <Message kind="error">{errorMessage(problem)}</Message>}
+      {error !== undefined && <LoadingFailed error={error} onRetry={reload} />}
+      {error === undefined && changeError !== undefined && (
+        <Message kind="error">{errorMessage(changeError)}</Message>
+      )}
       {deleted !== undefined && (
         <Message kind="success" announce>
           <strong>Đã xóa {deleted} tựa sách.</strong>
@@ -215,10 +218,10 @@ function BookTable({ books, total, search, setVisible, onDeleted }: BookTablePro
               </td>
               <td className="price right">{formatPrice(book.price)}</td>
               <td className="right">
-                {book.quantity > 0 ? `${book.quantity} cuốn` : <span className="unpaid">Hết sách</span>}
+                {book.quantity > 0 ? `${book.quantity} cuốn` : <span className="problem">Hết sách</span>}
               </td>
               <td className="shown">
-                {book.visible ? 'Đang hiện' : <span className="pill cancelled">Đang ẩn</span>}
+                {book.visible ? <span className="muted">Đang hiện</span> : <span className="pill cancelled">Đang ẩn</span>}
               </td>
               <td>
                 <div className="actions">

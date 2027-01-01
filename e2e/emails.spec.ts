@@ -83,7 +83,7 @@ test('a customer with Google hears that the order was cancelled', async ({ page:
   await customer.getByLabel('Phường hoặc xã').fill('Phường Mẫu')
   await customer.getByLabel('Số nhà, tên đường').fill('12 Đường Mẫu')
   await customer.getByRole('radio', { name: 'Tiền mặt' }).check()
-  await customer.getByRole('button', { name: 'Đặt hàng' }).click()
+  await customer.getByRole('button', { name: 'Xem lại đơn hàng' }).click()
   const code = await placeOrder(customer)
   await expectEmails(code, user.email, [`Tiệm đã nhận đơn ${code}`])
   // The customer is signed in, so the link opens the order directly.

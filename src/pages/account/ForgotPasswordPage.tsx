@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
 import { OtherProblem } from '../../components/OtherProblem.tsx'
+import { Page } from '../../components/Page.tsx'
 import { StoreContact } from '../../components/StoreContact.tsx'
 import { api, ApiError } from '../../lib/api.ts'
 import { readText } from '../../lib/checkout.ts'
@@ -16,36 +17,43 @@ export function ForgotPasswordPage() {
   const { emailsOn } = useStore()
   const returnState = useReturnState()
   const [sent, setSent] = useState(false)
+  const heading = useRef<HTMLHeadingElement>(null)
+  // The new text takes the place of the form. Screen readers continue with the new heading.
+  useEffect(() => {
+    if (sent) heading.current?.focus()
+  }, [sent])
 
   return (
-    <div className="narrow stack account-form">
-      {sent ? <Sent onAgain={() => setSent(false)} /> : <h1>Quên mật khẩu</h1>}
-      {!sent && emailsOn && <RequestForm onSent={() => setSent(true)} />}
-      <section className="stack">
-        {emailsOn ? (
-          <>
-            <h2>Chưa có email đã xác nhận?</h2>
-            <p>Tiệm sẽ giúp bạn qua điện thoại:</p>
-          </>
-        ) : (
-          <p>Tiệm sẽ giúp bạn đặt lại mật khẩu qua điện thoại:</p>
-        )}
-        <ol className="stack help-steps">
-          <li>
-            <StoreContact /> và cho biết số điện thoại của tài khoản.
-          </li>
-          <li>Tiệm gọi lại vào đúng số đó để chắc chắn là bạn.</li>
-          <li>Bạn nhận mật khẩu tạm, dùng được trong 24 giờ.</li>
-          <li>Đăng nhập bằng mật khẩu tạm và đặt mật khẩu mới.</li>
-        </ol>
-      </section>
-      <p>
-        Chỉ cần xem một đơn hàng? <Link to="/tra-cuu">Tra cứu bằng mã đơn và số điện thoại</Link>
-      </p>
-      <Link className="button outline phone-wide" to="/dang-nhap" state={returnState}>
-        Quay lại đăng nhập
-      </Link>
-    </div>
+    <Page title={sent ? 'Kiểm tra email của bạn' : 'Quên mật khẩu'} headingRef={heading} width="slim">
+      <div className="stack account-form">
+        {sent && <Sent onAgain={() => setSent(false)} />}
+        {!sent && emailsOn && <RequestForm onSent={() => setSent(true)} />}
+        <section className="stack">
+          {emailsOn ? (
+            <>
+              <h2>Chưa có email đã xác nhận?</h2>
+              <p>Tiệm sẽ giúp bạn qua điện thoại:</p>
+            </>
+          ) : (
+            <p>Tiệm sẽ giúp bạn đặt lại mật khẩu qua điện thoại:</p>
+          )}
+          <ol className="stack help-steps">
+            <li>
+              <StoreContact /> và cho biết số điện thoại của tài khoản.
+            </li>
+            <li>Tiệm gọi lại vào đúng số đó để chắc chắn là bạn.</li>
+            <li>Bạn nhận mật khẩu tạm, dùng được trong 24 giờ.</li>
+            <li>Đăng nhập bằng mật khẩu tạm và đặt mật khẩu mới.</li>
+          </ol>
+        </section>
+        <p>
+          Chỉ cần xem một đơn hàng? <Link to="/tra-cuu">Tra cứu bằng mã đơn và số điện thoại</Link>
+        </p>
+        <Link className="button outline phone-wide" to="/dang-nhap" state={returnState}>
+          Quay lại đăng nhập
+        </Link>
+      </div>
+    </Page>
   )
 }
 
@@ -89,14 +97,8 @@ function RequestForm({ onSent }: { onSent: () => void }) {
 
 /** Looks the same whether or not there is an account, so nobody can find out who is a customer. */
 function Sent({ onAgain }: { onAgain: () => void }) {
-  const heading = useRef<HTMLHeadingElement>(null)
-  // This takes the place of the form. Screen readers continue with the new heading.
-  useEffect(() => heading.current?.focus(), [])
   return (
     <>
-      <h1 ref={heading} tabIndex={-1}>
-        Kiểm tra email của bạn
-      </h1>
       <p>
         Nếu tài khoản này có email đã xác nhận, tiệm vừa gửi đến đó một liên kết để đặt mật khẩu mới. Liên kết dùng được
         một lần, trong <strong>30 phút</strong>.

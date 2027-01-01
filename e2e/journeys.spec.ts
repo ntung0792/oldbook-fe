@@ -10,6 +10,7 @@ import {
   lookUp,
   newTitle,
   openBook,
+  openFilters,
   PHOTO,
   placeOrder,
   ship,
@@ -79,7 +80,7 @@ test('delivery is free from 500.000 ₫', async ({ page: owner, browser }) => {
   await customer.getByRole('button', { name: 'Thêm một cuốn' }).click()
   await expect(fee).toHaveText(/Miễn phí ship cho đơn hàng từ 500\.000\s₫\s*0\s₫/)
   await customer.getByRole('link', { name: 'Tiến hành đặt hàng' }).click()
-  await customer.getByRole('button', { name: 'Đặt hàng' }).click()
+  await customer.getByRole('button', { name: 'Xem lại đơn hàng' }).click()
   await expect(customer.getByRole('heading', { name: 'Xem lại và đặt hàng' })).toBeVisible()
   await expect(fee).toContainText('Miễn phí ship')
   const code = await placeOrder(customer)
@@ -134,6 +135,7 @@ test('the owner finds orders by date', async ({ page: owner, browser }) => {
   const shown = (date: string) => date.split('-').reverse().join('/')
 
   await owner.goto('/quan-ly/don-hang')
+  await openFilters(owner)
   await owner.getByLabel('Từ ngày', { exact: true }).fill(shown(day(0)))
   await owner.getByLabel('Đến ngày', { exact: true }).fill(shown(day(-1)))
   await owner.getByRole('button', { name: 'Tìm' }).click()
@@ -241,14 +243,14 @@ test('a customer sorts the books', async ({ page }) => {
   await page.goto('/?danh-muc=6')
   await choice.selectOption('Tình trạng tốt nhất')
   await expect(page).toHaveURL(/sap-xep=tinh-trang/)
-  await expect(page.locator('.book-card').first()).toContainText('Như mới')
-  await expect(page.locator('.book-card').last()).not.toContainText('Như mới')
+  await expect(page.locator('a.book-card').first()).toContainText('Như mới')
+  await expect(page.locator('a.book-card').last()).not.toContainText('Như mới')
 
   // Without the search. The real prices are compared, because other tests add books too.
   await page.goto('/')
   await choice.selectOption('Giá tăng dần')
   await expect(page).toHaveURL(/sap-xep=gia-tang/)
-  await expect(page.locator('.book-card').first()).toBeVisible()
+  await expect(page.locator('a.book-card').first()).toBeVisible()
   const prices = (await page.locator('.card-price').allInnerTexts()).map((text) => Number(text.replace(/\D/g, '')))
   expect(prices).toEqual(prices.toSorted((a, b) => a - b))
 })
@@ -272,7 +274,7 @@ test('the footer shows how to reach the store', async ({ page }) => {
 
 test('a button goes back to the top', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.book-card').last()).toBeVisible()
+  await expect(page.locator('a.book-card').last()).toBeVisible()
   const button = page.getByRole('button', { name: 'Lên đầu trang' })
   await expect(button).toBeHidden()
 
@@ -302,4 +304,38 @@ test('cuts the QR code out of a screenshot', async ({ page }) => {
   // The screenshot is tall, and only the square QR code is left. It is not saved, because other tests use this store too.
   const size = await picture.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight])
   expect(size).toEqual([600, 600])
+})
+
+test('the chat covers nothing while ordering on a phone, and the button to buy is always visible', async ({ page }) => {
+  test.skip(page.viewportSize()!.width > 760, 'Computers have enough space for both.')
+  const chat = page.getByRole('button', { name: 'Chat với trợ lý AI' })
+  // Below everything that the customer reads or fills in, also before scrolling.
+  const expectBelowThePage = async () => {
+    await expect(chat).toBeVisible()
+    const main = (await page.locator('.paper').boundingBox())!
+    expect((await chat.boundingBox())!.y).toBeGreaterThanOrEqual(main.y + main.height)
+  }
+  const title = newTitle()
+  await signIn(page)
+  await addBook(page, title, 1)
+  await openBook(page, title)
+  const buy = page.getByRole('button', { name: 'Thêm vào giỏ' })
+  await expect(buy).toBeInViewport({ ratio: 1 })
+  const [chatBox, buyBox] = [(await chat.boundingBox())!, (await buy.boundingBox())!]
+  expect(chatBox.y + chatBox.height).toBeLessThanOrEqual(buyBox.y)
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(buy).toBeInViewport({ ratio: 1 })
+
+  await goToReview(page, title)
+  await expectBelowThePage()
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Thông tin nhận hàng' })).toBeVisible()
+  await expectBelowThePage()
+  await page.getByRole('link', { name: 'Giỏ hàng' }).click()
+  await expect(page.getByRole('link', { name: 'Tiến hành đặt hàng' })).toBeVisible()
+  await expectBelowThePage()
+  await page.getByRole('link', { name: 'Tiến hành đặt hàng' }).click()
+  await page.getByRole('button', { name: 'Xem lại đơn hàng' }).click()
+  await placeOrder(page)
+  await expectBelowThePage()
 })

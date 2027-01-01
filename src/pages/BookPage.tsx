@@ -3,12 +3,13 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import type { components } from '../api/schema.d.ts'
 import { ConditionBar } from '../components/ConditionBar.tsx'
 import { Icon } from '../components/Icon.tsx'
+import { LoadingFailed } from '../components/LoadingFailed.tsx'
 import { Message } from '../components/Message.tsx'
+import { Page } from '../components/Page.tsx'
 import { ApiError } from '../lib/api.ts'
 import { setQuantity, useCart } from '../lib/cart.ts'
 import { formatPrice } from '../lib/format.ts'
 import { conditions } from '../lib/labels.ts'
-import { errorMessage } from '../lib/messages.ts'
 import { useRestoredScroll } from '../lib/scroll.ts'
 import { useApi } from '../lib/useApi.ts'
 import { NotFoundPage } from './NotFoundPage.tsx'
@@ -19,65 +20,95 @@ export function BookPage() {
   const { id } = useParams()
   const { state } = useLocation()
   const navigate = useNavigate()
-  const { data: book, error } = useApi<Book>(`/books/${id}`)
+  const { data: book, error, reload } = useApi<Book>(`/books/${id}`)
   useRestoredScroll(book !== undefined)
 
   // 400 means that the address does not contain a book number.
   if (error instanceof ApiError && [400, 404].includes(error.status)) return <NotFoundPage />
-  if (error !== undefined) return <Message kind="error">{errorMessage(error)}</Message>
-  if (!book) return null
 
-  const back = (
+  const backText = (
     <>
       <Icon name="back" /> Quay lại
     </>
   )
+  // From the list it really goes back, so the list has the same search, page and position.
+  const back = state?.fromCatalogue ? (
+    <button className="link back-to-list" onClick={() => navigate(-1)}>
+      {backText}
+    </button>
+  ) : (
+    <Link className="link back-to-list" to="/">
+      {backText}
+    </Link>
+  )
+  if (error !== undefined) {
+    return (
+      <Page above={back}>
+        <LoadingFailed error={error} onRetry={reload} />
+      </Page>
+    )
+  }
   return (
-    <>
-      <p className="back-to-list">
-        {/* From the list it really goes back, so the list has the same search, page and position. */}
-        {state?.fromCatalogue ? (
-          <button className="link" onClick={() => navigate(-1)}>
-            {back}
-          </button>
-        ) : (
-          <Link className="link" to="/">
-            {back}
-          </Link>
-        )}
-      </p>
-      <article className="book-page">
-        <Photos photos={book.photos} title={book.title} />
-        <div className="stack">
-          <div>
-            <h1>{book.title}</h1>
-            <p className="muted author">{book.author}</p>
-          </div>
+    <Page above={back} bare>
+      {book ? <OpenBook book={book} /> : <LoadingBook />}
+    </Page>
+  )
+}
+
+/** The same book without text, so the page does not jump when the text arrives. */
+function LoadingBook() {
+  return (
+    <div className="book-page loading">
+      <div className="book-photos" />
+      <div className="book-facts">
+        <output className="muted">Đang tải sách…</output>
+      </div>
+    </div>
+  )
+}
+
+/** The photos on the left page, and everything else on the right page. */
+function OpenBook({ book }: { book: Book }) {
+  const condition = conditions[book.condition]
+  return (
+    <article className="book-page">
+      <Photos photos={book.photos} title={book.title} />
+      <div className="stack book-facts">
+        <div>
+          <h1>{book.title}</h1>
+          <p className="muted author">{book.author}</p>
+        </div>
+        <div className="price-row">
           <p className="price">{formatPrice(book.price)}</p>
-          <div className="panel stack condition-panel">
-            <ConditionBar value={book.condition} />
-            <p>{conditions[book.condition].description}</p>
+          <ConditionBar value={book.condition} />
+        </div>
+        {book.quantity > 0 ? (
+          <AddToCart book={book} />
+        ) : (
+          <>
+            <Message>
+              <strong>Sách này đã bán.</strong>
+              <br />
+              Tiệm không còn cuốn nào ở tình trạng này.
+            </Message>
+            <Link className="button outline" to="/">
+              Xem sách đang bán
+            </Link>
+          </>
+        )}
+        <div className="slip">
+          <h2>Phiếu sách</h2>
+          <dl>
+            <dt>Tình trạng</dt>
+            <dd>
+              <strong>{condition.label}.</strong> <span>{condition.description}</span>
+            </dd>
             {book.conditionNotes && (
-              <p className="own-lines">
-                <strong>Ghi chú của tiệm:</strong> {book.conditionNotes}
-              </p>
+              <>
+                <dt>Ghi chú của tiệm</dt>
+                <dd className="own-lines">{book.conditionNotes}</dd>
+              </>
             )}
-          </div>
-          {book.quantity > 0 ? (
-            <AddToCart book={book} />
-          ) : (
-            <>
-              <Message>
-                <strong>Sách này đã bán.</strong>
-                <br />
-                Tiệm không còn cuốn nào ở tình trạng này.
-              </Message>
-              <Link className="button outline" to="/">
-                Xem sách đang bán
-              </Link>
-            </>
-          )}
-          <dl className="details">
             <dt>Danh mục</dt>
             <dd>{book.category}</dd>
             {book.publisher && (
@@ -93,25 +124,29 @@ export function BookPage() {
               </>
             )}
           </dl>
-          {book.description && (
-            <div>
-              <h2>Giới thiệu</h2>
-              <p className="own-lines">{book.description}</p>
-            </div>
-          )}
         </div>
-      </article>
-    </>
+        {book.description && (
+          <div>
+            <h2>Giới thiệu</h2>
+            <p className="own-lines">{book.description}</p>
+          </div>
+        )}
+      </div>
+    </article>
   )
 }
 
+/** On a phone this is a bar at the bottom of the screen, which repeats the price. */
 function AddToCart({ book }: { book: Book }) {
   const inCart = useCart().find((entry) => entry.bookId === book.id)?.quantity ?? 0
   return (
     <div className="add-to-cart">
-      <strong>Còn {book.quantity} cuốn</strong>
+      <span className="card-price" aria-hidden="true">
+        {formatPrice(book.price)}
+      </span>
+      <span className="left">Còn {book.quantity} cuốn</span>
       <button
-        className="button phone-wide"
+        className="button"
         disabled={inCart >= book.quantity}
         onClick={() => setQuantity(book.id, book.title, inCart + 1)}
       >
@@ -131,7 +166,7 @@ function AddToCart({ book }: { book: Book }) {
 function Photos({ photos, title }: { photos: Book['photos']; title: string }) {
   const [shown, setShown] = useState(0)
   return (
-    <div>
+    <div className="book-photos">
       <img
         className="photo whole"
         src={photos[shown].largeUrl}

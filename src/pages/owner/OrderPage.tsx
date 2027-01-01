@@ -3,6 +3,7 @@ import { Link, useOutletContext, useParams } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { DeliveryFields } from '../../components/DeliveryFields.tsx'
 import { TextAreaField } from '../../components/Field.tsx'
+import { LoadingFailed } from '../../components/LoadingFailed.tsx'
 import { Message } from '../../components/Message.tsx'
 import { OrderSteps } from '../../components/OrderSteps.tsx'
 import { OrderSummary } from '../../components/OrderSummary.tsx'
@@ -22,7 +23,7 @@ import { ShippingBox } from './Shipping.tsx'
 
 export function OrderPage() {
   const { code = '' } = useParams()
-  const { data, error } = useApi<OwnerOrder>(`/admin/orders/${encodeURIComponent(code)}`)
+  const { data, error, reload } = useApi<OwnerOrder>(`/admin/orders/${encodeURIComponent(code)}`)
   if (error instanceof ApiError && error.status === 404) {
     return (
       <>
@@ -31,7 +32,7 @@ export function OrderPage() {
       </>
     )
   }
-  if (error !== undefined) return <Message kind="error">{errorMessage(error)}</Message>
+  if (error !== undefined) return <LoadingFailed error={error} onRetry={reload} />
   // A new key starts again when another order opens.
   return data ? <OrderView key={code} loaded={data} /> : null
 }
@@ -90,7 +91,7 @@ function OrderView({ loaded }: { loaded: OwnerOrder }) {
           <h1 className="order-code">{order.code}</h1>
           <p className="muted small">Đặt lúc {formatDateTime(order.placedAt)}</p>
         </div>
-        <div className="row">
+        <div className="row stamped">
           <OrderStatusLabel value={order.status} />
           <PaymentStatusLabel value={order.paymentStatus} />
         </div>
