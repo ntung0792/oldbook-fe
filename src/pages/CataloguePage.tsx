@@ -37,14 +37,6 @@ export function CataloguePage() {
   const cleared = pageParams({ search: '', categories: [], conditions: [], sort: filters.sort })
   const narrowed = filters.search !== '' || filterCount > 0
 
-  if (books.data?.total === 0 && !narrowed) {
-    return (
-      <Page title="Chưa có sách đang bán" width="slim">
-        <p>Tiệm đang chuẩn bị sách. Mời bạn quay lại sau.</p>
-      </Page>
-    )
-  }
-
   function apply(next: Filters) {
     setFilterPanel(false)
     setParams(pageParams(next))
@@ -66,7 +58,8 @@ export function CataloguePage() {
     />
   )
 
-  const nothingFound = books.data?.total === 0
+  const nothingFound = books.data?.total === 0 && narrowed
+  const noBooksYet = books.data?.total === 0 && !narrowed
   // The heading also stays while books load, so the list for sorting keeps the keyboard focus.
   const heading = filters.search ? `Kết quả cho “${filters.search}”` : 'Sách đang bán'
 
@@ -76,7 +69,9 @@ export function CataloguePage() {
       width="wide"
       title={nothingFound ? 'Không tìm thấy sách phù hợp' : heading}
       below={
-        books.data && !nothingFound ? (
+        noBooksYet ? (
+          'Tiệm đang chuẩn bị sách. Mời bạn quay lại sau.'
+        ) : books.data && !nothingFound ? (
           <>
             {books.data.total} tựa sách
             {narrowed ? (
@@ -131,7 +126,12 @@ export function CataloguePage() {
             <NoResults search={filters.search} filters={[...categoryNames, ...otherFilters]} all={`/?${cleared}`} />
           )}
           {books.error === undefined && !books.data && <EmptyShelves />}
-          {books.data && !nothingFound && (
+          {noBooksYet && (
+            <div className="no-books">
+              <EmptyShelves />
+            </div>
+          )}
+          {books.data && books.data.total > 0 && (
             <>
               <Shelves>
                 {books.data.books.map((book, i) => (
@@ -182,7 +182,7 @@ function Shelves({ children }: { children: ReactNode }) {
   )
 }
 
-/** Shown while the books are loading. The heading says so in words. */
+/** Shown while the books are loading, and without the places for books in a store that has none yet. */
 function EmptyShelves() {
   return (
     <div aria-hidden="true">

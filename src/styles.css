@@ -360,6 +360,7 @@ a.book-card:focus-visible .photo { box-shadow: var(--light-shadow); }
 /* The shelves while the books are loading. */
 .empty .photo { background: #0005; box-shadow: none; }
 .empty .label { min-height: 118px; background: #d9ccb0; }
+.no-books .photo, .no-books .label { visibility: hidden; }
 .empty i { height: 12px; margin-top: 8px; background: #b9a988; }
 .empty i:nth-child(1) { width: 80%; }
 .empty i:nth-child(2) { width: 50%; }
