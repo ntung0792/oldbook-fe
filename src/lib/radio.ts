@@ -9,7 +9,7 @@ type Radio = {
   name: string
   turnOn: () => void
   turnOff: () => void
-  /** One piece further with 1, one back with -1. */
+  /** One piece further with 1, one back with -1. Does nothing while the radio is off. */
   skip: (step: 1 | -1) => void
 }
 

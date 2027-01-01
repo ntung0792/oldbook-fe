@@ -45,6 +45,12 @@ async function open(pieces = music) {
 
 const radio = () => screen.getByRole('region', { name: 'Đài nhạc' })
 const knob = () => screen.getByRole('switch', { name: 'Bật nhạc' })
+/** The piece has played to its end. */
+function finish(audio: HTMLAudioElement) {
+  const now = Date.now()
+  vi.spyOn(Date, 'now').mockReturnValue(now + 200_000)
+  fireEvent.ended(audio)
+}
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
 
 test('starts by itself where the browser allows it', async () => {
@@ -91,7 +97,7 @@ test('repeats the whole list', async () => {
   allowed = true
   const audio = await open()
   for (const name of ['Mưa', 'Dạo khúc', 'Chiều thu', 'Mưa']) {
-    fireEvent.ended(audio)
+    finish(audio)
     expect(radio()).toHaveTextContent(`♪ ${name}`)
     expect(knob()).toBeChecked()
   }
@@ -100,7 +106,7 @@ test('repeats the whole list', async () => {
 test('repeats a single piece', async () => {
   allowed = true
   const audio = await open([music[0]])
-  fireEvent.ended(audio)
+  finish(audio)
   expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2)
   expect(audio).toHaveAttribute('src', '/photos/music/a.mp3')
   expect(knob()).toBeChecked()
@@ -115,17 +121,55 @@ test('the buttons go round in both directions', async () => {
   expect(radio()).toHaveTextContent('♪ Chiều thu')
 })
 
+test('the buttons start no music while the radio is off', async () => {
+  const audio = await open()
+  allowed = true
+  // Also when this is the first click of the visitor.
+  await press('Bản nhạc sau')
+  expect(knob()).not.toBeChecked()
+
+  await userEvent.click(knob())
+  await userEvent.click(knob())
+  await press('Bản nhạc sau')
+  await press('Bản nhạc trước')
+  await press('Bản nhạc trước')
+  expect(knob()).not.toBeChecked()
+  expect(radio()).toHaveTextContent('OFF')
+  expect(localStorage.getItem('radio')).toBe('off')
+  // The same music goes on.
+  await userEvent.click(knob())
+  expect(audio).toHaveAttribute('src', '/photos/music/a.mp3')
+})
+
+test('the tooltip of the red knob says what a click does', async () => {
+  allowed = true
+  await open()
+  expect(screen.getByText('Tắt')).toBeInTheDocument()
+  await userEvent.click(knob())
+  expect(screen.getByText('Bật')).toBeInTheDocument()
+})
+
 test('skips files that cannot be played, and stops when none can', async () => {
   allowed = true
   const audio = await open()
   fireEvent.error(audio)
   expect(radio()).toHaveTextContent('♪ Mưa')
+  finish(audio)
+  expect(radio()).toHaveTextContent('♪ Dạo khúc')
 
   // From now on every file is damaged.
   vi.mocked(HTMLMediaElement.prototype.play).mockImplementation(() => Promise.reject(new DOMException('', 'NotSupportedError')))
   vi.mocked(HTMLMediaElement.prototype.play).mockClear()
   for (let i = 0; i < 3; i++) fireEvent.error(audio)
   expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2)
+  expect(knob()).not.toBeChecked()
+})
+
+test('switches itself off when every piece ends at once, because the computer has no sound', async () => {
+  allowed = true
+  const audio = await open()
+  for (let i = 0; i < 3; i++) fireEvent.ended(audio)
+  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(3)
   expect(knob()).not.toBeChecked()
 })
 

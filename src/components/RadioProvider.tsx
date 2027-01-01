@@ -15,12 +15,15 @@ export function RadioProvider({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState(0)
   /** How many files in a row could not be played. */
   const failures = useRef(0)
+  /** When the piece was started. */
+  const startedAt = useRef(0)
   const hasMusic = music.length > 0
 
   /** Goes round: after the last piece comes the first one, and before the first one the last. */
   function play(index: number) {
     const next = (index + music.length) % music.length
     setCurrent(next)
+    startedAt.current = Date.now()
     audio.current!.src = music[next].url
     start()
   }
@@ -44,7 +47,8 @@ export function RadioProvider({ children }: { children: ReactNode }) {
   }
 
   function skip(step: 1 | -1) {
-    rememberSwitch(true)
+    // Only the red knob turns the radio on.
+    if (!on) return
     failures.current = 0
     play(current + step)
   }
@@ -53,6 +57,14 @@ export function RadioProvider({ children }: { children: ReactNode }) {
     failures.current += 1
     if (failures.current < music.length) play(current + 1)
     else setOn(false)
+  }
+
+  function onEnded() {
+    // Firefox "plays" a piece in a moment when the computer has no sound. Without this, the radio would ask the server
+    // for the next piece again and again.
+    if (Date.now() - startedAt.current < 1000) return onError()
+    failures.current = 0
+    play(current + 1)
   }
 
   const startByItself = useEffectEvent((event?: Event) => {
@@ -83,10 +95,9 @@ export function RadioProvider({ children }: { children: ReactNode }) {
         ref={audio}
         preload="none"
         onPlay={() => setOn(true)}
-        onPlaying={() => (failures.current = 0)}
         // At the end of a piece the next one follows at once, so the radio stays on.
         onPause={(event) => !event.currentTarget.ended && setOn(false)}
-        onEnded={() => play(current + 1)}
+        onEnded={onEnded}
         onError={onError}
       />
     </RadioContext>
