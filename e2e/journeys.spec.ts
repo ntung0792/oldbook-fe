@@ -318,6 +318,23 @@ test('a wide screen has the bookcase in the centre, between the filters and the 
   }
 })
 
+test('the search field is in the centre of the header', async ({ page }) => {
+  test.skip(!!test.info().project.use.isMobile, 'On a phone it is below the logo')
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Chính' })
+  await expect(nav.getByRole('link', { name: 'Đăng nhập' })).toBeVisible()
+  for (const width of [800, 1100, 1280, 1366, 1536, 1920]) {
+    await page.setViewportSize({ width, height: 800 })
+    const search = (await page.locator('.search').boundingBox())!
+    const middle = await page.evaluate(() => document.documentElement.clientWidth / 2)
+    if (width >= 1100) expect(Math.abs(search.x + search.width / 2 - middle), `at ${width}`).toBeLessThanOrEqual(1)
+    // It covers neither the logo nor the links.
+    const logo = (await page.locator('.site-header .logo').boundingBox())!
+    expect(search.x, `at ${width}`).toBeGreaterThan(logo.x + logo.width)
+    expect(search.x + search.width, `at ${width}`).toBeLessThan((await nav.boundingBox())!.x)
+  }
+})
+
 test('the logo opens the home page', async ({ page }) => {
   await page.goto('/?q=kim&trang=1')
   await expect(page.getByRole('heading', { name: 'Kết quả cho “kim”' })).toBeVisible()
@@ -341,6 +358,8 @@ test('a button goes back to the top', async ({ page }) => {
   const button = page.getByRole('button', { name: 'Lên đầu trang' })
   await expect(button).toBeHidden()
 
+  // Titles can need another line when the fonts arrive.
+  await page.evaluate(() => document.fonts.ready)
   const height = () => page.evaluate(() => document.documentElement.scrollHeight)
   const before = await height()
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
