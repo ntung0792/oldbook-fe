@@ -240,13 +240,17 @@ body:not(:has(.owner))::before { content: ''; position: fixed; inset: 0; z-index
 .calendar-foot .icon { width: 19px; height: 19px; }
 @media (hover: hover) {
   .calendar-head button:hover { background: #fff3; }
-  .calendar .choices button:not([aria-current]):hover, .calendar-foot button:hover { background: #8a5a1a33; }
+  .calendar .sheet button:not([aria-current]):hover, .calendar-foot button:hover { background: #8a5a1a33; }
 }
 .calendar table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 15px; line-height: 1; }
 .calendar th { padding: 0 0 5px; border-bottom: 1px solid #b6a27c; color: #6b573c; font-size: 13px; }
 .calendar td { height: 25px; padding: 0; }
 .calendar :is(th, td):last-child { color: var(--wine); }
-.calendar .today { display: inline-grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: var(--wine); color: #fff; font-weight: 700; }
+.calendar td button { display: grid; place-items: center; width: 25px; height: 25px; margin: 0 auto; border-radius: 50%; }
+.calendar td [aria-current] { background: var(--wine); color: #fff; font-weight: 700; }
+/* The ring of the selected day. Around today it is inside the red circle, so both can be seen. */
+.calendar td [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--wine); font-weight: 700; }
+.calendar td [aria-current][aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--wine), inset 0 0 0 3.5px var(--paper); }
 
 /* A bookcase of old wood. Its background has these layers, from front to back: the sides, the bottom and the top, the
    shadow they throw, and the back wall. "isolation" keeps the layers of the shelves below the buttons in the corner. */

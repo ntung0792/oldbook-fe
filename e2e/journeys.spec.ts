@@ -320,7 +320,7 @@ test('a wide screen has the bookcase in the centre, between the filters and the 
   }
 })
 
-test('a visitor can look at any month in the calendar on the wall', async ({ page, isMobile }) => {
+test('a visitor can look at any month and select a day in the calendar on the wall', async ({ page, isMobile }) => {
   test.skip(isMobile, 'A phone has no space for the calendar.')
   await page.setViewportSize({ width: 1366, height: 800 })
   await page.goto('/')
@@ -331,17 +331,19 @@ test('a visitor can look at any month in the calendar on the wall', async ({ pag
     // The size never changes, so the buttons stay where they are.
     expect(await calendar.boundingBox()).toEqual(size)
   }
-  await expect(calendar.locator('.today')).toBeVisible()
+  await expect(calendar.locator('[aria-current]')).toBeVisible()
   await clickInCalendar(/chọn tháng/)
   await clickInCalendar(/chọn năm/)
   await clickInCalendar('12 năm sau')
   await clickInCalendar('2032')
   // This month has six weeks.
   await clickInCalendar('Th 5', true)
-  await expect(calendar.getByRole('cell', { name: '31' })).toBeVisible()
-  await expect(calendar.locator('.today')).toBeHidden()
+  await expect(calendar.locator('[aria-current]')).toBeHidden()
+  await clickInCalendar('31')
+  await expect(calendar.getByRole('button', { name: '31', pressed: true })).toBeVisible()
   await clickInCalendar('Về hôm nay')
-  await expect(calendar.locator('.today')).toBeVisible()
+  await expect(calendar.locator('[aria-current]')).toBeVisible()
+  await expect(calendar.locator('[aria-pressed=true]')).toBeHidden()
 })
 
 test('the search field is in the centre of the header', async ({ page }) => {

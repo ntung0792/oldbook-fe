@@ -31,6 +31,26 @@ test('shows other months without a mark, and goes back to today', async () => {
   expect(screen.getByRole('button', { name: 'Tháng 1, 2027, chọn tháng' })).toHaveFocus()
 })
 
+test('puts a ring around any one day, and today keeps its mark', async () => {
+  const { container } = render(<WallCalendar today={today} />)
+  const ringed = () => screen.queryAllByRole('button', { pressed: true }).map((day) => day.textContent)
+  await click('15')
+  await click('20')
+  expect([ringed(), marked(container)]).toEqual([['20'], '31'])
+  // The ring belongs to one date, not to the same day of every month.
+  await click('Tháng sau')
+  expect(ringed()).toEqual([])
+  await click('Tháng trước')
+  expect(ringed()).toEqual(['20'])
+  await click('20')
+  expect(ringed()).toEqual([])
+  await click('31')
+  expect([ringed(), marked(container)]).toEqual([['31'], '31'])
+  await click('Về hôm nay')
+  expect([ringed(), marked(container)]).toEqual([[], '31'])
+  expect(screen.queryByRole('button', { name: 'Về hôm nay' })).not.toBeInTheDocument()
+})
+
 test('finds a date that is far away by its year and month', async () => {
   const { container } = render(<WallCalendar today={today} />)
   await click('Tháng 1, 2027, chọn tháng')
