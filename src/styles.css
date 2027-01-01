@@ -183,21 +183,41 @@ body:not(:has(.owner))::before { content: ''; position: fixed; inset: 0; z-index
 .filter-buttons .button { padding: 0 12px; }
 .prices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-/* "isolation" keeps the layers of the shelves below the buttons in the corner. */
-.case { --side: 24px; isolation: isolate; padding: 22px var(--side) 24px; border: solid; border-width: 12px 14px 16px; border-color: #7d5231 #66401f #4c2e17 #734a2a; background: linear-gradient(#0009, #0000 30px), linear-gradient(90deg, #1a0e06b0, #0000 7%, #0000 93%, #1a0e06b0), linear-gradient(#2a180c, #3d2514); box-shadow: 0 0 0 1px #2a180c; }
-.book-grid { --gap: 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px var(--gap); margin: 0; padding: 0; list-style: none; }
+/* A bookcase of old wood. Its background has these layers, from front to back: the sides, the bottom and the top, the
+   shadow they throw, and the back wall. "isolation" keeps the layers of the shelves below the buttons in the corner. */
+.case {
+  --side: 38px; /* from the outer edge to the first book */
+  --post: 20px; /* the width of a side */
+  --board: url('./assets/wood-board.webp');
+  --post-wood: url('./assets/wood-post.webp');
+  isolation: isolate;
+  padding: 40px var(--side) 46px;
+  background:
+    linear-gradient(90deg, #ffe9c455, #ffe9c411 2px, #0000 60%, #000a) 0 0 / var(--post) 100% no-repeat,
+    linear-gradient(270deg, #ffe9c433, #ffe9c411 2px, #0000 60%, #000a) 100% 0 / var(--post) 100% no-repeat,
+    var(--post-wood) 0 0 / var(--post) auto repeat-y,
+    var(--post-wood) 100% -140px / var(--post) auto repeat-y,
+    linear-gradient(#ffe9c455, #ffe9c411 2px, #0000 60%, #0009) 0 100% / 100% 28px no-repeat,
+    var(--board) -500px 100% / 900px 28px repeat-x,
+    linear-gradient(#ffe9c466, #0000 2px, #0000 15px, #0008) 0 0 / 100% 22px no-repeat,
+    var(--board) 0 0 / 900px 22px repeat-x,
+    linear-gradient(#000c, #0000) 0 22px / 100% 80px no-repeat,
+    linear-gradient(90deg, #000c, #0000 64px, #0000 calc(100% - 64px), #000c),
+    url('./assets/wood-back.webp') 0 0 / 520px;
+  box-shadow: 0 14px 30px #000a, 0 2px 4px #000a;
+}
+.book-grid { --gap: 24px; --others: 3; /* books beside the first one on a shelf */ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px var(--gap); margin: 0; padding: 0; list-style: none; }
 .book-grid li { display: flex; }
-.book-card { display: grid; grid-template-rows: auto 15px 1fr; width: 100%; color: inherit; text-decoration: none; }
-.book-card .photo { width: 88%; margin: 0 auto; border-radius: 1px; box-shadow: -5px 0 9px -3px #000a, 6px 0 12px -2px #000b; }
-/* The board of a shelf reaches from one side of the bookcase to the other, also below a row that is not full. */
-.plank { --half: calc(var(--gap) / -2); position: relative; z-index: 1; margin: 0 var(--half); background: linear-gradient(#a06c42, #7b4e2c 35%, #5b3719); box-shadow: 0 7px 9px #0009; }
-li:nth-child(4n + 1) .plank { margin-left: calc(-1 * var(--side)); }
-li:nth-child(4n) .plank { margin-right: calc(-1 * var(--side)); }
-li:last-child:nth-child(4n + 1) .plank { margin-right: calc(-300% - 3 * var(--gap) - var(--side)); }
-li:last-child:nth-child(4n + 2) .plank { margin-right: calc(-200% - 2 * var(--gap) - var(--side)); }
-li:last-child:nth-child(4n + 3) .plank { margin-right: calc(-100% - var(--gap) - var(--side)); }
+.book-card { display: grid; grid-template-rows: auto 23px 1fr; width: 100%; color: inherit; text-decoration: none; }
+.book-card .photo { width: 88%; margin: 0 auto; border-radius: 1px; box-shadow: -3px 0 7px -2px #000a, 7px 1px 12px -1px #000c; }
+/* The first book of a shelf draws the whole board, so the wood has no joints. The board ignores the mouse, because the
+   other books stand on it too. */
+.plank { --end: calc(var(--post) - var(--side)); display: none; position: relative; z-index: 1; margin: 0 calc(var(--others) * (-100% - var(--gap)) + var(--end)) 0 var(--end); background: linear-gradient(#0009, #0003 8px, #0000 9px, #ffe9c499 9px, #ffe9c433 11px, #0000 60%, #0009), var(--board) -250px 0 / 900px 28px; pointer-events: none; }
+li:nth-child(4n + 1) .plank { display: block; }
+/* The shadow of the board on the back wall. */
+.plank::after { content: ''; position: absolute; inset: 100% 0 auto; height: 70px; background: linear-gradient(#000d, #0006 35%, #0000); }
 /* A paper label, held by a brass pin. */
-.label { position: relative; z-index: 2; display: flex; flex-direction: column; margin: -5px 2px 0; padding: 9px 11px; background: var(--paper); box-shadow: 0 3px 7px #0009; }
+.label { position: relative; z-index: 2; grid-row: 3; display: flex; flex-direction: column; margin: -5px 2px 0; padding: 9px 11px; background: linear-gradient(#0000, #8a5a1a14), var(--paper); box-shadow: 0 1px 1px #0008, 0 5px 9px -1px #000b; }
 .label::before { content: ''; position: absolute; top: 3px; left: calc(50% - 2px); width: 5px; height: 5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c9, #b18a3c 60%, #6f5118); }
 .label strong { display: -webkit-box; margin-top: 5px; overflow: hidden; font-family: var(--serif); font-size: 18px; line-height: 1.18; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .label .author { margin: 1px 0 7px; font-size: 15.5px; }
@@ -207,7 +227,7 @@ li:last-child:nth-child(4n + 3) .plank { margin-right: calc(-100% - var(--gap) -
 /* Light behind the whole book, under the mouse or when it is selected with the keyboard. */
 a.book-card { position: relative; --light-shadow: -2px 0 6px -2px #0006, 4px 2px 9px -1px #0007; }
 a.book-card::before, a.book-card::after { content: ''; position: absolute; opacity: 0; }
-a.book-card::before { inset: -22px calc(var(--gap) / -2) -13px; z-index: -1; background: radial-gradient(ellipse 120% 75% at 50% 25%, #ffe9b4, #f6c978 45%, #c98a3f 80%, #8f5b2a); }
+a.book-card::before { inset: -18px calc(var(--gap) / -2) -12px; z-index: -1; background: radial-gradient(ellipse 120% 75% at 50% 25%, #ffe9b4f0, #f6c978d8 45%, #d09a4ec0 80%, #a8713aa8); }
 /* A little light on the board too. */
 a.book-card::after { grid-row: 2 / 3; inset: 0 calc(var(--gap) / -2); z-index: 1; background: #ffe2a040; }
 /* Dark, because the light is behind it. */
@@ -219,7 +239,7 @@ a.book-card:focus-visible .photo { box-shadow: var(--light-shadow); }
   a.book-card::before, a.book-card::after { transition: opacity .15s; }
 }
 /* The shelves while the books are loading. */
-.empty .photo { background: #4a2f1b; box-shadow: none; }
+.empty .photo { background: #0005; box-shadow: none; }
 .empty .label { min-height: 118px; background: #d9ccb0; }
 .empty i { height: 12px; margin-top: 8px; background: #b9a988; }
 .empty i:nth-child(1) { width: 80%; }
@@ -568,13 +588,10 @@ legend { padding: 0; margin-bottom: 6px; font-size: 16px; font-weight: 700; }
   .catalogue aside { display: none; }
   .filters .choice { min-height: 38px; }
   .filters .input { min-height: 44px; }
-  .case { --side: 12px; margin: 0 -4px; padding-block: 16px; border-width: 8px 8px 12px; }
-  .book-grid { --gap: 14px; grid-template-columns: 1fr 1fr; gap: 20px var(--gap); }
+  .case { --side: 20px; --post: 12px; margin: 0 -4px; padding-block: 36px 40px; }
+  .book-grid { --gap: 14px; --others: 1; grid-template-columns: 1fr 1fr; }
   /* Two books on each shelf. */
-  li:nth-child(n) .plank { margin: 0 var(--half); }
-  li:nth-child(2n + 1) .plank { margin-left: calc(-1 * var(--side)); }
-  li:nth-child(2n) .plank { margin-right: calc(-1 * var(--side)); }
-  li:last-child:nth-child(2n + 1) .plank { margin-right: calc(-100% - var(--gap) - var(--side)); }
+  li:nth-child(2n + 1) .plank { display: block; }
   .label { margin-inline: 0; padding-inline: 9px; }
   .label strong { font-size: 17px; }
 
