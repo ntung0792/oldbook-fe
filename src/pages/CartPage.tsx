@@ -70,9 +70,9 @@ function EmptyCart() {
   return (
     <Page title="Giỏ hàng đang trống" width="slim">
       <div className="stack">
-        <p>Chọn vài cuốn bạn thích, giỏ hàng sẽ được lưu trên thiết bị này.</p>
+        <p>Chọn sách tại trang chủ</p>
         <Link className="button" to="/">
-          Xem sách đang bán
+          Quay lại
         </Link>
       </div>
     </Page>
