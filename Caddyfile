@@ -1,5 +1,7 @@
 # The optional address for the monitoring. Without MONITOR=on, nothing is imported and the address does not exist.
 import monitor/{$MONITOR}/*.caddy
+# The optional second address, in the same way with REDIRECT=on.
+import redirect/{$REDIRECT}/*.caddy
 
 # SITE_ADDRESS is the public address, for example books.example.com. Caddy then gets the certificate itself.
 # API_ADDRESS is the server. Request logging is off, because addresses can contain search terms.
