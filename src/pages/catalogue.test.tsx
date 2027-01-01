@@ -153,10 +153,18 @@ test('ignores filters in the address that make no sense', async () => {
   expect(await screen.findByRole('link', { name: /Mắt biếc/ })).toBeInTheDocument()
 })
 
-test('tells customers that a new store has no books yet', async () => {
-  open('/', { 'GET /books?page=1': list(0), 'GET /categories': { body: [] } })
-  expect(await screen.findByRole('heading', { name: 'Chưa có sách đang bán' })).toBeInTheDocument()
-  expect(screen.queryByText('Tình trạng')).not.toBeInTheDocument()
+test('shows the complete home page of a new store without books', async () => {
+  // The test browser cannot play anything.
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+  const music = [{ id: 'a', name: 'Mưa', seconds: 200, url: '/photos/music/a.mp3' }]
+  open('/', { 'GET /books?page=1': list(0), 'GET /categories': { body: [] }, 'GET /music': { body: music } })
+  expect(await screen.findByText('Tiệm đang chuẩn bị sách. Mời bạn quay lại sau.')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Sách đang bán' })).toBeInTheDocument()
+  expect(screen.getByText('Tình trạng')).toBeInTheDocument()
+  expect(screen.getByLabelText('Sắp xếp theo:')).toBeInTheDocument()
+  expect(await screen.findByRole('region', { name: 'Đài nhạc' })).toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'Lịch' })).toBeInTheDocument()
+  expect(screen.queryByText('Đang tải sách…')).not.toBeInTheDocument()
 })
 
 test('returns from a book to the same results and position', async () => {
