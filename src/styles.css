@@ -128,9 +128,12 @@ body:not(:has(.owner))::before { content: ''; position: fixed; inset: 0; z-index
   .to-top:hover { filter: brightness(.85); }
   .chat-button:hover .closed-book { filter: drop-shadow(0 2px 2px #0009) drop-shadow(0 8px 10px #000b) brightness(1.1); }
   /* The tooltip shows the name that screen readers read. */
-  .chat-button:hover::after, .button.refresh:hover::after { content: attr(aria-label); position: absolute; padding: 6px 12px; border-radius: 2px; background: var(--dark-wood); color: #fff; font-size: 15px; font-weight: 400; white-space: nowrap; pointer-events: none; }
+  .chat-button:hover::after, .button.refresh:hover::after { content: attr(aria-label); }
+  .chat-button:hover::after, .button.refresh:hover::after, .knob:hover + .knob-tip { display: block; position: absolute; padding: 6px 12px; border-radius: 2px; background: var(--dark-wood); color: #fff; font-size: 15px; font-weight: 400; white-space: nowrap; pointer-events: none; }
   .chat-button:hover::after { right: calc(100% + 10px); }
   .button.refresh:hover::after { right: 0; bottom: calc(100% + 8px); }
+  /* Below the knob, so the name of the music stays visible. */
+  .knob:hover + .knob-tip { left: 50%; top: calc(100% + 4px); translate: -50% 0; }
 }
 
 /* The chat with the AI assistant */
@@ -322,13 +325,14 @@ a.book-card:focus-visible .photo { box-shadow: var(--light-shadow); }
 .radio.off .scale { background: linear-gradient(#5b4526, #3c2c16); box-shadow: inset 0 1px 5px #000a, 0 0 0 1.5px #b58b45, 0 0 0 2.5px #4c3513; color: #e0cda3; }
 .radio.off .scale::before { opacity: .4; }
 .radio.off .scale::after { opacity: .3; }
-.keys { display: flex; align-items: center; justify-content: space-between; height: 47px; padding: 5px 2px 0; }
+.keys { position: relative; display: flex; align-items: center; justify-content: space-between; height: 47px; padding: 5px 2px 0; }
 .key { position: relative; display: grid; place-items: center; width: 34px; height: 26px; padding: 0; border: 0; border-radius: 4px; background: linear-gradient(#fff8e4, #e4d2a6 60%, #bda673); box-shadow: 0 2px 0 #7a6233, 0 3px 4px #000a, inset 0 1px #fff; cursor: pointer; }
 /* A larger area for the finger. */
 .key::after { content: ''; position: absolute; inset: -9px -3px; }
 .key:active { translate: 0 2px; box-shadow: 0 1px 2px #000a, inset 0 1px #fff; }
 .key svg { width: 16px; height: 12px; fill: #3a210c; }
 .knob { position: relative; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #f0705f, #b02a1e 45%, #6d130b); box-shadow: 0 0 0 2px #4c0f09, 0 0 0 3.5px #cfae6d, 0 4px 6px #000b; cursor: pointer; }
+.knob-tip { display: none; }
 /* The ribs at the edge turn together with the white mark. */
 .knob::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(#0003 0 6deg, #0000 6deg 18deg); mask: radial-gradient(closest-side, #0000 78%, #000 80%); rotate: 50deg; }
 .knob::after { content: ''; position: absolute; left: 18px; top: 4px; width: 4px; height: 14px; border-radius: 2px; background: #fff6e2; transform-origin: 2px 16px; rotate: 50deg; }

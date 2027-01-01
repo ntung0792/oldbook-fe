@@ -28,6 +28,10 @@ export function Radio() {
               </svg>
             </button>
             <button className="knob" role="switch" aria-checked={on} aria-label="Bật nhạc" onClick={on ? turnOff : turnOn} />
+            {/* Only for the mouse. Screen readers already say whether the switch is on. */}
+            <span className="knob-tip" aria-hidden="true">
+              {on ? 'Tắt' : 'Bật'}
+            </span>
             <button className="key" aria-label="Bản nhạc sau" onClick={() => skip(1)}>
               <svg viewBox="0 0 16 12" aria-hidden="true">
                 <path d="M13 0h2v12h-2zM1 0v12l11-6z" />

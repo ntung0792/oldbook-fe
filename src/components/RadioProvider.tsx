@@ -44,7 +44,8 @@ export function RadioProvider({ children }: { children: ReactNode }) {
   }
 
   function skip(step: 1 | -1) {
-    rememberSwitch(true)
+    // Only the red knob turns the radio on.
+    if (!on) return
     failures.current = 0
     play(current + step)
   }

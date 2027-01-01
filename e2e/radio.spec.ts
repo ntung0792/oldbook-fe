@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { silence } from './helpers.ts'
+import { expectAccessible, silence } from './helpers.ts'
 import { test } from './test.ts'
 
 /** Only this page gets the music, so no radio appears in the other tests. Each piece lasts two seconds. */
@@ -46,8 +46,29 @@ test('the radio plays its list again and again, also on other pages, until it is
   await page.reload()
   await page.getByRole('heading', { name: 'Sách đang bán' }).click()
   await expect(knob(page)).not.toBeChecked()
+  // While it is off, these buttons start nothing.
+  await page.getByRole('button', { name: 'Bản nhạc sau' }).click()
+  await expect(radio(page)).toContainText('OFF')
+  await knob(page).click()
+  await expect(radio(page)).toContainText('♪ Chiều thu')
   await page.getByRole('button', { name: 'Bản nhạc sau' }).click()
   await expect(radio(page)).toContainText('♪ Mưa')
+})
+
+test('the red knob has a tooltip under the mouse', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A phone has no mouse.')
+  await showMusic(page, ['Chiều thu'])
+  await page.goto('/')
+  const tip = (text: string) => radio(page).getByText(text, { exact: true })
+  await expect(tip('Bật').or(tip('Tắt'))).toBeHidden()
+  await knob(page).hover()
+  await expect(tip('Bật').or(tip('Tắt'))).toBeVisible()
+  await expectAccessible(page, 'the tooltip of the radio')
+  if (!(await hasSound(page))) return
+  // The music can also have started by itself.
+  const wasOn = await knob(page).isChecked()
+  await knob(page).click()
+  await expect(tip(wasOn ? 'Bật' : 'Tắt')).toBeVisible()
 })
 
 test('the radio stands on the bookcase, and the books keep their size and place', async ({ page }) => {
