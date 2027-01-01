@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../App.tsx'
 import { StoreProvider } from '../components/StoreProvider.tsx'
+import { setQuantity } from '../lib/cart.ts'
 import { testStore, failure, fakeServer } from '../test-server.ts'
 
 const store = { ...testStore, phone: '0900000000' }
@@ -221,4 +222,12 @@ test('starts again from the menu', async () => {
   await screen.findByRole('heading', { name: order.code })
   await userEvent.click(screen.getByRole('link', { name: 'Tra cứu đơn' }))
   expect(await screen.findByLabelText('Mã đơn hàng')).toHaveValue('')
+})
+
+test.each(['/tra-cuu', '/dang-nhap', '/gio-hang'])('%s has a link to the home page above its title', async (path) => {
+  setQuantity(1, 'Nhà giả kim', 1)
+  open({ 'GET /customer/me': failure(401, 'UNAUTHENTICATED'), 'POST /cart/check': failure(503, 'UNAVAILABLE') }, path)
+  const link = await screen.findByRole('link', { name: 'Quay lại' })
+  expect(link).toHaveAttribute('href', '/')
+  expect(link.compareDocumentPosition(screen.getByRole('heading', { level: 1 }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
 })

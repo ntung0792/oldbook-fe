@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { Link } from 'react-router'
+import { BackHome } from '../components/BackHome.tsx'
 import { ConditionBar } from '../components/ConditionBar.tsx'
 import { LoadingFailed } from '../components/LoadingFailed.tsx'
 import { OrderSummary } from '../components/OrderSummary.tsx'
@@ -19,7 +20,7 @@ export function CartPage() {
   if (cart.length === 0) return <EmptyCart />
   if (error !== undefined) {
     return (
-      <Page title="Giỏ hàng">
+      <Page above={<BackHome />} title="Giỏ hàng">
         <LoadingFailed error={error} onRetry={reload} />
       </Page>
     )
@@ -28,7 +29,7 @@ export function CartPage() {
 
   const subtotal = lines.reduce((sum, line) => sum + (line.available && line.book ? line.book.price * line.quantity : 0), 0)
   return (
-    <Page title="Giỏ hàng" headingRef={heading}>
+    <Page above={<BackHome />} title="Giỏ hàng" headingRef={heading}>
       <div className="with-side">
         <ul className="cart-lines">
           {lines.map((line) => (
@@ -68,7 +69,7 @@ export function CartPage() {
 
 function EmptyCart() {
   return (
-    <Page title="Giỏ hàng đang trống" width="slim">
+    <Page above={<BackHome />} title="Giỏ hàng đang trống" width="slim">
       <div className="stack">
         <p>Chọn sách tại trang chủ</p>
         <Link className="button" to="/">

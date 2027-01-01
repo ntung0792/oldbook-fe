@@ -137,7 +137,7 @@ test('asks to remove a sold book before checkout', async () => {
   expect(screen.getByRole('link', { name: 'Tiến hành đặt hàng' })).toBeInTheDocument()
   await userEvent.click(button('Xóa khỏi giỏ: Mắt biếc'))
   expect(screen.getByRole('heading', { name: 'Giỏ hàng đang trống' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Quay lại' })).toHaveAttribute('href', '/')
+  for (const link of screen.getAllByRole('link', { name: 'Quay lại' })) expect(link).toHaveAttribute('href', '/')
 })
 
 test('asks to lower a quantity that is no longer available', async () => {
