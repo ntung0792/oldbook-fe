@@ -331,3 +331,16 @@ test('the pages to verify an email address', async ({ page }) => {
   await expect(page.getByText('Liên kết này không dùng được.')).toBeVisible()
   await expectAccessible(page, 'link to verify that does not work')
 })
+
+test('the calendar on the wall', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A phone has no space for the calendar.')
+  await page.setViewportSize({ width: 1366, height: 800 })
+  await page.goto('/')
+  const calendar = page.getByRole('region', { name: 'Lịch' })
+  await calendar.getByRole('button', { name: 'Tháng sau' }).click()
+  await expectAccessible(page, 'another month')
+  await calendar.getByRole('button', { name: /chọn tháng/ }).click()
+  await expectAccessible(page, 'the months')
+  await calendar.getByRole('button', { name: /chọn năm/ }).click()
+  await expectAccessible(page, 'the years')
+})
