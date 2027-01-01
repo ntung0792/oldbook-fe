@@ -1,0 +1,26 @@
+# The dashboards of Grafana at their own address, for example monitor.example.com.
+# Strangers need the first password before they see anything of Grafana. After it, Grafana asks for its own.
+# MONITOR_LOGIN is "name:password" in base64, as browsers send it. The password must be long and random.
+{$MONITOR_ADDRESS} {
+	encode
+
+	header {
+		Strict-Transport-Security max-age=31536000
+		X-Content-Type-Options nosniff
+		X-Robots-Tag noindex
+		-Server
+	}
+
+	@owner header Authorization "Basic {$MONITOR_LOGIN}"
+	handle @owner {
+		reverse_proxy {$GRAFANA_ADDRESS:grafana:3000} {
+			# Grafana would take the first password for its own.
+			header_up -Authorization
+		}
+	}
+
+	handle {
+		header WWW-Authenticate `Basic realm="Monitoring", charset="UTF-8"`
+		respond "Sign in first." 401
+	}
+}

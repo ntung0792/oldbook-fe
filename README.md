@@ -76,4 +76,7 @@ target. The sample books were measured on 2027-01-01, the large photos on 2026-1
 
 `Dockerfile` and `Caddyfile` build the web server that serves the site and photos and passes `/api` to the server.
 
+`monitor` adds a second address for the dashboards of the monitoring, protected by a password. It exists only with
+`MONITOR=on`; see the comments in `monitor/on/site.caddy`.
+
 This repository is public. Never commit secrets, real personal details or production settings.

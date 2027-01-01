@@ -1,3 +1,6 @@
+# The optional address for the monitoring. Without MONITOR=on, nothing is imported and the address does not exist.
+import monitor/{$MONITOR}/*.caddy
+
 # SITE_ADDRESS is the public address, for example books.example.com. Caddy then gets the certificate itself.
 # API_ADDRESS is the server. Request logging is off, because addresses can contain search terms.
 {$SITE_ADDRESS::80} {
@@ -12,6 +15,11 @@
 		Strict-Transport-Security max-age=31536000
 		X-Content-Type-Options nosniff
 		-Server
+	}
+
+	# Only Prometheus reads the measurements, and it asks the server directly.
+	handle /api/prometheus* {
+		respond 404
 	}
 
 	handle /api/* {
