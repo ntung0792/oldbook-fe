@@ -75,5 +75,4 @@ export function useCheckedCart(entries: CartEntry[]) {
 }
 
 /** Whether the cart must be changed before it can be ordered. */
-export const needsChange = (lines: CartLine[], maxCopies: number) =>
-  lines.some((line) => line.available < line.quantity) || countCopies(lines) > maxCopies
+export const needsChange = (lines: CartLine[]) => lines.some((line) => line.available < line.quantity)

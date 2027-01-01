@@ -1214,9 +1214,6 @@ export interface components {
             /** Format: int32 */
             freeDeliveryFrom?: number;
             checkoutOpen: boolean;
-            /** Format: int32 */
-            maxCopies: number;
-            tooManyCopies: boolean;
         };
         CartItem: {
             /** Format: int64 */

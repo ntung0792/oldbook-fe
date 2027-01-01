@@ -30,8 +30,6 @@ const checkCart = (body: unknown) => {
       deliveryFee: free ? 0 : store.deliveryFee,
       freeDeliveryFrom: free ? freeFrom : undefined,
       checkoutOpen: store.checkoutOpen,
-      maxCopies: 10,
-      tooManyCopies: false,
     },
   }
 }
@@ -149,12 +147,11 @@ test('asks to lower a quantity that is no longer available', async () => {
   expect(screen.getByRole('link', { name: 'Tiến hành đặt hàng' })).toBeInTheDocument()
 })
 
-test('sends orders above 10 copies to the store', async () => {
-  stock[2] = 20
-  setQuantity(2, 'Mắt biếc', 11)
+test('takes any number of copies that are in stock', async () => {
+  stock[2] = 200
+  setQuantity(2, 'Mắt biếc', 200)
   open('/gio-hang')
-  expect(await screen.findByText(/tối đa 10 cuốn.*0900 000 000/)).toBeInTheDocument()
-  expect(button('Tiến hành đặt hàng')).toBeDisabled()
+  expect(await screen.findByRole('link', { name: 'Tiến hành đặt hàng' })).toBeInTheDocument()
 })
 
 test('explains mistakes next to the fields and keeps everything entered', async () => {

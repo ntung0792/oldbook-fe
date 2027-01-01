@@ -23,7 +23,7 @@ function open(entry: InitialEntry, answers: Parameters<typeof fakeServer>[0] = {
     'GET /categories': { body: [] },
     'GET /customer/account': { body: { name: 'Nguyễn Thị Mẫu', phone: '0900000123' } },
     'POST /cart/check': {
-      body: { items: [{ bookId: 1, available: 1, book }], subtotal: 0, deliveryFee: 30000, checkoutOpen: true, maxCopies: 10 },
+      body: { items: [{ bookId: 1, available: 1, book }], subtotal: 0, deliveryFee: 30000, checkoutOpen: true },
     },
     ...answers,
   })

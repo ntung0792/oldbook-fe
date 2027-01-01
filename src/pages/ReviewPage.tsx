@@ -39,7 +39,7 @@ export function ReviewPage() {
   }
   if (!checked || signedIn === undefined) return null
   if (!checked.checkoutOpen || checked.deliveryFee === undefined) return <CheckoutClosed />
-  if (needsChange(lines, checked.maxCopies)) return <Navigate to="/gio-hang" replace />
+  if (needsChange(lines)) return <Navigate to="/gio-hang" replace />
   return (
     <Review
       cart={cart}
