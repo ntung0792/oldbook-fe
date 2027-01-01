@@ -19,7 +19,7 @@ export function Radio() {
         <div className="speaker" />
         <div>
           <p className="scale" title={on ? name : undefined}>
-            <span>{on ? `♪ ${name}` : 'Đài đang tắt'}</span>
+            <span>{on ? `♪ ${name}` : 'OFF'}</span>
           </p>
           <div className="keys">
             <button className="key" aria-label="Bản nhạc trước" onClick={() => skip(-1)}>

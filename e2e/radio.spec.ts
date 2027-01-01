@@ -42,7 +42,7 @@ test('the radio plays its list again and again, also on other pages, until it is
   await page.goBack()
 
   await knob(page).click()
-  await expect(radio(page)).toContainText('Đài đang tắt')
+  await expect(radio(page)).toContainText('OFF')
   await page.reload()
   await page.getByRole('heading', { name: 'Sách đang bán' }).click()
   await expect(knob(page)).not.toBeChecked()

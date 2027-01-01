@@ -57,7 +57,7 @@ test('starts by itself where the browser allows it', async () => {
 test('starts with the first click anywhere, where the browser asks for one', async () => {
   await open()
   expect(knob()).not.toBeChecked()
-  expect(radio()).toHaveTextContent('Đài đang tắt')
+  expect(radio()).toHaveTextContent('OFF')
   allowed = true
   await press('Trang khác')
   expect(knob()).toBeChecked()
