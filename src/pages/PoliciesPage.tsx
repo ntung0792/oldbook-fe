@@ -1,3 +1,4 @@
+import { BackHome } from '../components/BackHome.tsx'
 import { Page } from '../components/Page.tsx'
 import { StoreContact } from '../components/StoreContact.tsx'
 import { useStore } from '../lib/store.ts'
@@ -6,7 +7,7 @@ import { useStore } from '../lib/store.ts'
 export function PoliciesPage() {
   const { policies } = useStore()
   return (
-    <Page title="Chính sách của tiệm" width="mid">
+    <Page above={<BackHome />} title="Chính sách của tiệm" width="mid">
       {policies ? (
         <p className="own-lines">{policies}</p>
       ) : (

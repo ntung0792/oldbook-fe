@@ -47,6 +47,7 @@ test('shows the policies as plain text, with a link in the footer', async () => 
   await userEvent.click(screen.getByRole('link', { name: 'Chính sách của tiệm' }))
   expect(screen.getByRole('heading', { name: 'Chính sách của tiệm' })).toBeInTheDocument()
   expect(container.querySelector('.own-lines')).toHaveTextContent('Đổi trả\nTrong <b>3 ngày</b>', { normalizeWhitespace: false })
+  expect(screen.getByRole('link', { name: 'Quay lại' })).toHaveAttribute('href', '/')
 })
 
 test('says when no policies are published, and then has no link to them', () => {
