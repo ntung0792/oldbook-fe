@@ -35,7 +35,7 @@ test('the radio plays its list again and again, also on other pages, until it is
 
   // Another page does not stop it.
   await page.locator('a.book-card').first().click()
-  await expect(page.getByRole('button', { name: 'Thêm vào giỏ' })).toBeVisible()
+  await expect(page).toHaveURL(/\/sach\//)
   const source = () => page.locator('audio').evaluate((audio: HTMLAudioElement) => audio.src)
   const before = await source()
   await expect.poll(source).not.toBe(before)
