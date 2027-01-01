@@ -109,21 +109,24 @@ body:not(:has(.owner))::before { content: ''; position: fixed; inset: 0; z-index
 
 /* The buttons at the bottom right. Sticky, so they stop above the footer. The negative margin uses the empty space at the
    end of the page, so the chat begins below the content. */
-.corner { position: sticky; bottom: 16px; z-index: 1; align-self: flex-end; display: grid; justify-items: center; gap: 12px; flex: none; margin: -56px 16px 0 0; pointer-events: none; }
+.corner { position: sticky; bottom: 10px; z-index: 1; align-self: flex-end; display: grid; justify-items: center; gap: 12px; flex: none; margin: -56px 16px 0 0; pointer-events: none; }
 .corner > * { pointer-events: auto; }
 .corner.hidden { visibility: hidden; }
 /* Beside the page there is enough space for both buttons. */
 @media (min-width: 1361px) {
-  .corner:has(.chat-button) { margin-top: -122px; }
+  .corner:has(.chat-button) { margin-top: -150px; }
 }
-/* A cloth bookmark. Only the shape is cut out, so the tooltip and the focus outline stay complete. */
-.chat-button { position: relative; isolation: isolate; display: grid; place-items: center; width: 50px; height: 66px; padding: 0 0 12px; border: 0; background: none; color: #fff; cursor: pointer; }
-.chat-button::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #74221a, #96342a 30%, var(--wine)); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }
-.chat-button .icon { width: 25px; height: 25px; }
+@media (min-width: 1361px) and (min-height: 800px) {
+  .corner:has(.chat-button) { margin-top: -170px; }
+  .corner .chat-button { width: 92px; }
+}
+.chat-button { position: relative; display: grid; align-items: center; width: 76px; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+.closed-book { display: block; width: 100%; filter: drop-shadow(0 2px 2px #0009) drop-shadow(0 8px 10px #000b); }
 .to-top { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 2px; background: var(--cloth); box-shadow: inset 0 0 0 1px var(--gilt); color: #fff; cursor: pointer; }
 .to-top.hidden { visibility: hidden; }
 @media (hover: hover) {
-  .to-top:hover, .chat-button:hover::before { filter: brightness(.85); }
+  .to-top:hover { filter: brightness(.85); }
+  .chat-button:hover .closed-book { filter: drop-shadow(0 2px 2px #0009) drop-shadow(0 8px 10px #000b) brightness(1.1); }
   /* The tooltip shows the name that screen readers read. */
   .chat-button:hover::after, .button.refresh:hover::after { content: attr(aria-label); position: absolute; padding: 6px 12px; border-radius: 2px; background: var(--dark-wood); color: #fff; font-size: 15px; font-weight: 400; white-space: nowrap; pointer-events: none; }
   .chat-button:hover::after { right: calc(100% + 10px); }
@@ -202,12 +205,12 @@ body:not(:has(.owner))::before { content: ''; position: fixed; inset: 0; z-index
   .wall { display: grid; justify-items: center; gap: 26px; margin-top: -106px; }
 }
 /* On a low screen they are smaller, so the chat button does not cover the calendar. */
-@media (max-height: 750px) {
+@media (max-height: 775px) {
   .wall { zoom: .85; }
 }
-@media (max-height: 690px) {
-  .wall { gap: 20px; }
-  .clock { zoom: .78; }
+@media (max-height: 720px) {
+  .wall { gap: 18px; }
+  .clock { zoom: .66; }
 }
 .clock { width: 200px; height: 200px; padding: 17px; border-radius: 50%; background: radial-gradient(circle at 32% 24%, #ffe9c466, #0000 45%), radial-gradient(closest-side, #0000 82%, #0009 84%, #0000 88%, #0000 95%, #0009), linear-gradient(#b0703a66, #b0703a66), url('./assets/wood-back.webp') 20% 10% / 420px; box-shadow: inset 0 2px 2px #ffe9c466, 0 12px 20px -2px #000c, 0 2px 3px #000; }
 .clock svg { display: block; border-radius: 50%; background: radial-gradient(#fbf3dc 55%, #dcc79b); box-shadow: 0 0 0 3px #b58b45, 0 0 0 4px #5f4218, 0 0 0 5px #e6c682; }
@@ -692,6 +695,7 @@ legend { padding: 0; margin-bottom: 6px; font-size: 16px; font-weight: 700; }
   .paper { padding: 20px 16px 24px; }
 
   .corner { margin: -20px 12px 0 0; }
+  .chat-button { width: 68px; }
   /* While ordering, the chat waits at the end of the page, so it covers no field and no button. */
   .corner.calm { position: static; margin: 0 16px 20px 0; }
   .chat { inset: 24px 0 0; width: auto; height: auto; border: 0; }
