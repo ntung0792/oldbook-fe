@@ -13,3 +13,17 @@ export function readDay(text: string): string | undefined {
   // 31/02 would otherwise become a day in March.
   return !Number.isNaN(time.getTime()) && time.toISOString().startsWith(day) ? day : undefined
 }
+
+/** The weeks of a month, from Monday to Sunday. Places before the first and after the last day are undefined. */
+export function monthWeeks(year: number, /** 0 is January. */ month: number): (number | undefined)[][] {
+  // getDay() is 0 on a Sunday, but here Sunday is the last day of the week.
+  const before = (new Date(year, month, 1).getDay() + 6) % 7
+  // Day 0 of the next month is the last day of this month.
+  const days = new Date(year, month + 1, 0).getDate()
+  return Array.from({ length: Math.ceil((before + days) / 7) }, (_, week) =>
+    Array.from({ length: 7 }, (_, weekday) => {
+      const day = week * 7 + weekday - before + 1
+      return day >= 1 && day <= days ? day : undefined
+    }),
+  )
+}

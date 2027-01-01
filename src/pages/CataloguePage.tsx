@@ -7,6 +7,7 @@ import { FilterForm, type Category } from '../components/FilterForm.tsx'
 import { LoadingFailed } from '../components/LoadingFailed.tsx'
 import { Page } from '../components/Page.tsx'
 import { Pages, usePage } from '../components/Pages.tsx'
+import { WallClock } from '../components/WallClock.tsx'
 import { describeFilters, isSort, pageParams, readFilters, serverParams, sorts, type Filters } from '../lib/filters.ts'
 import { formatPrice } from '../lib/format.ts'
 import { useRestoredScroll } from '../lib/scroll.ts'
@@ -71,6 +72,7 @@ export function CataloguePage() {
   return (
     <Page
       bare
+      width="wide"
       title={nothingFound ? 'Không tìm thấy sách phù hợp' : heading}
       below={
         books.data && !nothingFound ? (
@@ -141,6 +143,7 @@ export function CataloguePage() {
             </>
           )}
         </section>
+        <WallClock />
       </div>
       {filterPanel && (
         <Dialog title="Bộ lọc" sheet onClose={() => setFilterPanel(false)}>
