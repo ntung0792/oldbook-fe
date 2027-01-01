@@ -18,6 +18,19 @@ services:
       # The name for servers before Spring AI (OBS2-136).
       CHAT_URL: http://ai:8080/
 
+  web:
+    environment:
+      MONITOR: "on"
+      MONITOR_ADDRESS: https://monitor.localhost
+      # "owner:local-only-password" in base64
+      MONITOR_LOGIN: b3duZXI6bG9jYWwtb25seS1wYXNzd29yZA==
+
+  # In place of Grafana. Shows whether it gets the first password.
+  grafana:
+    image: oldbook-fe:e2e
+    command: ["caddy", "respond", "--listen", ":3000", "Dashboards, login: '{http.request.header.Authorization}'"]
+    mem_limit: 64m
+
   # Books and orders of the tests are only in memory, so no test leaves a database behind.
   db:
     volumes: !reset []
