@@ -255,6 +255,23 @@ test('a customer sorts the books', async ({ page }) => {
   expect(prices).toEqual(prices.toSorted((a, b) => a - b))
 })
 
+test('a book gets light under the mouse and with the keyboard', async ({ page }) => {
+  await page.goto('/')
+  const book = page.locator('a.book-card').nth(1)
+  const light = () => book.evaluate((card) => getComputedStyle(card, '::before').opacity)
+  await expect(book).toBeVisible()
+  expect(await light()).toBe('0')
+  await book.hover()
+  // A tap on a phone is no mouse, and the light would stay after it.
+  await expect.poll(light).toBe((await page.evaluate(() => matchMedia('(hover: hover)').matches)) ? '1' : '0')
+  await page.mouse.move(0, 0)
+  await expect.poll(light).toBe('0')
+  // After a key, the browser shows which element is selected.
+  await page.keyboard.press('Shift')
+  await book.focus()
+  await expect.poll(light).toBe('1')
+})
+
 test('the logo opens the home page', async ({ page }) => {
   await page.goto('/?q=kim&trang=1')
   await expect(page.getByRole('heading', { name: 'Kết quả cho “kim”' })).toBeVisible()
