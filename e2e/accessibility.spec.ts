@@ -329,6 +329,8 @@ test('the calendar on the wall', async ({ page, isMobile }) => {
   await page.setViewportSize({ width: 1366, height: 800 })
   await page.goto('/')
   const calendar = page.getByRole('region', { name: 'Lịch' })
+  await calendar.getByRole('button', { name: '15' }).click()
+  await expectAccessible(page, 'a selected day')
   await calendar.getByRole('button', { name: 'Tháng sau' }).click()
   await expectAccessible(page, 'another month')
   await calendar.getByRole('button', { name: /chọn tháng/ }).click()
