@@ -9,27 +9,43 @@ async function showMusic(page: Page, names: string[]) {
   await page.route('**/photos/music/*', (route) => route.fulfill({ contentType: 'audio/mpeg', body: silence(2) }))
 }
 
-/** The WebKit that Playwright has for Windows plays no sound at all. */
+/**
+ * The WebKit that Playwright has for Windows plays no sound at all. The Firefox on GitHub has no sound device, and there
+ * a piece ends at once.
+ */
 const hasSound = (page: Page) =>
   page.evaluate(
     () =>
       new Promise<boolean>((resolve) => {
         const audio = new Audio('/photos/music/0.mp3')
-        audio.onloadedmetadata = () => resolve(true)
-        audio.onerror = () => resolve(false)
+        let start = 0
+        audio.onplaying = () => (start = Date.now())
+        audio.onended = () => resolve(Date.now() - start > 1000)
+        audio.play().catch(() => resolve(false))
       }),
   )
 
 const radio = (page: Page) => page.getByRole('region', { name: 'Đài nhạc' })
 const knob = (page: Page) => page.getByRole('switch', { name: 'Bật nhạc' })
 
-test('the radio plays its list again and again, also on other pages, until it is switched off', async ({ page }) => {
+test('the radio plays its list again and again, also on other pages, until it is switched off', async ({ page, isMobile, browserName }) => {
   await showMusic(page, ['Chiều thu', 'Mưa'])
+  let requests = 0
+  page.on('request', (request) => (requests += Number(request.url().includes('/photos/music/'))))
   await page.goto('/')
   await expect(radio(page)).toBeVisible()
-  test.skip(!(await hasSound(page)), 'This browser has no sound')
   // Starts by itself, at the latest with the first click anywhere.
   await page.getByRole('heading', { name: 'Sách đang bán' }).click()
+  const sound = await hasSound(page)
+  if (browserName === 'chromium') expect(sound).toBe(true)
+  if (!sound) {
+    // Then the radio switches itself off and does not go on asking the server.
+    await expect(knob(page)).not.toBeChecked()
+    const before = requests
+    await page.waitForTimeout(1000)
+    expect(requests).toBe(before)
+    return
+  }
   await expect(knob(page)).toBeChecked()
   for (const name of ['Mưa', 'Chiều thu', 'Mưa']) await expect(radio(page)).toContainText(name)
 
@@ -41,8 +57,11 @@ test('the radio plays its list again and again, also on other pages, until it is
   await expect.poll(source).not.toBe(before)
   await page.goBack()
 
+  const tip = (text: string) => radio(page).getByText(text, { exact: true })
   await knob(page).click()
   await expect(radio(page)).toContainText('OFF')
+  // The mouse is still over the knob.
+  if (!isMobile) await expect(tip('Bật')).toBeVisible()
   await page.reload()
   await page.getByRole('heading', { name: 'Sách đang bán' }).click()
   await expect(knob(page)).not.toBeChecked()
@@ -58,17 +77,15 @@ test('the radio plays its list again and again, also on other pages, until it is
 test('the red knob has a tooltip under the mouse', async ({ page, isMobile }) => {
   test.skip(isMobile, 'A phone has no mouse.')
   await showMusic(page, ['Chiều thu'])
+  // Otherwise some browsers start the music by themselves.
+  await page.addInitScript(() => localStorage.setItem('radio', 'off'))
   await page.goto('/')
-  const tip = (text: string) => radio(page).getByText(text, { exact: true })
-  await expect(tip('Bật').or(tip('Tắt'))).toBeHidden()
+  const tip = radio(page).getByText('Bật', { exact: true })
+  await expect(radio(page)).toBeVisible()
+  await expect(tip).toBeHidden()
   await knob(page).hover()
-  await expect(tip('Bật').or(tip('Tắt'))).toBeVisible()
+  await expect(tip).toBeVisible()
   await expectAccessible(page, 'the tooltip of the radio')
-  if (!(await hasSound(page))) return
-  // The music can also have started by itself.
-  const wasOn = await knob(page).isChecked()
-  await knob(page).click()
-  await expect(tip(wasOn ? 'Bật' : 'Tắt')).toBeVisible()
 })
 
 test('the radio stands on the bookcase, and the books keep their size and place', async ({ page }) => {
