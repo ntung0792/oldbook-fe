@@ -310,12 +310,38 @@ test('a wide screen has the bookcase in the centre, between the filters and the 
     const header = await box('.site-header')
     expect(wall.y - (header.y + header.height)).toBeGreaterThan(90)
     // On a low screen the chat button does not cover the calendar.
-    await page.setViewportSize({ width, height: 650 })
-    const [calendar, chat] = [await box('.calendar'), await box('.chat-button')]
-    expect(calendar.y + calendar.height).toBeLessThanOrEqual(chat.y)
+    for (const height of [751, 691, 650]) {
+      await page.setViewportSize({ width, height })
+      const [calendar, chat] = [await box('.calendar'), await box('.chat-button')]
+      expect(calendar.y + calendar.height, `at ${width} x ${height}`).toBeLessThanOrEqual(chat.y)
+    }
     // The title stays above the filters.
     expect((await box('h1')).x).toBeCloseTo(filters.x, 0)
   }
+})
+
+test('a visitor can look at any month in the calendar on the wall', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A phone has no space for the calendar.')
+  await page.setViewportSize({ width: 1366, height: 800 })
+  await page.goto('/')
+  const calendar = page.getByRole('region', { name: 'Lịch' })
+  const size = await calendar.boundingBox()
+  const clickInCalendar = async (name: string | RegExp, exact?: boolean) => {
+    await calendar.getByRole('button', { name, exact }).click()
+    // The size never changes, so the buttons stay where they are.
+    expect(await calendar.boundingBox()).toEqual(size)
+  }
+  await expect(calendar.locator('.today')).toBeVisible()
+  await clickInCalendar(/chọn tháng/)
+  await clickInCalendar(/chọn năm/)
+  await clickInCalendar('12 năm sau')
+  await clickInCalendar('2032')
+  // This month has six weeks.
+  await clickInCalendar('Th 5', true)
+  await expect(calendar.getByRole('cell', { name: '31' })).toBeVisible()
+  await expect(calendar.locator('.today')).toBeHidden()
+  await clickInCalendar('Về hôm nay')
+  await expect(calendar.locator('.today')).toBeVisible()
 })
 
 test('the search field is in the centre of the header', async ({ page }) => {
