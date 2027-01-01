@@ -17,6 +17,7 @@ const links: { to: string; label: ReactNode }[] = [
   { to: '/quan-ly/sach', label: 'Sách' },
   { to: '/quan-ly/danh-muc', label: 'Danh mục' },
   { to: '/quan-ly/khach-hang', label: customers },
+  { to: '/quan-ly/nhac', label: 'Nhạc' },
   { to: '/quan-ly/cai-dat', label: 'Cài đặt' },
 ]
 

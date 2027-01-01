@@ -279,6 +279,48 @@ a.book-card:focus-visible .photo { box-shadow: var(--light-shadow); }
 @media (prefers-reduced-motion: no-preference) {
   a.book-card::before, a.book-card::after { transition: opacity .15s; }
 }
+/* An old radio on the top board of the bookcase, above the space between the first two books. */
+.catalogue > section { position: relative; }
+.radio { position: absolute; left: 117px; top: -112px; z-index: 1; width: 232px; height: 114px; }
+.radio::before { content: ''; position: absolute; inset: auto 16px 0; height: 7px; background: linear-gradient(90deg, #1c0f06 22px, #0000 22px calc(100% - 22px), #1c0f06 calc(100% - 22px)); }
+.radio::after { content: ''; position: absolute; inset: auto -6px -3px; z-index: -1; height: 7px; border-radius: 50%; background: radial-gradient(closest-side, #000c, #0000); }
+.cabinet { position: absolute; inset: 0 0 6px; display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 9px; padding: 9px; border-radius: 22px 22px 5px 5px; background: linear-gradient(#ffe9c466, #0000 3px, #0000 75%, #0007), linear-gradient(90deg, #0006, #0000 8px, #0000 calc(100% - 8px), #0007), linear-gradient(#a8622c55, #a8622c55), url('./assets/wood-back.webp') 30% 0 / 420px; box-shadow: 0 0 0 1px #2a160a, 0 -1px 0 1px #ffe9c422, 6px 4px 12px #000a; }
+.speaker { border-radius: 14px 4px 4px 4px; background: repeating-linear-gradient(90deg, #3b210f 0 3px, #0000 3px 12px), repeating-linear-gradient(45deg, #fff1 0 1px, #0000 1px 3px), repeating-linear-gradient(-45deg, #0002 0 1px, #0000 1px 3px), radial-gradient(circle, #b08a4c, #7c5a2a); box-shadow: inset 0 2px 6px #000b, 0 0 0 1.5px #b58b45, 0 0 0 2.5px #4c3513; }
+/* The glass with the numbers has a light inside while the radio is on. */
+.scale { position: relative; height: 44px; padding: 5px 8px; overflow: hidden; border-radius: 4px 12px 4px 4px; background: radial-gradient(ellipse at 50% 110%, #ffdf94, #f0b95a 60%, #c98a35); box-shadow: inset 0 1px 5px #0008, 0 0 0 1.5px #b58b45, 0 0 0 2.5px #4c3513, 0 0 14px #ffc96a66; color: #3a210c; font: 700 13px/1.25 var(--serif); }
+.scale span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scale::before { content: ''; position: absolute; inset: auto 8px 3px; height: 16px; background: linear-gradient(#8a2b21, #8a2b21) 46% 0 / 2px 100% no-repeat, repeating-linear-gradient(90deg, #3a210cbf 0 1px, #0000 1px 7px) 0 4px / 100% 10px no-repeat; }
+.scale::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, #fff5 20%, #0000 21% 60%, #fff3 61% 70%, #0000 71%); }
+.radio.off .scale { background: linear-gradient(#5b4526, #3c2c16); box-shadow: inset 0 1px 5px #000a, 0 0 0 1.5px #b58b45, 0 0 0 2.5px #4c3513; color: #e0cda3; }
+.radio.off .scale::before { opacity: .4; }
+.radio.off .scale::after { opacity: .3; }
+.keys { display: flex; align-items: center; justify-content: space-between; height: 47px; padding: 5px 2px 0; }
+.key { position: relative; display: grid; place-items: center; width: 34px; height: 26px; padding: 0; border: 0; border-radius: 4px; background: linear-gradient(#fff8e4, #e4d2a6 60%, #bda673); box-shadow: 0 2px 0 #7a6233, 0 3px 4px #000a, inset 0 1px #fff; cursor: pointer; }
+/* A larger area for the finger. */
+.key::after { content: ''; position: absolute; inset: -9px -3px; }
+.key:active { translate: 0 2px; box-shadow: 0 1px 2px #000a, inset 0 1px #fff; }
+.key svg { width: 16px; height: 12px; fill: #3a210c; }
+.knob { position: relative; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #f0705f, #b02a1e 45%, #6d130b); box-shadow: 0 0 0 2px #4c0f09, 0 0 0 3.5px #cfae6d, 0 4px 6px #000b; cursor: pointer; }
+/* The ribs at the edge turn together with the white mark. */
+.knob::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(#0003 0 6deg, #0000 6deg 18deg); mask: radial-gradient(closest-side, #0000 78%, #000 80%); rotate: 50deg; }
+.knob::after { content: ''; position: absolute; left: 18px; top: 4px; width: 4px; height: 14px; border-radius: 2px; background: #fff6e2; transform-origin: 2px 16px; rotate: 50deg; }
+.radio.off .knob::before, .radio.off .knob::after { rotate: -50deg; }
+.radio :focus-visible { outline-color: var(--cream); }
+.antenna { position: absolute; left: 26px; bottom: 104px; z-index: -1; width: 5px; height: 104px; transform-origin: 50% 100%; rotate: 50deg; }
+.antenna i { position: absolute; left: 50%; translate: -50% 0; border-radius: 1px; background: linear-gradient(90deg, #6f7376, #f1f3f4 40%, #a3a8ab 65%, #55595c); box-shadow: 2px 3px 2px #0006; }
+.antenna i:nth-child(1) { bottom: 0; width: 5px; height: 40px; }
+.antenna i:nth-child(2) { bottom: 40px; width: 3.5px; height: 34px; }
+.antenna i:nth-child(3) { bottom: 74px; width: 2px; height: 26px; }
+.antenna i:nth-child(4) { bottom: 98px; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #8b9093 60%, #4c5053); }
+.joint { position: absolute; left: 20px; top: -4px; width: 17px; height: 10px; border-radius: 6px 6px 0 0; background: linear-gradient(#e6e8e9, #8b9093 50%, #4c5053); }
+@media (min-width: 761px) {
+  /* Space for the radio below the header. A long title stays at the left of it. */
+  .page:has(.radio) .band .wrap { min-height: 204px; }
+  .page:has(.radio) .band .wrap > div { max-width: 320px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .knob::before, .knob::after { transition: rotate .25s; }
+}
 /* The shelves while the books are loading. */
 .empty .photo { background: #0005; box-shadow: none; }
 .empty .label { min-height: 118px; background: #d9ccb0; }
@@ -454,7 +496,7 @@ a.book-card:focus-visible .photo { box-shadow: var(--light-shadow); }
 .field label { display: block; margin-bottom: 6px; font-size: 16px; font-weight: 700; }
 .input { width: 100%; min-height: 46px; padding: 9px 13px; border: 1.5px solid var(--field-line); border-radius: 2px; background: #fffefa; }
 .input::placeholder { color: #6f624f; opacity: 1; }
-.input:disabled, .input:read-only:not(select) { background: #f0ebdf; border-color: #cfc5b0; color: var(--muted); opacity: 1; }
+.input:disabled, .input:read-only:not([type=file]):not(select) { background: #f0ebdf; border-color: #cfc5b0; color: var(--muted); opacity: 1; }
 .input[aria-invalid] { border: 2px solid var(--red); }
 .date { position: relative; }
 .date .input { padding-right: 46px; }
@@ -508,6 +550,14 @@ legend { padding: 0; margin-bottom: 6px; font-size: 16px; font-weight: 700; }
 .name-form { display: flex; gap: 12px; align-items: flex-start; }
 .name-form .field { flex: 1; max-width: 360px; }
 .name-form .button { margin-top: 30px; }
+.add-music { margin: 20px 0; }
+.add-music .name-form { flex-wrap: wrap; }
+.add-music .field { min-width: 250px; }
+.music .listen { min-width: 74px; text-align: left; }
+.music .actions { align-items: center; }
+.music .move { display: inline-grid; place-items: center; width: 34px; height: 34px; margin: 0; padding: 0; border: 1px solid var(--field-line); border-radius: 2px; background: #fff; text-decoration: none; }
+.music .move[aria-disabled=true] { opacity: .45; }
+.music .move + .move { margin-left: -12px; }
 
 /* Page numbers */
 .my-orders { margin: 0; padding: 0; list-style: none; }
@@ -629,6 +679,10 @@ legend { padding: 0; margin-bottom: 6px; font-size: 16px; font-weight: 700; }
   .catalogue aside { display: none; }
   .filters .choice { min-height: 38px; }
   .filters .input { min-height: 44px; }
+  /* A little smaller, and the antenna is folded down. */
+  .catalogue > section:has(.radio) { margin-top: 92px; }
+  .radio { left: 14px; scale: .85; transform-origin: 0 100%; }
+  .antenna { bottom: 111px; height: 80px; rotate: 84deg; }
   .case { --side: 20px; --post: 12px; margin: 0 -4px; padding-block: 36px 40px; }
   .book-grid { --gap: 14px; --others: 1; grid-template-columns: 1fr 1fr; }
   /* Two books on each shelf. */
@@ -669,6 +723,9 @@ legend { padding: 0; margin-bottom: 6px; font-size: 16px; font-weight: 700; }
   .table tr { display: grid; grid-template-columns: 1fr auto; gap: 1px 12px; padding: 11px 0; border-bottom: 1px solid var(--ruled); }
   .table td { padding: 0; border: 0; line-height: 1.45; }
   .table.books tr { grid-template-columns: 24px 52px 1fr auto; }
+  .table.music tr { grid-template-columns: 24px 1fr auto; }
+  .table.music .actions { margin-top: 6px; }
+  .table.music .full { grid-column: 2 / -1; }
   .table.books .select, .table.books .cover { grid-row: 1 / 5; }
   .table.books .title, .table.books .state { grid-column: 3 / -1; }
   .table.books .price, .table.books .shown { grid-column: 3; }

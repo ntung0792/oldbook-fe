@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 const desktop = { width: 1280, height: 900 }
 const phone = { width: 390, height: 844 }
 
-const journeys = ['journeys.spec.ts', 'accounts.spec.ts', 'access.spec.ts', 'google.spec.ts', 'emails.spec.ts', 'chat.spec.ts']
+const journeys = ['journeys.spec.ts', 'accounts.spec.ts', 'access.spec.ts', 'google.spec.ts', 'emails.spec.ts', 'chat.spec.ts', 'radio.spec.ts']
 
 /** Every browser runs the main journeys in both sizes. The other tests run where their result can differ. */
 export default defineConfig({
@@ -28,7 +28,7 @@ export default defineConfig({
     {
       name: 'chromium-desktop',
       use: { ...devices['Desktop Chrome'], viewport: desktop },
-      testIgnore: ['speed.spec.ts', 'owner-everywhere.spec.ts', 'mail-away.spec.ts'],
+      testIgnore: ['speed.spec.ts', 'owner-everywhere.spec.ts', 'mail-away.spec.ts', 'music.spec.ts'],
     },
     {
       name: 'chromium-phone',
@@ -60,11 +60,18 @@ export default defineConfig({
       dependencies: process.env.CI ? [] : ['chromium-desktop', 'chromium-phone'],
     },
     {
+      // After the other tests, because its radio would appear in their pages.
+      name: 'music',
+      use: { ...devices['Desktop Chrome'], viewport: desktop },
+      testMatch: 'music.spec.ts',
+      dependencies: process.env.CI ? [] : ['chromium-desktop', 'chromium-phone'],
+    },
+    {
       // After the other tests, because it switches off the mailbox. It also needs the owner to stay signed in.
       name: 'mail-away',
       use: { ...devices['Desktop Chrome'], viewport: desktop },
       testMatch: 'mail-away.spec.ts',
-      dependencies: process.env.CI ? [] : ['owner-everywhere'],
+      dependencies: process.env.CI ? [] : ['owner-everywhere', 'music'],
     },
     {
       // After the other tests, because they would make the measurement slower.

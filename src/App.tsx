@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import { CustomerProvider } from './components/CustomerProvider.tsx'
+import { RadioProvider } from './components/RadioProvider.tsx'
 import { CustomerLayout } from './layouts/CustomerLayout.tsx'
 import { AccountLayout, CustomersOnly } from './pages/account/AccountArea.tsx'
 import { AccountPage } from './pages/account/AccountPage.tsx'
@@ -33,7 +34,9 @@ export function App() {
         <Route
           element={
             <CustomerProvider>
-              <CustomerLayout />
+              <RadioProvider>
+                <CustomerLayout />
+              </RadioProvider>
             </CustomerProvider>
           }
         >

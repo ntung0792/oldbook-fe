@@ -9,6 +9,7 @@ import { OwnerNotFoundPage } from '../NotFoundPage.tsx'
 import { AddBookPage, EditBookPage } from './BookFormPage.tsx'
 import { BooksPage } from './BooksPage.tsx'
 import { CategoriesPage } from './CategoriesPage.tsx'
+import { MusicPage } from './MusicPage.tsx'
 import { OrderPage } from './OrderPage.tsx'
 import { OrdersPage } from './OrdersPage.tsx'
 import { CustomerPage } from './CustomerPage.tsx'
@@ -58,6 +59,7 @@ export default function OwnerArea() {
         <Route path="danh-muc" element={<CategoriesPage />} />
         <Route path="khach-hang" element={<CustomersPage />} />
         <Route path="khach-hang/:id" element={<CustomerPage />} />
+        <Route path="nhac" element={<MusicPage />} />
         <Route path="cai-dat" element={<SettingsPage onSignedOut={goHome} />} />
         <Route path="*" element={<OwnerNotFoundPage />} />
       </Route>

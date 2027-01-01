@@ -18,6 +18,8 @@ const messages: Record<string, string> = {
   ACCOUNT_DISABLED: 'Tài khoản này đã bị khóa.',
   ORDER_CHANGED: 'Đơn này vừa được thay đổi ở nơi khác. Hãy kiểm tra lại.',
   CATEGORY_IN_USE: 'Danh mục này đang có sách nên không thể xóa.',
+  MUSIC_CHANGED: 'Danh sách nhạc vừa được thay đổi ở nơi khác. Hãy thử lại.',
+  MUSIC_UNPLAYABLE: 'Không phát được bản nhạc này.',
   PAYMENT_METHOD_UNAVAILABLE: 'Tiệm không còn nhận cách thanh toán này. Hãy sửa cách thanh toán.',
   TOO_MANY_COPIES: 'Đơn hàng có quá nhiều cuốn. Hãy xem lại giỏ hàng.',
   TOO_MANY_ATTEMPTS: 'Nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.',

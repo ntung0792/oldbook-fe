@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 export const OWNER = { username: 'owner', password: 'local-only-password' }
@@ -199,4 +200,19 @@ export async function cancelOrder(page: Page, reason: string) {
   await page.getByRole('dialog').getByLabel('Lý do hủy').fill(reason)
   await page.getByRole('dialog').getByRole('button', { name: 'Hủy đơn' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
+}
+
+/** Silence as an MP3 file. Each of its frames lasts 26 milliseconds. */
+export function silence(seconds: number) {
+  const frame = Buffer.alloc(417)
+  frame.set([0xff, 0xfb, 0x90])
+  return Buffer.concat(Array(Math.ceil(seconds / 0.0261)).fill(frame))
+}
+
+/** Checks what is on the page now against the automated rules of WCAG 2.1, levels A and AA. */
+export async function expectAccessible(page: Page, name: string) {
+  await page.waitForLoadState('networkidle')
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  const found = violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(' ')).join(', ')}`)
+  expect.soft(found, name).toEqual([])
 }
