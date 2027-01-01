@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { PHOTO, signIn, silence, sql } from './helpers.ts'
+import { expectAccessible, PHOTO, signIn, silence, sql } from './helpers.ts'
 import { test } from './test.ts'
 
 const forgetMusic = () => sql('DELETE FROM music')
@@ -32,6 +32,8 @@ test('the owner manages the music, and visitors hear it', async ({ page: owner, 
   await owner.getByRole('button', { name: 'Nghe thử Mưa' }).click()
   await expect(owner.getByRole('button', { name: 'Dừng Mưa' })).toBeVisible()
 
+  await expectAccessible(owner, 'music')
+
   const visitor = await (await browser.newContext()).newPage()
   await visitor.goto('/')
   const radio = visitor.getByRole('region', { name: 'Đài nhạc' })
@@ -39,6 +41,7 @@ test('the owner manages the music, and visitors hear it', async ({ page: owner, 
   await visitor.getByRole('heading', { name: 'Sách đang bán' }).click()
   await expect(radio).toContainText('Mưa')
   await expect(radio).toContainText('Chiều thu')
+  await expectAccessible(visitor, 'radio')
   // Safari plays only files that it can get in parts.
   const file = await visitor.request.get(await visitor.locator('audio').evaluate((audio: HTMLAudioElement) => audio.src), {
     headers: { Range: 'bytes=0-1' },

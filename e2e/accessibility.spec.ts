@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { googleButton, newGoogleUser, pressGoogle } from './google.ts'
 import {
   addBook,
@@ -8,6 +7,7 @@ import {
   CUSTOMER_PASSWORD,
   customerSignIn,
   enterEmail,
+  expectAccessible,
   findCustomer,
   forgetEarlierOrders,
   goToCheckout,
@@ -27,14 +27,6 @@ import { newEmail } from './mailbox.ts'
 import { test } from './test.ts'
 
 test.beforeEach(forgetEarlierOrders)
-
-/** Checks what is on the page now against the automated rules of WCAG 2.1, levels A and AA. */
-async function expectAccessible(page: Page, name: string) {
-  await page.waitForLoadState('networkidle')
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
-  const found = violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(' ')).join(', ')}`)
-  expect.soft(found, name).toEqual([])
-}
 
 test('customer pages', async ({ page, browser }) => {
   const owner = await (await browser.newContext()).newPage()
