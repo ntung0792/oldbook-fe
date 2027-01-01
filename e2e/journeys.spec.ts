@@ -310,7 +310,7 @@ test('a wide screen has the bookcase in the centre, between the filters and the 
     const header = await box('.site-header')
     expect(wall.y - (header.y + header.height)).toBeGreaterThan(90)
     // On a low screen the chat button does not cover the calendar.
-    for (const height of [751, 691, 650]) {
+    for (const height of [800, 776, 721, 650]) {
       await page.setViewportSize({ width, height })
       const [calendar, chat] = [await box('.calendar'), await box('.chat-button')]
       expect(calendar.y + calendar.height, `at ${width} x ${height}`).toBeLessThanOrEqual(chat.y)

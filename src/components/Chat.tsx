@@ -8,6 +8,7 @@ import { errorMessage } from '../lib/messages.ts'
 import { isPhone } from '../lib/phone.ts'
 import { useStore } from '../lib/store.ts'
 import { ConditionBar } from './ConditionBar.tsx'
+import { ClosedBook } from './ClosedBook.tsx'
 import { Icon } from './Icon.tsx'
 import { Message } from './Message.tsx'
 import { ToTop } from './ToTop.tsx'
@@ -38,7 +39,7 @@ export function Corner() {
         <ToTop />
         {chatOn && (
           <button ref={button} className="chat-button" aria-label="Chat với trợ lý AI" onClick={() => setOpen(true)}>
-            <Icon name="chat" />
+            <ClosedBook />
           </button>
         )}
       </div>
