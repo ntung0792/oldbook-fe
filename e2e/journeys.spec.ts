@@ -285,6 +285,39 @@ test('each part of a shelf belongs to the book that stands on it', async ({ page
   expect(owner).toBe(true)
 })
 
+test('a wide screen has the bookcase in the centre, between the filters and the clock', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A phone has no space for the clock.')
+  const box = async (part: string) => (await page.locator(part).first().boundingBox())!
+  await page.setViewportSize({ width: 1349, height: 800 })
+  await page.goto('/')
+  await expect(page.locator('a.book-card').first()).toBeVisible()
+  await expect(page.locator('.wall')).toBeHidden()
+  const before = await box('.case')
+
+  for (const width of [1366, 1536, 1920]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect(page.locator('.clock')).toBeVisible()
+    const [filters, bookcase, wall] = [await box('.catalogue aside'), await box('.case'), await box('.wall')]
+    // The books keep their size.
+    expect(bookcase.width).toBeCloseTo(before.width, 0)
+    const screen = await page.evaluate(() => document.documentElement.clientWidth)
+    expect(Math.abs(bookcase.x + bookcase.width / 2 - screen / 2)).toBeLessThan(1)
+    expect(filters.width).toBeGreaterThan(200)
+    expect(filters.width).toBeCloseTo(wall.width, 0)
+    expect(filters.x + filters.width).toBeLessThan(bookcase.x)
+    expect(bookcase.x + bookcase.width).toBeLessThan(wall.x)
+    // The clock hangs clearly below the header.
+    const header = await box('.site-header')
+    expect(wall.y - (header.y + header.height)).toBeGreaterThan(90)
+    // On a low screen the chat button does not cover the calendar.
+    await page.setViewportSize({ width, height: 650 })
+    const [calendar, chat] = [await box('.calendar'), await box('.chat-button')]
+    expect(calendar.y + calendar.height).toBeLessThanOrEqual(chat.y)
+    // The title stays above the filters.
+    expect((await box('h1')).x).toBeCloseTo(filters.x, 0)
+  }
+})
+
 test('the logo opens the home page', async ({ page }) => {
   await page.goto('/?q=kim&trang=1')
   await expect(page.getByRole('heading', { name: 'Kết quả cho “kim”' })).toBeVisible()

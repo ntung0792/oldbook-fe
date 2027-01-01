@@ -11,7 +11,7 @@ type PageProps = {
   below?: ReactNode
   /** At the right of the title. */
   side?: ReactNode
-  width?: 'slim' | 'mid' | 'full'
+  width?: 'slim' | 'mid' | 'full' | 'wide'
   /** For content that does not lie on a sheet of paper, such as the shelves. */
   bare?: boolean
   children: ReactNode
