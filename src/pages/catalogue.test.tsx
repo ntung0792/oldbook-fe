@@ -65,8 +65,10 @@ test('combines filters with the search, and keeps them on the next page', async 
   await userEvent.type(screen.getByLabelText('Đến'), '50.000 ₫')
   await userEvent.click(screen.getByRole('button', { name: 'Áp dụng bộ lọc' }))
   expect(await screen.findByText(/20 tựa sách/)).toHaveTextContent(
-    '20 tựa sách trong Văn học, Như mới, Khá, đến 50.000 ₫. Xóa tìm kiếm và bộ lọc',
+    /^20 tựa sách trong Văn học, Như mới, Khá, đến 50.000 ₫$/,
   )
+  // The button "Bỏ lọc" does this.
+  expect(screen.queryByRole('link', { name: 'Xóa tìm kiếm và bộ lọc' })).not.toBeInTheDocument()
   await userEvent.click(screen.getByRole('link', { name: 'Trang sau' }))
   expect(await screen.findByRole('link', { name: '2' })).toHaveAttribute('aria-current', 'page')
   expect(screen.getByRole('checkbox', { name: /Văn học/ })).toBeChecked()
