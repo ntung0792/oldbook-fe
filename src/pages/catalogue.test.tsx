@@ -63,7 +63,7 @@ test('combines filters with the search, and keeps them on the next page', async 
   await userEvent.click(screen.getByRole('checkbox', { name: 'Như mới' }))
   await userEvent.click(screen.getByRole('checkbox', { name: 'Khá' }))
   await userEvent.type(screen.getByLabelText('Đến'), '50.000 ₫')
-  await userEvent.click(screen.getByRole('button', { name: 'Áp dụng bộ lọc' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Lọc sản phẩm' }))
   expect(await screen.findByText(/20 tựa sách/)).toHaveTextContent(
     /^20 tựa sách trong Văn học, Như mới, Khá, đến 50.000 ₫$/,
   )
@@ -78,7 +78,7 @@ test('combines filters with the search, and keeps them on the next page', async 
 test('explains a price that is not a number', async () => {
   open('/', { 'GET /books?page=1': list(1) })
   await userEvent.type(await screen.findByLabelText('Từ'), 'rẻ')
-  await userEvent.click(screen.getByRole('button', { name: 'Áp dụng bộ lọc' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Lọc sản phẩm' }))
   expect(await screen.findByText('Nhập số tiền, ví dụ 50.000.')).toBeInTheDocument()
 })
 

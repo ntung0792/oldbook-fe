@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import type { components } from '../api/schema.d.ts'
+import { BackHome } from '../components/BackHome.tsx'
 import { Dialog } from '../components/Dialog.tsx'
 import { TextField } from '../components/Field.tsx'
 import { Message } from '../components/Message.tsx'
@@ -59,7 +60,7 @@ function CodeForm({ linkedCode, onCode }: { linkedCode: string; onCode: (code: s
   }
 
   return (
-    <Page title="Tra cứu đơn hàng" width="slim">
+    <Page above={<BackHome />} title="Tra cứu đơn hàng" width="slim">
       <form className="stack lookup" onSubmit={onSubmit}>
         <p>Nhập mã đơn hàng để xem tình trạng đơn.</p>
         <TextField

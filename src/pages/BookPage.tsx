@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import type { components } from '../api/schema.d.ts'
+import { BackHome } from '../components/BackHome.tsx'
 import { ConditionBar } from '../components/ConditionBar.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { LoadingFailed } from '../components/LoadingFailed.tsx'
@@ -26,20 +27,13 @@ export function BookPage() {
   // 400 means that the address does not contain a book number.
   if (error instanceof ApiError && [400, 404].includes(error.status)) return <NotFoundPage />
 
-  const backText = (
-    <>
-      <Icon name="back" /> Quay lại
-    </>
-  )
   // From the list it really goes back, so the list has the same search, page and position.
   const back = state?.fromCatalogue ? (
     <button className="link back-to-list" onClick={() => navigate(-1)}>
-      {backText}
+      <Icon name="back" /> Quay lại
     </button>
   ) : (
-    <Link className="link back-to-list" to="/">
-      {backText}
-    </Link>
+    <BackHome />
   )
   if (error !== undefined) {
     return (

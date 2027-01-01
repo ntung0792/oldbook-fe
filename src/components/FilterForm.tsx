@@ -81,7 +81,7 @@ export function FilterForm({ categories, filters, onApply, onClear }: FilterForm
         </div>
       </fieldset>
       <div className="filter-buttons">
-        <button className="button small">Áp dụng bộ lọc</button>
+        <button className="button small">Lọc sản phẩm</button>
         <button type="button" className="button outline small" onClick={onClear}>
           Bỏ lọc
         </button>

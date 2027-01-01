@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
+import { BackHome } from '../../components/BackHome.tsx'
 import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
 import { Page } from '../../components/Page.tsx'
@@ -49,7 +50,7 @@ function PasswordForm({ note }: { note?: ReactNode }) {
   const state = { disabled: blocked, readOnly: pending }
 
   return (
-    <Page title="Đăng nhập" width="slim">
+    <Page above={<BackHome />} title="Đăng nhập" width="slim">
       <div className="stack account-form">
         {note}
         <form className="stack account-form" onSubmit={onSubmit}>
