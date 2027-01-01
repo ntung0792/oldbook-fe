@@ -165,7 +165,7 @@ function NoResults({ search, filters, all }: NoResultsProps) {
           {filters.length > 0 && ` khớp với các bộ lọc: ${filters.join(', ')}`}.
         </p>
         <Link className="button outline" to={all}>
-          Xóa tìm kiếm và bộ lọc
+          Quay lại
         </Link>
       </div>
     </div>

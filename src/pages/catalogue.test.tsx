@@ -93,7 +93,7 @@ test('offers to clear the search and filters when nothing matches', async () => 
       'Chưa có sách “thiên văn” khớp với các bộ lọc: Khoa học, Như mới, đến 50.000 ₫.',
     ),
   )
-  await userEvent.click(screen.getByRole('link', { name: 'Xóa tìm kiếm và bộ lọc' }))
+  await userEvent.click(screen.getByRole('link', { name: 'Quay lại' }))
   expect(await screen.findByRole('heading', { name: 'Sách đang bán' })).toBeInTheDocument()
   expect(screen.getByRole('checkbox', { name: /Khoa học/ })).not.toBeChecked()
 })
