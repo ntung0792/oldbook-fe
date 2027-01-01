@@ -659,6 +659,7 @@ legend { padding: 0; margin-bottom: 6px; font-size: 16px; font-weight: 700; }
   /* ":where" keeps this weaker than the colours of buttons, menus and the title on the picture. */
   a:where(:hover), .link:where(:not([aria-disabled=true]):hover) { color: var(--dark-wood); }
   .link.danger:not([aria-disabled=true]):hover { color: #7c1609; }
+  .band .back-to-list:hover { color: #ffe3a3; filter: drop-shadow(0 0 5px #ffd98a); }
 
   .site-header nav a:hover { border-radius: 2px; background: #ffffff1f; box-shadow: 0 0 0 6px #ffffff1f; }
   .site-header .store-logo:hover { filter: brightness(.92); }
