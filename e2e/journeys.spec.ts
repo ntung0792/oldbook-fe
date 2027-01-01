@@ -272,6 +272,19 @@ test('a book gets light under the mouse and with the keyboard', async ({ page })
   await expect.poll(light).toBe('1')
 })
 
+test('each part of a shelf belongs to the book that stands on it', async ({ page }) => {
+  await page.goto('/')
+  const second = page.locator('a.book-card').nth(1)
+  await expect(second).toBeVisible()
+  // The first book draws the board for the whole shelf, but a click on it must open the book above.
+  const owner = await second.evaluate((card) => {
+    const photo = card.querySelector('.photo')!.getBoundingClientRect()
+    const hit = document.elementFromPoint(photo.left + photo.width / 2, photo.bottom + 8)
+    return hit?.closest('a')?.getAttribute('href') === card.getAttribute('href')
+  })
+  expect(owner).toBe(true)
+})
+
 test('the logo opens the home page', async ({ page }) => {
   await page.goto('/?q=kim&trang=1')
   await expect(page.getByRole('heading', { name: 'Kết quả cho “kim”' })).toBeVisible()
