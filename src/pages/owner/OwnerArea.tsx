@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router'
-import { Message } from '../../components/Message.tsx'
+import { LoadingFailed } from '../../components/LoadingFailed.tsx'
+import { Page } from '../../components/Page.tsx'
 import { OwnerLayout } from '../../layouts/OwnerLayout.tsx'
 import { SIGNED_OUT } from '../../lib/api.ts'
-import { errorMessage } from '../../lib/messages.ts'
 import { useApi } from '../../lib/useApi.ts'
-import { NotFoundPage } from '../NotFoundPage.tsx'
+import { OwnerNotFoundPage } from '../NotFoundPage.tsx'
 import { AddBookPage, EditBookPage } from './BookFormPage.tsx'
 import { BooksPage } from './BooksPage.tsx'
 import { CategoriesPage } from './CategoriesPage.tsx'
@@ -35,8 +35,10 @@ export default function OwnerArea() {
   if (changed === false) return <SignInPage onSignedIn={() => setChanged(true)} />
   if (!changed && session.error) {
     return (
-      <main className="sign-in">
-        <Message kind="error">{errorMessage(session.error)}</Message>
+      <main className="site-main">
+        <Page title="Quản lý cửa hàng" width="slim">
+          <LoadingFailed error={session.error} onRetry={session.reload} />
+        </Page>
       </main>
     )
   }
@@ -57,7 +59,7 @@ export default function OwnerArea() {
         <Route path="khach-hang" element={<CustomersPage />} />
         <Route path="khach-hang/:id" element={<CustomerPage />} />
         <Route path="cai-dat" element={<SettingsPage onSignedOut={goHome} />} />
-        <Route path="*" element={<NotFoundPage />} />
+        <Route path="*" element={<OwnerNotFoundPage />} />
       </Route>
     </Routes>
   )

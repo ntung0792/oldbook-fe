@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
-import { Message } from '../../components/Message.tsx'
+import { LoadingFailed } from '../../components/LoadingFailed.tsx'
 import { Pages, usePage } from '../../components/Pages.tsx'
 import { OrderStatusLabel, PaymentStatusLabel } from '../../components/Status.tsx'
 import { formatDateTime, formatPrice } from '../../lib/format.ts'
@@ -14,7 +14,7 @@ export function MyOrdersPage() {
   )
   useRestoredScroll(data !== undefined)
 
-  if (error !== undefined) return <LoadingFailed onRetry={reload} />
+  if (error !== undefined) return <OrdersFailed error={error} onRetry={reload} />
   if (!data) return <Loading />
   if (data.total === 0) return <NoOrders />
   return (
@@ -91,17 +91,12 @@ function Loading() {
 }
 
 /** Also shown when one order cannot be loaded. */
-export function LoadingFailed({ onRetry }: { onRetry: () => void }) {
+export function OrdersFailed(props: { error: unknown; onRetry: () => void }) {
   return (
-    <div className="stack">
-      <Message kind="error">
-        <strong>Chưa tải được đơn hàng.</strong>
-        <br />
-        Hãy kiểm tra kết nối mạng rồi thử lại.
-      </Message>
-      <button className="button outline" onClick={onRetry}>
-        Thử lại
-      </button>
-    </div>
+    <LoadingFailed {...props}>
+      <strong>Chưa tải được đơn hàng.</strong>
+      <br />
+      Hãy kiểm tra kết nối mạng rồi thử lại.
+    </LoadingFailed>
   )
 }

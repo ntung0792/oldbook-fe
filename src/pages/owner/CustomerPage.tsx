@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { CopyButton } from '../../components/CopyButton.tsx'
 import { Dialog } from '../../components/Dialog.tsx'
+import { LoadingFailed } from '../../components/LoadingFailed.tsx'
 import { Message } from '../../components/Message.tsx'
 import { OtherProblem } from '../../components/OtherProblem.tsx'
 import { Pages, usePage } from '../../components/Pages.tsx'
@@ -19,7 +20,7 @@ type TemporaryPassword = components['schemas']['NewTemporaryPassword']
 /** One customer account: the details, the orders, and what the owner can do. */
 export function CustomerPage() {
   const { id = '' } = useParams()
-  const { data, error } = useApi<Customer>(`/admin/customers/${encodeURIComponent(id)}`)
+  const { data, error, reload } = useApi<Customer>(`/admin/customers/${encodeURIComponent(id)}`)
   if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
     return (
       <>
@@ -28,7 +29,7 @@ export function CustomerPage() {
       </>
     )
   }
-  if (error !== undefined) return <Message kind="error">{errorMessage(error)}</Message>
+  if (error !== undefined) return <LoadingFailed error={error} onRetry={reload} />
   // A new key starts again when another customer opens.
   return data ? <CustomerView key={id} loaded={data} /> : null
 }

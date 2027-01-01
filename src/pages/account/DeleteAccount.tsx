@@ -6,6 +6,7 @@ import { GoogleButton } from '../../components/GoogleButton.tsx'
 import { Message } from '../../components/Message.tsx'
 import { OtherProblem } from '../../components/OtherProblem.tsx'
 import { StoreContact } from '../../components/StoreContact.tsx'
+import { Page } from '../../components/Page.tsx'
 import { api } from '../../lib/api.ts'
 import { useDelivery } from '../../lib/checkout.ts'
 import { useCustomer } from '../../lib/customer.ts'
@@ -151,12 +152,13 @@ function DeleteDialog({ onClose, onDelete, children }: DeleteDialogProps) {
 
 export function AccountDeletedPage() {
   return (
-    <div className="narrow stack">
-      <h1>Đã xóa tài khoản</h1>
-      <p>Các đơn đã đặt vẫn được xử lý. Bạn có thể tra cứu từng đơn bằng mã đơn và số điện thoại.</p>
-      <Link className="button" to="/">
-        Xem sách đang bán
-      </Link>
-    </div>
+    <Page title="Đã xóa tài khoản" width="slim">
+      <div className="stack">
+        <p>Các đơn đã đặt vẫn được xử lý. Bạn có thể tra cứu từng đơn bằng mã đơn và số điện thoại.</p>
+        <Link className="button" to="/">
+          Xem sách đang bán
+        </Link>
+      </div>
+    </Page>
   )
 }

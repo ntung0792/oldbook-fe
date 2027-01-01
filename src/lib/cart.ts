@@ -64,14 +64,14 @@ export const countCopies = (entries: { quantity: number }[]) => entries.reduce((
 /** Asks the server for the current price and number of copies of every book in the cart. */
 export function useCheckedCart(entries: CartEntry[]) {
   // While a change is being checked, the last answer stays visible.
-  const { latest: checked, error } = useApi<CheckedCart>('/cart/check', {
+  const { latest: checked, error, reload } = useApi<CheckedCart>('/cart/check', {
     items: entries.map(({ bookId, quantity }) => ({ bookId, quantity })),
   })
   const lines = entries.flatMap((entry): CartLine[] => {
     const item = checked?.items.find((i) => i.bookId === entry.bookId)
     return item ? [{ ...entry, ...item }] : []
   })
-  return { checked, lines, error }
+  return { checked, lines, error, reload }
 }
 
 /** Whether the cart must be changed before it can be ordered. */

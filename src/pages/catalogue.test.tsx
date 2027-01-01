@@ -31,7 +31,7 @@ const categories = [
 ]
 
 function open(path: string, answers: Parameters<typeof fakeServer>[0]) {
-  fakeServer({ 'GET /categories': { body: categories }, ...answers })
+  const server = fakeServer({ 'GET /categories': { body: categories }, ...answers })
   render(
     <MemoryRouter initialEntries={[path]}>
       <StoreProvider>
@@ -39,6 +39,7 @@ function open(path: string, answers: Parameters<typeof fakeServer>[0]) {
       </StoreProvider>
     </MemoryRouter>,
   )
+  return server
 }
 
 test('lists books with everything a customer needs to choose', async () => {
@@ -194,4 +195,26 @@ test('marks a sold book', async () => {
 test.each([failure(404, 'NOT_FOUND'), failure(400, 'INVALID_INPUT')])('shows "not found" for a hidden or wrong book', async (answer) => {
   open('/sach/x', { 'GET /books/x': answer })
   expect(await screen.findByRole('heading', { name: 'Không tìm thấy trang' })).toBeInTheDocument()
+})
+
+test('says that books are loading, and tries again after an error', async () => {
+  const server = open('/', { 'GET /books?page=1': failure(500, 'UNEXPECTED') })
+  // These words stay only for a moment, so they are not looked up a second time.
+  await screen.findByText('Đang tải sách…')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Có lỗi xảy ra.')
+  expect(screen.queryByText('Đang tải sách…')).not.toBeInTheDocument()
+  server['GET /books?page=1'] = list(1)
+  await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+  expect(await screen.findByRole('link', { name: /Mắt biếc/ })).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+test('says that a book is loading, and tries again after an error', async () => {
+  const server = open('/sach/1', { 'GET /books/1': failure(500, 'UNEXPECTED') })
+  await screen.findByText('Đang tải sách…')
+  await userEvent.click(await screen.findByRole('button', { name: 'Thử lại' }))
+  expect(screen.getByRole('alert')).toBeInTheDocument()
+  server['GET /books/1'] = { body: book }
+  await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+  expect(await screen.findByRole('heading', { name: 'Mắt biếc' })).toBeInTheDocument()
 })

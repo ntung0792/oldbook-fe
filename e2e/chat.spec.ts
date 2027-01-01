@@ -92,8 +92,8 @@ test('the buttons in the corner cover neither each other nor the footer', async 
     await expect(chatButton(page)).toBeInViewport({ ratio: 1 })
     const [button, main, footer] = [await box(chatButton(page)), await box(page.getByRole('main')), await box(page.getByRole('contentinfo'))]
     expect(button.y + button.height).toBeLessThanOrEqual(footer.y)
-    // Below the page or beside it.
-    expect(button.y >= main.y + main.height || button.x >= main.x + main.width).toBe(true)
+    // Below the page or beside it. Browsers round positions, so half a pixel does not count.
+    expect(button.y >= main.y + main.height - 0.5 || button.x >= main.x + main.width).toBe(true)
     if (address !== '/') continue
     await expect(toTop).toBeVisible()
     const top = await box(toTop)

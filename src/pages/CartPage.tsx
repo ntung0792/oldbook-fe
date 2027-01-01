@@ -1,32 +1,35 @@
 import { useRef } from 'react'
 import { Link } from 'react-router'
 import { ConditionBar } from '../components/ConditionBar.tsx'
-import { Message } from '../components/Message.tsx'
+import { LoadingFailed } from '../components/LoadingFailed.tsx'
 import { OrderSummary } from '../components/OrderSummary.tsx'
+import { Page } from '../components/Page.tsx'
 import { needsChange, removeFromCart, setQuantity, useCart, useCheckedCart, type CartLine } from '../lib/cart.ts'
 import { formatPhone, formatPrice } from '../lib/format.ts'
-import { errorMessage } from '../lib/messages.ts'
 import { useRestoredScroll } from '../lib/scroll.ts'
 import { useStore } from '../lib/store.ts'
 
 export function CartPage() {
   const { phone } = useStore()
   const cart = useCart()
-  const { checked, lines, error } = useCheckedCart(cart)
+  const { checked, lines, error, reload } = useCheckedCart(cart)
   const heading = useRef<HTMLHeadingElement>(null)
   useRestoredScroll(checked !== undefined)
 
   if (cart.length === 0) return <EmptyCart />
-  if (error !== undefined) return <Message kind="error">{errorMessage(error)}</Message>
+  if (error !== undefined) {
+    return (
+      <Page title="Giỏ hàng">
+        <LoadingFailed error={error} onRetry={reload} />
+      </Page>
+    )
+  }
   if (!checked) return null
 
   const subtotal = lines.reduce((sum, line) => sum + (line.available && line.book ? line.book.price * line.quantity : 0), 0)
   return (
-    <>
-      <h1 ref={heading} tabIndex={-1}>
-        Giỏ hàng
-      </h1>
-      <div className="with-side cart">
+    <Page title="Giỏ hàng" headingRef={heading}>
+      <div className="with-side">
         <ul className="cart-lines">
           {lines.map((line) => (
             <Line
@@ -40,14 +43,14 @@ export function CartPage() {
             />
           ))}
         </ul>
-        <div className="panel stack">
+        <div className="bill stack">
           <OrderSummary subtotal={subtotal} deliveryFee={checked.deliveryFee} freeDeliveryFrom={checked.freeDeliveryFrom} />
           {needsChange(lines, checked.maxCopies) ? (
             <>
               <button className="button wide" disabled>
                 Tiến hành đặt hàng
               </button>
-              <output className="unpaid">
+              <output className="problem">
                 {whatToChange(lines, checked.maxCopies, phone)}
               </output>
             </>
@@ -59,19 +62,20 @@ export function CartPage() {
           <p className="muted small">Sách trong giỏ chưa được giữ. Sách chỉ được giữ khi bạn đặt hàng xong.</p>
         </div>
       </div>
-    </>
+    </Page>
   )
 }
 
 function EmptyCart() {
   return (
-    <div className="narrow stack">
-      <h1>Giỏ hàng đang trống</h1>
-      <p>Chọn vài cuốn bạn thích, giỏ hàng sẽ được lưu trên thiết bị này.</p>
-      <Link className="button" to="/">
-        Xem sách đang bán
-      </Link>
-    </div>
+    <Page title="Giỏ hàng đang trống" width="slim">
+      <div className="stack">
+        <p>Chọn vài cuốn bạn thích, giỏ hàng sẽ được lưu trên thiết bị này.</p>
+        <Link className="button" to="/">
+          Xem sách đang bán
+        </Link>
+      </div>
+    </Page>
   )
 }
 
@@ -96,16 +100,16 @@ function Line({ line, onRemove }: { line: CartLine; onRemove: () => void }) {
             {title}
           </Link>
         ) : (
-          <strong>{title}</strong>
+          <strong className="cart-title">{title}</strong>
         )}
         {book && (
           <>
-            <p className="muted small">{book.author}</p>
+            <p className="muted author">{book.author}</p>
             <ConditionBar value={book.condition} />
           </>
         )}
         {available === 0 ? (
-          <p className="unpaid">Đã bán. Hãy xóa để tiếp tục.</p>
+          <p className="problem">Đã bán. Hãy xóa để tiếp tục.</p>
         ) : (
           <div className="row">
             <fieldset className="quantity" aria-label={`Số lượng ${title}`}>
@@ -122,7 +126,7 @@ function Line({ line, onRemove }: { line: CartLine; onRemove: () => void }) {
               </button>
             </fieldset>
             {quantity >= available && (
-              <span className={quantity > available ? 'unpaid' : 'muted small'}>Chỉ còn {available} cuốn</span>
+              <span className={quantity > available ? 'problem' : 'muted small'}>Chỉ còn {available} cuốn</span>
             )}
           </div>
         )}

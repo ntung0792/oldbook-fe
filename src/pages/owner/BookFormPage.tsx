@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { ConditionBar } from '../../components/ConditionBar.tsx'
 import { SelectField, TextAreaField, TextField } from '../../components/Field.tsx'
+import { LoadingFailed } from '../../components/LoadingFailed.tsx'
 import { Message } from '../../components/Message.tsx'
 import { api, ApiError } from '../../lib/api.ts'
 import { formatNumber } from '../../lib/format.ts'
@@ -23,7 +24,7 @@ export function AddBookPage() {
     <>
       <BackToBooks />
       <h1>Thêm sách</h1>
-      {categories.error !== undefined && <Message kind="error">{errorMessage(categories.error)}</Message>}
+      {categories.error !== undefined && <LoadingFailed error={categories.error} onRetry={categories.reload} />}
       {categories.data && <BookForm categories={categories.data} />}
     </>
   )
@@ -34,11 +35,15 @@ export function EditBookPage() {
   const categories = useApi<Category[]>('/admin/categories')
   const book = useApi<Book>(`/admin/books/${id}`)
   const error = book.error ?? categories.error
+  function reload() {
+    if (book.error !== undefined) book.reload()
+    if (categories.error !== undefined) categories.reload()
+  }
   return (
     <>
       <BackToBooks />
       <h1>Sửa sách</h1>
-      {error !== undefined && <Message kind="error">{errorMessage(error)}</Message>}
+      {error !== undefined && <LoadingFailed error={error} onRetry={reload} />}
       {categories.data && book.data && <BookForm categories={categories.data} book={book.data} />}
     </>
   )

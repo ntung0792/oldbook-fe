@@ -1,10 +1,11 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type SubmitEvent } from 'react'
 import { flushSync } from 'react-dom'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { ApiError } from '../lib/api.ts'
 import { useConversation, type Turn } from '../lib/chat.ts'
 import { formatPhone, formatPrice } from '../lib/format.ts'
 import { errorMessage } from '../lib/messages.ts'
+import { isPhone } from '../lib/phone.ts'
 import { useStore } from '../lib/store.ts'
 import { ConditionBar } from './ConditionBar.tsx'
 import { Icon } from './Icon.tsx'
@@ -13,12 +14,13 @@ import { ToTop } from './ToTop.tsx'
 
 const examples = ['Có sách nào cho thiếu nhi không?', 'Đặt hàng như thế nào?', 'Có những cách thanh toán nào?']
 
-/** The same width as in styles.css. */
-const isPhone = () => window.matchMedia('(max-width: 760px)').matches
+/** The cart, both steps of ordering, and the confirmation. */
+const ordering = /^\/(gio-hang|dat-hang|don-hang)(\/|$)/
 
 /** The buttons at the bottom right of every customer page, and the chat with the AI assistant. */
 export function Corner() {
   const { chatOn } = useStore()
+  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   // Kept here, so an answer still arrives while the window is closed.
   const conversation = useConversation()
@@ -32,7 +34,7 @@ export function Corner() {
 
   return (
     <>
-      <div className={open ? 'corner hidden' : 'corner'}>
+      <div className={`corner ${open ? 'hidden' : ''} ${ordering.test(pathname) ? 'calm' : ''}`}>
         <ToTop />
         {chatOn && (
           <button ref={button} className="chat-button" aria-label="Chat với trợ lý AI" onClick={() => setOpen(true)}>

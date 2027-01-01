@@ -1,5 +1,6 @@
 import { TextField } from '../../components/Field.tsx'
 import { Message } from '../../components/Message.tsx'
+import { Page } from '../../components/Page.tsx'
 import { api, ApiError } from '../../lib/api.ts'
 import { useSubmit } from '../../lib/forms.ts'
 import { errorMessage, fieldMessage } from '../../lib/messages.ts'
@@ -14,11 +15,9 @@ export function SignInPage({ onSignedIn }: { onSignedIn: () => void }) {
   const blocked = error instanceof ApiError && error.code === 'TOO_MANY_ATTEMPTS'
 
   return (
-    <>
-      <main className="sign-in">
+    <main className="site-main">
+      <Page above={store.name} title="Đăng nhập quản lý" width="slim">
         <form className="stack" onSubmit={onSubmit}>
-          <p className="store-name">{store.name}</p>
-          <h1>Đăng nhập quản lý</h1>
           {blocked ? (
             <Message kind="warning" announce>
               <strong>Đăng nhập sai quá nhiều lần.</strong>
@@ -52,7 +51,7 @@ export function SignInPage({ onSignedIn }: { onSignedIn: () => void }) {
             Đăng nhập
           </button>
         </form>
-      </main>
-    </>
+      </Page>
+    </main>
   )
 }

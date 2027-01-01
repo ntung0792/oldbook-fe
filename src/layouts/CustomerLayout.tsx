@@ -33,13 +33,13 @@ export function CustomerLayout() {
           </nav>
         </div>
       </header>
-      <main className="wrap site-main">
+      <main className="site-main">
         <Outlet context={{ delivery, setDelivery } satisfies DeliveryState} />
       </main>
       <Corner />
       <footer className="site-footer">
         <div className="wrap">
-          <Logo />
+          <p className="store-name">{store.name}</p>
           <address>
             {store.address && <div>Địa chỉ: {store.address}</div>}
             {store.phone && <div>Liên hệ: {formatPhone(store.phone)}</div>}

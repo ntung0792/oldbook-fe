@@ -64,7 +64,7 @@ async function fillIn({ phone = '0900 000 123' } = {}) {
   await userEvent.type(screen.getByLabelText('Phường hoặc xã'), 'Phường Bến Thành')
   await userEvent.type(screen.getByLabelText('Số nhà, tên đường'), '12 Đường Mẫu')
   await userEvent.click(screen.getByLabelText(/Chuyển khoản ngân hàng/))
-  await userEvent.click(button('Đặt hàng'))
+  await userEvent.click(button('Xem lại đơn hàng'))
 }
 
 /** Opens the second step with both books in the cart. */
@@ -160,7 +160,7 @@ test('explains mistakes next to the fields and keeps everything entered', async 
   setQuantity(1, 'Nhà giả kim', 1)
   open('/dat-hang')
   expect(await screen.findByLabelText('Họ tên người nhận')).toBeInTheDocument()
-  await userEvent.click(button('Đặt hàng'))
+  await userEvent.click(button('Xem lại đơn hàng'))
   expect(screen.getByRole('alert')).toHaveTextContent('Có 6 mục cần sửa trước khi tiếp tục.')
   expect(screen.getByLabelText('Họ tên người nhận')).toHaveFocus()
   expect(screen.getByRole('radiogroup')).toHaveAccessibleDescription('Chọn cách thanh toán.')
@@ -415,4 +415,24 @@ test('understands every phone format', () => {
   for (const phone of ['0900000123', '0900 000 123', '0900.000.123', '+84 900 000 123', '+84\u00a0900\u00a0000\u00a0123']) {
     expect(normalizePhone(phone)).toBe('0900000123')
   }
+})
+
+test('tries again when the cart could not be checked', async () => {
+  setQuantity(1, 'Nhà giả kim', 1)
+  const server = open('/gio-hang', { 'POST /cart/check': failure(500, 'UNEXPECTED') })
+  const retry = await screen.findByRole('button', { name: 'Thử lại' })
+  server['POST /cart/check'] = checkCart
+  await userEvent.click(retry)
+  expect(await screen.findByRole('link', { name: 'Tiến hành đặt hàng' })).toBeInTheDocument()
+})
+
+test('shows the order as one line that opens, in the first step on a phone', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
+  setQuantity(1, 'Nhà giả kim', 1)
+  open('/dat-hang')
+  const line = (await screen.findByText(/^Đơn hàng, 1 tựa sách/)).closest('summary')!
+  expect(line).toHaveTextContent('85.000 ₫')
+  // The same books and amounts are not repeated below the form.
+  expect(screen.getAllByText(/Nhà giả kim/)).toHaveLength(1)
+  expect(line.closest('details')).not.toHaveAttribute('open')
 })

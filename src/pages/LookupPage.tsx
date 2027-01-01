@@ -5,6 +5,7 @@ import { Dialog } from '../components/Dialog.tsx'
 import { TextField } from '../components/Field.tsx'
 import { Message } from '../components/Message.tsx'
 import { OrderDetails } from '../components/OrderDetails.tsx'
+import { Page } from '../components/Page.tsx'
 import { api, ApiError } from '../lib/api.ts'
 import { useCustomer } from '../lib/customer.ts'
 import { formatPhone } from '../lib/format.ts'
@@ -58,28 +59,29 @@ function CodeForm({ linkedCode, onCode }: { linkedCode: string; onCode: (code: s
   }
 
   return (
-    <form className="narrow stack lookup" onSubmit={onSubmit}>
-      <h1>Tra cứu đơn hàng</h1>
-      <p>Nhập mã đơn hàng để xem tình trạng đơn.</p>
-      <TextField
-        ref={input}
-        label="Mã đơn hàng"
-        name="code"
-        defaultValue={linkedCode}
-        placeholder="Ví dụ: 7KQ4M9XT"
-        maxLength={100}
-        autoComplete="off"
-        autoCapitalize="characters"
-        spellCheck={false}
-        error={fieldMessage(error, 'code')}
-      />
-      <button className="button phone-wide">Tra cứu</button>
-      {phone && (
-        <p className="muted">
-          Mất mã đơn hàng? Gọi tiệm: <strong>{formatPhone(phone)}</strong>
-        </p>
-      )}
-    </form>
+    <Page title="Tra cứu đơn hàng" width="slim">
+      <form className="stack lookup" onSubmit={onSubmit}>
+        <p>Nhập mã đơn hàng để xem tình trạng đơn.</p>
+        <TextField
+          ref={input}
+          label="Mã đơn hàng"
+          name="code"
+          defaultValue={linkedCode}
+          placeholder="Ví dụ: 7KQ4M9XT"
+          maxLength={100}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          error={fieldMessage(error, 'code')}
+        />
+        <button className="button phone-wide">Tra cứu</button>
+        {phone && (
+          <p className="muted">
+            Mất mã đơn hàng? Gọi tiệm: <strong>{formatPhone(phone)}</strong>
+          </p>
+        )}
+      </form>
+    </Page>
   )
 }
 
@@ -174,9 +176,5 @@ function Result({ order }: { order: FoundOrder }) {
     window.scrollTo(0, 0)
   }, [])
 
-  return (
-    <div className="medium stack found-order">
-      <OrderDetails order={order} hidden headingRef={heading} />
-    </div>
-  )
+  return <OrderDetails order={order} hidden headingRef={heading} />
 }

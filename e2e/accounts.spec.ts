@@ -32,7 +32,7 @@ async function signOut(page: Page) {
 /** Fills in what the account does not know, and goes to the last step. */
 async function finishCheckout(page: Page) {
   await page.getByRole('radio', { name: 'Chuyển khoản' }).check()
-  await page.getByRole('button', { name: 'Đặt hàng' }).click()
+  await page.getByRole('button', { name: 'Xem lại đơn hàng' }).click()
   await expect(heading(page, 'Xem lại và đặt hàng')).toBeVisible()
 }
 

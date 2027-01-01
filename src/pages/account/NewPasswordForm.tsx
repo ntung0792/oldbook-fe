@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Message } from '../../components/Message.tsx'
 import { NewPasswordFields } from '../../components/NewPasswordFields.tsx'
 import { OtherProblem } from '../../components/OtherProblem.tsx'
+import { Page } from '../../components/Page.tsx'
 import { api, ApiError } from '../../lib/api.ts'
 import { useDelivery } from '../../lib/checkout.ts'
 import { useCustomer } from '../../lib/customer.ts'
@@ -35,22 +36,21 @@ export function NewPasswordForm() {
   })
 
   return (
-    <div className="narrow stack account-form">
-      <h1 ref={heading} tabIndex={-1}>
-        Đặt mật khẩu mới
-      </h1>
-      <p>Bạn vừa đăng nhập bằng mật khẩu tạm. Hãy đặt mật khẩu mới để tiếp tục.</p>
-      <form className="stack" onSubmit={save.onSubmit}>
-        <OtherProblem error={save.error} />
-        <NewPasswordFields label="Mật khẩu mới" error={save.error} readOnly={save.pending} />
-        <button className="button wide" aria-disabled={save.pending}>
-          Lưu và tiếp tục
-        </button>
-      </form>
-      <form onSubmit={signOut.onSubmit}>
-        <button className="link">Đăng xuất</button>
-      </form>
-      {signOut.error !== undefined && <Message kind="error">{errorMessage(signOut.error)}</Message>}
-    </div>
+    <Page title="Đặt mật khẩu mới" headingRef={heading} width="slim">
+      <div className="stack account-form">
+        <p>Bạn vừa đăng nhập bằng mật khẩu tạm. Hãy đặt mật khẩu mới để tiếp tục.</p>
+        <form className="stack" onSubmit={save.onSubmit}>
+          <OtherProblem error={save.error} />
+          <NewPasswordFields label="Mật khẩu mới" error={save.error} readOnly={save.pending} />
+          <button className="button wide" aria-disabled={save.pending}>
+            Lưu và tiếp tục
+          </button>
+        </form>
+        <form onSubmit={signOut.onSubmit}>
+          <button className="link">Đăng xuất</button>
+        </form>
+        {signOut.error !== undefined && <Message kind="error">{errorMessage(signOut.error)}</Message>}
+      </div>
+    </Page>
   )
 }

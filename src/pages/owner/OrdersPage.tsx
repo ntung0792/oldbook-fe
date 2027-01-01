@@ -3,13 +3,12 @@ import { Link, useLocation, useSearchParams } from 'react-router'
 import type { components } from '../../api/schema.d.ts'
 import { DateField, SelectField, TextField } from '../../components/Field.tsx'
 import { Icon } from '../../components/Icon.tsx'
-import { Message } from '../../components/Message.tsx'
+import { LoadingFailed } from '../../components/LoadingFailed.tsx'
 import { Pages, usePage } from '../../components/Pages.tsx'
 import { OrderStatusLabel, PaymentStatusLabel } from '../../components/Status.tsx'
 import { showDay, readDay } from '../../lib/day.ts'
 import { formatDateTime, formatPhone, formatPrice, formatTime } from '../../lib/format.ts'
 import { orderStatuses, paymentStatuses } from '../../lib/labels.ts'
-import { errorMessage } from '../../lib/messages.ts'
 import { useApi } from '../../lib/useApi.ts'
 
 type OrderList = components['schemas']['OwnerOrderList']
@@ -33,6 +32,9 @@ export function OrdersPage() {
   const { data, error, loadedAt, reload } = useApi<OrderList>('/admin/orders/search', { ...filters, page: usePage() })
 
   const filtered = Object.values(filters).some(Boolean)
+  // On a phone, the other filters appear after pressing a button. Its text says how many are in use.
+  const [othersOpen, setOthersOpen] = useState(false)
+  const others = [status, paymentStatus, from, to].filter(Boolean).length
 
   // Part of the keys below. A new key also empties fields that were filled in but not searched yet.
   const [resets, setResets] = useState(0)
@@ -71,50 +73,65 @@ export function OrdersPage() {
   return (
     <>
       <h1>Đơn hàng</h1>
-      <search>
-        <form className="order-filters" onSubmit={onSubmit}>
-          <TextField
-            // A new key shows the right text after the Back button.
-            key={`${search} ${resets}`}
-            label="Tìm đơn"
-            name="q"
-            type="search"
-            enterKeyHint="search"
-            maxLength={100}
-            autoComplete="off"
-            placeholder="Mã đơn hoặc số điện thoại"
-            defaultValue={search}
-          />
-          <FilterField label="Trạng thái đơn" name="trang-thai" value={status} options={orderStatuses} />
-          <FilterField label="Thanh toán" name="thanh-toan" value={paymentStatus} options={paymentStatuses} />
-          <div className="dates">
-            <DateField
-              key={`from ${from} ${resets}`}
-              label="Từ ngày"
-              name="tu-ngay"
-              defaultValue={from}
-              onChange={() => changeDay('tu-ngay')}
-              error={dateError?.name === 'tu-ngay' ? dateError.text : undefined}
+      <div className="order-search">
+        <search>
+          <form className="order-filters" onSubmit={onSubmit}>
+            <TextField
+              // A new key shows the right text after the Back button.
+              key={`${search} ${resets}`}
+              label="Tìm đơn"
+              name="q"
+              type="search"
+              enterKeyHint="search"
+              maxLength={100}
+              autoComplete="off"
+              placeholder="Mã đơn hoặc số điện thoại"
+              defaultValue={search}
             />
-            <DateField
-              key={`to ${to} ${resets}`}
-              label="Đến ngày"
-              name="den-ngay"
-              defaultValue={to}
-              onChange={() => changeDay('den-ngay')}
-              error={dateError?.name === 'den-ngay' ? dateError.text : undefined}
-            />
-            <div className="row">
+            <button
+              type="button"
+              className="button outline phone-only"
+              aria-expanded={othersOpen}
+              onClick={() => setOthersOpen(!othersOpen)}
+            >
+              Bộ lọc{others > 0 && ` (${others})`}
+            </button>
+            <div className={othersOpen ? 'others open' : 'others'}>
+              <FilterField label="Trạng thái đơn" name="trang-thai" value={status} options={orderStatuses} />
+              <FilterField label="Thanh toán" name="thanh-toan" value={paymentStatus} options={paymentStatuses} />
+              <DateField
+                key={`from ${from} ${resets}`}
+                label="Từ ngày"
+                name="tu-ngay"
+                defaultValue={from}
+                onChange={() => changeDay('tu-ngay')}
+                error={dateError?.name === 'tu-ngay' ? dateError.text : undefined}
+              />
+              <DateField
+                key={`to ${to} ${resets}`}
+                label="Đến ngày"
+                name="den-ngay"
+                defaultValue={to}
+                onChange={() => changeDay('den-ngay')}
+                error={dateError?.name === 'den-ngay' ? dateError.text : undefined}
+              />
               <button className="button">Tìm</button>
-              <button type="button" className="button outline refresh" aria-label="Làm mới" onClick={showAll}>
-                <Icon name="refresh" />
-              </button>
-              {data && loadedAt && <output className="muted small">Cập nhật lúc {formatTime(loadedAt)}</output>}
             </div>
-          </div>
-        </form>
-      </search>
-      {error !== undefined && <Message kind="error">{errorMessage(error)}</Message>}
+          </form>
+        </search>
+        <button type="button" className="button outline refresh" aria-label="Làm mới" onClick={showAll}>
+          <Icon name="refresh" />
+        </button>
+        <p className="muted small count">
+          {data && data.total > 0 && (
+            <>
+              <span>{data.total} đơn, mới nhất trước</span>.{' '}
+            </>
+          )}
+          {data && loadedAt && <output>Cập nhật lúc {formatTime(loadedAt)}</output>}
+        </p>
+      </div>
+      {error !== undefined && <LoadingFailed error={error} onRetry={reload} />}
       {data?.total === 0 &&
         (filtered ? (
           <p>
@@ -126,7 +143,6 @@ export function OrdersPage() {
         ) : (
           <p>Chưa có đơn hàng nào.</p>
         ))}
-      {data && data.total > 0 && <p className="muted small">{data.total} đơn, mới nhất trước</p>}
       {data && data.orders.length > 0 && <OrderTable orders={data.orders} />}
       {data && <Pages total={data.pages} />}
     </>
@@ -190,7 +206,7 @@ function OrderTable({ orders }: { orders: Order[] }) {
       <tbody>
         {orders.map((order) => (
           <tr key={order.code} className={order.transferOverdue ? 'highlight' : ''}>
-            <td>
+            <td className="order">
               <Link className="order-link" to={`/quan-ly/don-hang/${order.code}`}>
                 {order.code}
               </Link>
@@ -205,14 +221,14 @@ function OrderTable({ orders }: { orders: Order[] }) {
               {order.recipientName}
               <div className="muted small">{formatPhone(order.phone)}</div>
             </td>
-            <td>
-              <div className="small">{order.paymentMethod === 'BANK_TRANSFER' ? 'Chuyển khoản' : 'Tiền mặt'}</div>
+            <td className="payment">
+              <div>{order.paymentMethod === 'BANK_TRANSFER' ? 'Chuyển khoản' : 'Tiền mặt'}</div>
               <PaymentStatusLabel value={order.paymentStatus} />
             </td>
-            <td className="right">
+            <td className="right total">
               <strong>{formatPrice(order.total)}</strong>
             </td>
-            <td>
+            <td className="status">
               <OrderStatusLabel value={order.status} />
             </td>
           </tr>
