@@ -1,0 +1,8 @@
+# A second address that only leads to the store, for example www.books.example.com. The page and the search stay the same.
+{$REDIRECT_FROM} {
+	header {
+		Strict-Transport-Security max-age=31536000
+		-Server
+	}
+	redir https://{$SITE_ADDRESS}{uri} permanent
+}

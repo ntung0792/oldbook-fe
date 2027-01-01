@@ -79,4 +79,7 @@ target. The sample books were measured on 2027-01-01, the large photos on 2026-1
 `monitor` adds a second address for the dashboards of the monitoring, protected by a password. It exists only with
 `MONITOR=on`; see the comments in `monitor/on/site.caddy`.
 
+`redirect` adds a second address that only leads to the store, such as the one with `www`. It exists only with
+`REDIRECT=on`; see `redirect/on/site.caddy`.
+
 This repository is public. Never commit secrets, real personal details or production settings.

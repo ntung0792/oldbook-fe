@@ -20,13 +20,16 @@ services:
 
   web:
     environment:
+      REDIRECT: "on"
+      REDIRECT_FROM: www.localhost
+      GRAFANA_ADDRESS: dashboards:3000
       MONITOR: "on"
       MONITOR_ADDRESS: https://monitor.localhost
       # "owner:local-only-password" in base64
       MONITOR_LOGIN: b3duZXI6bG9jYWwtb25seS1wYXNzd29yZA==
 
-  # In place of Grafana. Shows whether it gets the first password.
-  grafana:
+  # In place of Grafana, which belongs to the monitoring and is off. Shows whether it gets the first password.
+  dashboards:
     image: oldbook-fe:e2e
     command: ["caddy", "respond", "--listen", ":3000", "Dashboards, login: '{http.request.header.Authorization}'"]
     mem_limit: 64m
