@@ -200,3 +200,10 @@ export async function cancelOrder(page: Page, reason: string) {
   await page.getByRole('dialog').getByRole('button', { name: 'Hủy đơn' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
 }
+
+/** Silence as an MP3 file. Each of its frames lasts 26 milliseconds. */
+export function silence(seconds: number) {
+  const frame = Buffer.alloc(417)
+  frame.set([0xff, 0xfb, 0x90])
+  return Buffer.concat(Array(Math.ceil(seconds / 0.0261)).fill(frame))
+}

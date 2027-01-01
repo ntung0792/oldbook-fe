@@ -22,6 +22,8 @@ export function fakeServer(answers: Answers): Answers {
     'GET /customer/session': { body: { signedIn: false } },
     // Google sign-in is off, unless a test says so.
     'GET /customer/google': { body: {} },
+    // No music, so no radio, unless a test says so.
+    'GET /music': { body: [] },
     'GET /admin/orders/new-count': { body: { count: 0 } },
     // Access cannot be renewed, unless a test says so.
     'POST /customer/session/refresh': failure(401, 'SIGN_IN_REQUIRED'),

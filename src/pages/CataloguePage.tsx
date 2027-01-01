@@ -7,6 +7,7 @@ import { FilterForm, type Category } from '../components/FilterForm.tsx'
 import { LoadingFailed } from '../components/LoadingFailed.tsx'
 import { Page } from '../components/Page.tsx'
 import { Pages, usePage } from '../components/Pages.tsx'
+import { Radio } from '../components/Radio.tsx'
 import { WallClock } from '../components/WallClock.tsx'
 import { describeFilters, isSort, pageParams, readFilters, serverParams, sorts, type Filters } from '../lib/filters.ts'
 import { formatPrice } from '../lib/format.ts'
@@ -120,6 +121,7 @@ export function CataloguePage() {
       <div className="catalogue">
         <aside aria-label="Bộ lọc">{filterForm}</aside>
         <section>
+          {books.error === undefined && !nothingFound && <Radio />}
           {books.error !== undefined && (
             <div className="paper">
               <LoadingFailed error={books.error} onRetry={books.reload} />

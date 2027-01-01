@@ -52,6 +52,9 @@ jobs:
       # On its own, because it signs out the owner of the other tests.
       - if: matrix.browser == 'chromium'
         run: npm run e2e -- --project=owner-everywhere
+      # On its own, because its radio would appear in the pages of the other tests.
+      - if: matrix.browser == 'chromium'
+        run: npm run e2e -- --project=music
       # On its own, because it switches off the mailbox of the other tests.
       - if: matrix.browser == 'chromium'
         run: npm run e2e -- --project=mail-away
