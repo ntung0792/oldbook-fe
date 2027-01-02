@@ -58,7 +58,7 @@ export function CustomerLayout() {
 
 /** The size reserves the space before the picture arrives. The styles make it smaller. */
 function Logo() {
-  return <img className="store-logo" src={logo} alt={useStore().name} width={633} height={405} />
+  return <img className="store-logo" src={logo} alt={useStore().name} width={640} height={400} />
 }
 
 function AccountLink() {
